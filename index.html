@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto</title>
+<meta name="description" content="Sortea el amigo secreto en segundos y envíale a cada uno su link privado. Sin cuentas, sin apps. / Draw Secret Santa names in seconds and send everyone a private link.">
+<meta property="og:title" content="🎁 Amigo Secreto · Secret Santa">
+<meta property="og:description" content="Te invitaron a un amigo secreto. Abre tu link privado para ver a quién le regalas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #12291f;
+    --bg2: #0c1d16;
+    --card: #fbf6ec;
+    --ink: #1d2a24;
+    --muted: #6b766f;
+    --red: #b3262d;
+    --red-dark: #8e1c22;
+    --gold: #d9a441;
+    --line: #e5dccb;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: var(--bg2); }
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at top, #1d3d2f 0%, var(--bg) 45%, var(--bg2) 100%) fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .flake {
+    position: absolute; top: -10px; color: #fff; opacity: .7;
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(110vh) translateX(30px); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+  main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { position: relative; text-align: center; color: #fff; margin-bottom: 24px; }
+  header .logo { font-size: 44px; line-height: 1; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700; font-size: clamp(30px, 7vw, 42px);
+    margin: 8px 0 4px; letter-spacing: -.5px;
+  }
+  header p { margin: 0; color: #c9d6cf; }
+
+  .lang {
+    position: absolute; top: -16px; right: 0; display: flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+  }
+  .lang button {
+    background: transparent; color: #c9d6cf; padding: 4px 10px; font-size: 13px; border-radius: 999px;
+  }
+  .lang button:hover { background: rgba(255,255,255,.1); }
+  .lang button[aria-pressed="true"] { background: rgba(255,255,255,.18); color: #fff; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .card h2 {
+    font-family: Georgia, serif; font-size: 20px; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .step {
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--red); color: #fff; font: 600 14px system-ui, sans-serif;
+  }
+  .optional { font: 400 14px system-ui, sans-serif; color: var(--muted); }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+    padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217,164,65,.25); }
+  textarea { resize: vertical; min-height: 64px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; }
+
+  button {
+    font: 600 15px system-ui, sans-serif; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 16px;
+    background: var(--red); color: #fff; transition: background .15s, transform .05s;
+  }
+  button:hover { background: var(--red-dark); }
+  button:active { transform: scale(.98); }
+  button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  button.ghost:hover { background: #f1e9d8; }
+  button.icon { padding: 8px 10px; background: transparent; color: var(--muted); }
+  button.icon:hover { background: #f1e9d8; color: var(--red); }
+  button.big { width: 100%; padding: 16px; font-size: 17px; }
+  button.small { padding: 8px 12px; font-size: 14px; }
+  button.wa { background: #1f9d55; }
+  button.wa:hover { background: #17803f; }
+
+  .people { list-style: none; padding: 0; margin: 12px 0 0; }
+  .people li {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center;
+    padding: 10px 0; border-top: 1px solid var(--line);
+  }
+  .people li:first-child { border-top: none; }
+  .people .name { font-weight: 600; }
+  .people .note { grid-column: 1 / -1; }
+  .people .note input { padding: 8px 10px; font-size: 14px; }
+  .empty { color: var(--muted); font-style: italic; text-align: center; padding: 10px 0; margin: 0; }
+
+  .pairs { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pairs li {
+    background: #f1e9d8; border-radius: 999px; padding: 4px 4px 4px 12px; font-size: 14px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .pairs li button { padding: 2px 8px; }
+
+  .error {
+    background: #fde8e8; color: var(--red-dark); border-radius: 10px;
+    padding: 10px 12px; margin-top: 12px; font-size: 14px;
+  }
+  .notice {
+    background: #fff4d9; border-left: 4px solid var(--gold); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; margin-bottom: 12px;
+  }
+
+  .links { list-style: none; padding: 0; margin: 0; }
+  .links li { padding: 14px 0; border-top: 1px solid var(--line); }
+  .links li:first-child { border-top: none; }
+  .links .who { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .links .who strong { font-size: 17px; }
+  .links .sent { font-size: 12px; color: #1f9d55; font-weight: 600; }
+  .links .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .actions-bottom { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .actions-bottom button { flex: 1; }
+
+  .reveal { text-align: center; }
+  .reveal h2 { justify-content: center; font-size: 24px; }
+  .gift {
+    font-size: 110px; line-height: 1; margin: 18px auto; cursor: pointer; user-select: none;
+    display: inline-block; animation: wiggle 2.2s ease-in-out infinite; background: none; padding: 0;
+  }
+  .gift:hover { background: none; }
+  @keyframes wiggle {
+    0%, 80%, 100% { transform: rotate(0); }
+    84% { transform: rotate(-8deg); } 88% { transform: rotate(8deg); }
+    92% { transform: rotate(-5deg); } 96% { transform: rotate(5deg); }
+  }
+  .peek { color: var(--muted); font-size: 14px; }
+  .recipient {
+    font-family: Georgia, serif; font-size: clamp(34px, 9vw, 48px); color: var(--red);
+    margin: 6px 0 10px; animation: pop .5s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .details { display: grid; gap: 8px; text-align: left; margin-top: 16px; }
+  .detail { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .detail .k { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .detail .v { margin-top: 2px; white-space: pre-wrap; }
+  .hidden { display: none !important; }
+
+  footer { text-align: center; color: #9fb3a8; font-size: 13px; margin-top: 24px; }
+  footer a { color: #e7d3a5; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; z-index: 10; transition: transform .25s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <div class="lang" role="group" id="langToggle" data-i18n-aria="langLabel">
+      <button type="button" data-lang="es">ES</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <div class="logo">🎁</div>
+    <h1 data-i18n="appName"></h1>
+    <p id="tagline" data-i18n="tagline"></p>
+  </header>
+
+  <section id="setupView">
+    <div class="card">
+      <h2><span class="step">1</span> <span data-i18n="evTitle"></span></h2>
+      <p class="hint" data-i18n="evHint"></p>
+      <label for="evName" data-i18n="evName"></label>
+      <input id="evName" data-i18n-ph="evNamePh" maxlength="80">
+      <div class="grid2">
+        <div>
+          <label for="evBudget" data-i18n="evBudget"></label>
+          <input id="evBudget" data-i18n-ph="evBudgetPh" maxlength="40">
+        </div>
+        <div>
+          <label for="evDate" data-i18n="evDate"></label>
+          <input id="evDate" data-i18n-ph="evDatePh" maxlength="60">
+        </div>
+      </div>
+      <label for="evMsg" data-i18n="evMsg"></label>
+      <textarea id="evMsg" data-i18n-ph="evMsgPh" maxlength="400"></textarea>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span> <span data-i18n="peopleTitle"></span></h2>
+      <p class="hint" data-i18n="peopleHint"></p>
+      <form class="row" id="addForm" autocomplete="off">
+        <input id="newName" data-i18n-ph="newNamePh" data-i18n-aria="newNameAria" maxlength="40">
+        <button type="submit" data-i18n="add"></button>
+      </form>
+      <p class="hint" style="margin:8px 0 0" data-i18n="pasteTip"></p>
+      <ul class="people" id="peopleList"></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span> <span data-i18n="rulesTitle"></span> <span class="optional" data-i18n="optional"></span></h2>
+      <p class="hint" data-i18n="rulesHint"></p>
+      <div class="row">
+        <select id="exA" data-i18n-aria="firstPerson"></select>
+        <span>&amp;</span>
+        <select id="exB" data-i18n-aria="secondPerson"></select>
+        <button type="button" class="ghost small" id="addPair" data-i18n="add"></button>
+      </div>
+      <ul class="pairs" id="pairList"></ul>
+    </div>
+
+    <button class="big" id="drawBtn" data-i18n="draw"></button>
+    <div class="error hidden" id="drawError"></div>
+  </section>
+
+  <section id="resultsView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="drawnTitle"></h2>
+      <p class="hint"><strong data-i18n="drawnHintStrong"></strong> <span data-i18n="drawnHint"></span></p>
+      <div class="notice" data-i18n="drawnNotice"></div>
+      <ul class="links" id="linkList"></ul>
+      <div class="actions-bottom">
+        <button class="ghost" id="backBtn" data-i18n="back"></button>
+        <button class="ghost" id="redrawBtn" data-i18n="redraw"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="revealView" class="hidden">
+    <div class="card reveal" id="rvCard">
+      <h2 id="rvHello"></h2>
+      <p class="hint" id="rvEvent"></p>
+      <div id="rvClosed">
+        <button class="gift" id="giftBtn" data-i18n-aria="openGift">🎁</button>
+        <p><strong data-i18n="tapGift"></strong> <span data-i18n="tapGiftRest"></span><br>
+          <span class="peek" data-i18n="noPeeking"></span></p>
+      </div>
+      <div id="rvOpen" class="hidden">
+        <p style="margin:12px 0 0" data-i18n="youGive"></p>
+        <div class="recipient" id="rvName"></div>
+        <div class="details" id="rvDetails"></div>
+        <p class="hint" style="margin-top:16px" data-i18n="keepSecret"></p>
+      </div>
+    </div>
+    <div class="card reveal hidden" id="rvError">
+      <h2 data-i18n="badLinkTitle"></h2>
+      <p class="hint" data-i18n="badLinkHint"></p>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footerOwn" class="hidden"><a href="./" data-i18n="startOwn"></a><br><br></span>
+    <span data-i18n="footer"></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = "secret-santa-draft-v1";
+  const LANG_KEY = "secret-santa-lang";
+  const OBF_KEY = "ho-ho-ho-merry-xmas";
+
+  const STR = {
+    es: {
+      appName: "Amigo Secreto",
+      tagline: "Sortea los nombres en segundos. Cada uno recibe su link privado.",
+      taglineReveal: "Tu link privado de amigo secreto",
+      langLabel: "Idioma",
+      evTitle: "El evento",
+      evHint: "Todo es opcional, pero ayuda a que todos sepan el plan.",
+      evName: "Nombre del evento",
+      evNamePh: "Amigo secreto de la oficina 2026",
+      evBudget: "Presupuesto",
+      evBudgetPh: "$20.000",
+      evDate: "Fecha del intercambio",
+      evDatePh: "23 de diciembre, después de almuerzo",
+      evMsg: "Mensaje para todos",
+      evMsgPh: "¡Trae tu regalo envuelto y sin nombre!",
+      peopleTitle: "¿Quiénes juegan?",
+      peopleHint: "Agrega al menos 3 personas. Puedes poner una pista de regalo para cada una, y la verá quien le regale.",
+      newNamePh: "Escribe un nombre y presiona Enter",
+      newNameAria: "Nombre del participante",
+      add: "Agregar",
+      pasteTip: "Tip: pega una lista (un nombre por línea o separados por comas) para agregar a todos de una vez.",
+      empty: "Nadie todavía. ¡Agrégate tú también si vas a jugar!",
+      removePerson: (n) => `Quitar a ${n}`,
+      notePh: (n) => `Pista de regalo para ${n} (opcional): le gusta el té, talla M…`,
+      rulesTitle: "Reglas",
+      optional: "(opcional)",
+      rulesHint: "Evita que parejas o personas que viven juntas se saquen entre sí.",
+      firstPerson: "Primera persona",
+      secondPerson: "Segunda persona",
+      choose: "Elige…",
+      removeRule: (a, b) => `Quitar la regla entre ${a} y ${b}`,
+      draw: "🎲 Sortear",
+      alreadyAdded: (list) => `Ya estaban: ${list}`,
+      pickTwo: "Elige dos personas",
+      pickDifferent: "Elige dos personas distintas",
+      ruleExists: "Esa regla ya existe",
+      needThree: "Agrega al menos 3 personas para sortear.",
+      noValidDraw: "No hay forma de sortear con estas reglas. Prueba quitando una regla.",
+      drawnTitle: "🎉 ¡Sorteo listo!",
+      drawnHintStrong: "Envíale a cada persona su propio link.",
+      drawnHint: "Al abrirlo verá a quién le regala. Nadie más lo sabe, ni siquiera tú, mientras no abras los links.",
+      drawnNotice: "No abras el link de nadie o arruinarás la sorpresa. Usa Copiar o Compartir para enviarlo.",
+      back: "← Editar personas",
+      redraw: "🎲 Volver a sortear",
+      sent: "✓ enviado",
+      share: "📤 Compartir",
+      whatsapp: "💬 WhatsApp",
+      copyMsg: "📋 Copiar mensaje",
+      copyLink: "🔗 Copiar link",
+      shareTitle: "Tu amigo secreto",
+      shareText: (name, ev, url) => `🎁 ¡Hola ${name}! Este es tu link privado para ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Ábrelo cuando nadie esté mirando para ver a quién le regalas:\n${url}`,
+      copiedMsg: (n) => `Mensaje de ${n} copiado`,
+      copiedLink: (n) => `Link de ${n} copiado`,
+      copyFailed: "No se pudo copiar. Prueba con Compartir.",
+      confirmRedraw: "Ya enviaste algunos links. Si vuelves a sortear, esos links mostrarán el sorteo anterior y tendrás que enviarle links nuevos a todos. ¿Sortear de nuevo igual?",
+      revealTitle: (g) => `🎁 Amigo secreto de ${g}`,
+      hello: (g) => `¡Hola ${g}! 👋`,
+      partOf: (e) => `Participas en "${e}"`,
+      partOfGeneric: "Participas en un amigo secreto",
+      openGift: "Abre tu regalo",
+      tapGift: "Toca el regalo",
+      tapGiftRest: "para ver a quién le regalas.",
+      noPeeking: "Asegúrate de que nadie esté mirando 👀",
+      youGive: "Te tocó…",
+      hintFor: (r) => `💡 Pista de regalo para ${r}`,
+      budget: "💰 Presupuesto",
+      exchange: "📅 Intercambio",
+      fromOrganizer: "✉️ Mensaje de quien organiza",
+      keepSecret: "🤫 ¡Guarda el secreto! Agrega esta página a favoritos si necesitas revisarla de nuevo.",
+      badLinkTitle: "Mmm, este link no funciona",
+      badLinkHint: "Puede que se haya cortado al copiarlo. Pídele a quien organiza que te lo envíe de nuevo.",
+      startOwn: "Organiza tu propio amigo secreto →",
+      footer: "Todo va en el link. Sin cuentas, sin datos guardados en un servidor."
+    },
+    en: {
+      appName: "Secret Santa",
+      tagline: "Draw names in seconds. Everyone gets a private link.",
+      taglineReveal: "Your private Secret Santa link",
+      langLabel: "Language",
+      evTitle: "The event",
+      evHint: "All optional, but it helps everyone know the plan.",
+      evName: "Event name",
+      evNamePh: "Office Secret Santa 2026",
+      evBudget: "Budget",
+      evBudgetPh: "$20",
+      evDate: "Exchange date",
+      evDatePh: "Dec 23, after lunch",
+      evMsg: "Message for everyone",
+      evMsgPh: "Bring your gift wrapped, with no name on it!",
+      peopleTitle: "Who's playing?",
+      peopleHint: "Add at least 3 people. You can add a gift hint for each one, which their Santa will see.",
+      newNamePh: "Type a name and press Enter",
+      newNameAria: "Participant name",
+      add: "Add",
+      pasteTip: "Tip: paste a list (one name per line or comma-separated) to add everyone at once.",
+      empty: "No one yet. Add yourself too if you're playing!",
+      removePerson: (n) => `Remove ${n}`,
+      notePh: (n) => `Gift hint for ${n} (optional): likes tea, size M…`,
+      rulesTitle: "Rules",
+      optional: "(optional)",
+      rulesHint: "Keep couples or housemates from drawing each other.",
+      firstPerson: "First person",
+      secondPerson: "Second person",
+      choose: "Choose…",
+      removeRule: (a, b) => `Remove rule ${a} and ${b}`,
+      draw: "🎲 Draw names",
+      alreadyAdded: (list) => `Already added: ${list}`,
+      pickTwo: "Pick two people",
+      pickDifferent: "Pick two different people",
+      ruleExists: "That rule already exists",
+      needThree: "Add at least 3 people to draw names.",
+      noValidDraw: "There's no way to draw names with these rules. Try removing a rule.",
+      drawnTitle: "🎉 Names drawn!",
+      drawnHintStrong: "Send each person their own link.",
+      drawnHint: "They open it and see who they're gifting. Nobody else knows, not even you, as long as you don't open the links.",
+      drawnNotice: "Don't open anyone's link yourself, or you'll spoil the surprise. Use Copy or Share to send it.",
+      back: "← Edit people",
+      redraw: "🎲 Redraw",
+      sent: "✓ sent",
+      share: "📤 Share",
+      whatsapp: "💬 WhatsApp",
+      copyMsg: "📋 Copy message",
+      copyLink: "🔗 Copy link",
+      shareTitle: "Your Secret Santa",
+      shareText: (name, ev, url) => `🎁 Hi ${name}! Here's your private link for ${ev ? `"${ev}"` : "our Secret Santa"}. Open it when nobody's looking to see who you're gifting:\n${url}`,
+      copiedMsg: (n) => `Copied ${n}'s message`,
+      copiedLink: (n) => `Copied ${n}'s link`,
+      copyFailed: "Couldn't copy. Try Share instead.",
+      confirmRedraw: "Some links were already sent. Redrawing makes them show the old assignment, so you'd need to send everyone new links. Redraw anyway?",
+      revealTitle: (g) => `🎁 ${g}'s Secret Santa`,
+      hello: (g) => `Hi ${g}! 👋`,
+      partOf: (e) => `You're part of "${e}"`,
+      partOfGeneric: "You're part of a Secret Santa",
+      openGift: "Open your gift",
+      tapGift: "Tap the gift",
+      tapGiftRest: "to see who you're gifting.",
+      noPeeking: "Make sure nobody's looking over your shoulder 👀",
+      youGive: "You're the Secret Santa for…",
+      hintFor: (r) => `💡 Gift hint for ${r}`,
+      budget: "💰 Budget",
+      exchange: "📅 Exchange",
+      fromOrganizer: "✉️ From the organizer",
+      keepSecret: "🤫 Keep it secret! Bookmark this page if you need to check again.",
+      badLinkTitle: "Hmm, this link doesn't work",
+      badLinkHint: "It may have been cut off when it was copied. Ask the organizer to send it again.",
+      startOwn: "Start your own Secret Santa →",
+      footer: "Everything is in the link. No accounts, no data stored on a server."
+    }
+  };
+
+  let lang = "es";
+  let rerender = () => {};
+
+  function t(key, ...args) {
+    const v = STR[lang][key];
+    return typeof v === "function" ? v(...args) : v;
+  }
+
+  function pickLang(hint) {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (STR[saved]) return saved;
+    } catch (e) {}
+    if (STR[hint]) return hint;
+    for (const l of navigator.languages || [navigator.language || ""]) {
+      const code = l.slice(0, 2).toLowerCase();
+      if (STR[code]) return code;
+    }
+    return "es";
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    document.querySelectorAll("#langToggle button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+    document.title = t("appName");
+  }
+
+  document.querySelectorAll("#langToggle button").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (b.dataset.lang === lang) return;
+      lang = b.dataset.lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      applyStatic();
+      rerender();
+    });
+  });
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function randInt(n) {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] % n;
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function encode(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let s = "";
+    bytes.forEach((b, i) => { s += String.fromCharCode(b ^ OBF_KEY.charCodeAt(i % OBF_KEY.length)); });
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decode(str) {
+    const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ OBF_KEY.charCodeAt(i % OBF_KEY.length);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  (function snow() {
+    const box = $("snow");
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement("span");
+      f.className = "flake";
+      f.textContent = "•";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.fontSize = 6 + Math.random() * 10 + "px";
+      f.style.animationDuration = 8 + Math.random() * 12 + "s";
+      f.style.animationDelay = -Math.random() * 20 + "s";
+      box.appendChild(f);
+    }
+  })();
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has("p")) {
+    showReveal(hash.get("p"));
+    return;
+  }
+
+  function showReveal(token) {
+    $("setupView").classList.add("hidden");
+    $("revealView").classList.remove("hidden");
+    $("footerOwn").classList.remove("hidden");
+    $("tagline").dataset.i18n = "taglineReveal";
+    let data;
+    try { data = decode(token); } catch (e) { data = null; }
+    const valid = data && data.g && data.r;
+    lang = pickLang(valid ? data.l : null);
+    applyStatic();
+    if (!valid) {
+      $("rvCard").classList.add("hidden");
+      $("rvError").classList.remove("hidden");
+      return;
+    }
+    let opened = false;
+    const render = () => {
+      document.title = t("revealTitle", data.g);
+      $("rvHello").textContent = t("hello", data.g);
+      $("rvEvent").textContent = data.e ? t("partOf", data.e) : t("partOfGeneric");
+      if (!opened) return;
+      $("rvName").textContent = data.r;
+      const det = $("rvDetails");
+      det.innerHTML = "";
+      const add = (k, v) => {
+        if (!v) return;
+        const d = document.createElement("div");
+        d.className = "detail";
+        const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+        const vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
+        d.append(kk, vv); det.appendChild(d);
+      };
+      add(t("hintFor", data.r), data.n);
+      add(t("budget"), data.b);
+      add(t("exchange"), data.d);
+      add(t("fromOrganizer"), data.m);
+    };
+    $("giftBtn").addEventListener("click", () => {
+      opened = true;
+      $("rvClosed").classList.add("hidden");
+      $("rvOpen").classList.remove("hidden");
+      render();
+    });
+    rerender = render;
+    render();
+  }
+
+  lang = pickLang(null);
+  applyStatic();
+
+  let state = { event: { name: "", budget: "", date: "", msg: "" }, people: [], pairs: [], links: null };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && Array.isArray(saved.people)) state = Object.assign(state, saved);
+  } catch (e) {}
+  if (state.links && !state.links.every((l) => l.to)) state.links = null;
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const evFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
+  for (const [id, key] of Object.entries(evFields)) {
+    $(id).value = state.event[key] || "";
+    $(id).addEventListener("input", (e) => { state.event[key] = e.target.value; state.links = null; save(); });
+  }
+
+  function hasName(n) {
+    return state.people.some((p) => p.name.toLowerCase() === n.toLowerCase());
+  }
+
+  function addNames(raw) {
+    const names = raw.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    let added = 0, dup = [];
+    for (const n of names) {
+      if (hasName(n)) { dup.push(n); continue; }
+      state.people.push({ name: n.slice(0, 40), note: "" });
+      added++;
+    }
+    if (dup.length) toast(t("alreadyAdded", dup.join(", ")));
+    if (added) { state.links = null; save(); renderPeople(); }
+  }
+
+  $("addForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addNames($("newName").value);
+    $("newName").value = "";
+    $("newName").focus();
+  });
+  $("newName").addEventListener("paste", (e) => {
+    const text = (e.clipboardData || window.clipboardData).getData("text");
+    if (/[\n,;]/.test(text)) {
+      e.preventDefault();
+      addNames(text);
+    }
+  });
+
+  function renderPeople() {
+    const ul = $("peopleList");
+    ul.innerHTML = "";
+    if (!state.people.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = t("empty");
+      ul.appendChild(p);
+    }
+    state.people.forEach((p, i) => {
+      const li = document.createElement("li");
+      const name = document.createElement("span");
+      name.className = "name"; name.textContent = p.name;
+      const del = document.createElement("button");
+      del.className = "icon"; del.type = "button"; del.textContent = "✕";
+      del.setAttribute("aria-label", t("removePerson", p.name));
+      del.onclick = () => {
+        state.pairs = state.pairs.filter(([a, b]) => a !== p.name && b !== p.name);
+        state.people.splice(i, 1);
+        state.links = null; save(); renderPeople();
+      };
+      const note = document.createElement("div");
+      note.className = "note";
+      const inp = document.createElement("input");
+      inp.placeholder = t("notePh", p.name);
+      inp.maxLength = 160;
+      inp.value = p.note || "";
+      inp.oninput = () => { p.note = inp.value; state.links = null; save(); };
+      note.appendChild(inp);
+      li.append(name, del, note);
+      ul.appendChild(li);
+    });
+    renderPairs();
+  }
+
+  function renderPairs() {
+    for (const id of ["exA", "exB"]) {
+      const sel = $(id), cur = sel.value;
+      sel.innerHTML = "";
+      const o = document.createElement("option");
+      o.value = ""; o.textContent = t("choose");
+      sel.appendChild(o);
+      state.people.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.name; opt.textContent = p.name;
+        sel.appendChild(opt);
+      });
+      sel.value = cur;
+    }
+    const ul = $("pairList");
+    ul.innerHTML = "";
+    state.pairs.forEach(([a, b], i) => {
+      const li = document.createElement("li");
+      li.append(document.createTextNode(`${a} ↮ ${b}`));
+      const x = document.createElement("button");
+      x.className = "icon"; x.type = "button"; x.textContent = "✕";
+      x.setAttribute("aria-label", t("removeRule", a, b));
+      x.onclick = () => { state.pairs.splice(i, 1); state.links = null; save(); renderPairs(); };
+      li.appendChild(x);
+      ul.appendChild(li);
+    });
+  }
+
+  $("addPair").addEventListener("click", () => {
+    const a = $("exA").value, b = $("exB").value;
+    if (!a || !b) return toast(t("pickTwo"));
+    if (a === b) return toast(t("pickDifferent"));
+    if (state.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast(t("ruleExists"));
+    state.pairs.push([a, b]);
+    state.links = null; save(); renderPairs();
+  });
+
+  function drawNames(names, pairs) {
+    const blocked = new Set();
+    pairs.forEach(([a, b]) => { blocked.add(a + "\u0000" + b); blocked.add(b + "\u0000" + a); });
+    const ok = (g, r) => g !== r && !blocked.has(g + "\u0000" + r);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const order = shuffle(names);
+      const used = new Set(), map = {};
+      const go = (i) => {
+        if (i === order.length) return true;
+        const g = order[i];
+        for (const r of shuffle(names)) {
+          if (used.has(r) || !ok(g, r)) continue;
+          used.add(r); map[g] = r;
+          if (go(i + 1)) return true;
+          used.delete(r); delete map[g];
+        }
+        return false;
+      };
+      if (go(0)) return map;
+    }
+    return null;
+  }
+
+  let errorKey = "";
+  function showError(key) {
+    errorKey = key;
+    const e = $("drawError");
+    e.textContent = key ? t(key) : "";
+    e.classList.toggle("hidden", !key);
+  }
+
+  function linkUrl(l) {
+    const rp = state.people.find((x) => x.name === l.to);
+    const ev = state.event;
+    const payload = { g: l.name, r: l.to, n: (rp && rp.note) || "", e: ev.name, b: ev.budget, d: ev.date, m: ev.msg, l: lang };
+    return `${location.origin}${location.pathname}#p=${encode(payload)}`;
+  }
+
+  function doDraw() {
+    showError("");
+    const names = state.people.map((p) => p.name);
+    if (names.length < 3) return showError("needThree");
+    const map = drawNames(names, state.pairs);
+    if (!map) return showError("noValidDraw");
+    state.links = state.people.map((p) => ({ name: p.name, to: map[p.name], sent: false }));
+    save();
+    showResults();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function shareText(l) {
+    return t("shareText", l.name, state.event.name, linkUrl(l));
+  }
+
+  function markSent(l, li) {
+    l.sent = true; save();
+    li.querySelector(".sent").classList.remove("hidden");
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function showResults() {
+    $("setupView").classList.add("hidden");
+    $("resultsView").classList.remove("hidden");
+    renderLinks();
+  }
+
+  function renderLinks() {
+    const ul = $("linkList");
+    ul.innerHTML = "";
+    state.links.forEach((l) => {
+      const li = document.createElement("li");
+      const who = document.createElement("div");
+      who.className = "who";
+      const s = document.createElement("strong"); s.textContent = l.name;
+      const sent = document.createElement("span");
+      sent.className = "sent" + (l.sent ? "" : " hidden"); sent.textContent = t("sent");
+      who.append(s, sent);
+
+      const act = document.createElement("div");
+      act.className = "actions";
+      const mk = (label, cls, fn) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "small " + cls; b.textContent = label; b.onclick = fn;
+        act.appendChild(b);
+      };
+      if (navigator.share) {
+        mk(t("share"), "", async () => {
+          try { await navigator.share({ title: t("shareTitle"), text: shareText(l) }); markSent(l, li); }
+          catch (e) {}
+        });
+      }
+      mk(t("whatsapp"), "wa", () => {
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText(l)), "_blank", "noopener");
+        markSent(l, li);
+      });
+      mk(t("copyMsg"), "ghost", async () => {
+        if (await copy(shareText(l))) { toast(t("copiedMsg", l.name)); markSent(l, li); }
+        else toast(t("copyFailed"));
+      });
+      mk(t("copyLink"), "ghost", async () => {
+        if (await copy(linkUrl(l))) { toast(t("copiedLink", l.name)); markSent(l, li); }
+        else toast(t("copyFailed"));
+      });
+
+      li.append(who, act);
+      ul.appendChild(li);
+    });
+  }
+
+  $("drawBtn").addEventListener("click", doDraw);
+  $("redrawBtn").addEventListener("click", () => {
+    if (confirmRedraw()) doDraw();
+  });
+  function confirmRedraw() {
+    if (state.links && state.links.some((l) => l.sent)) {
+      return window.confirm(t("confirmRedraw"));
+    }
+    return true;
+  }
+  $("backBtn").addEventListener("click", () => {
+    $("resultsView").classList.add("hidden");
+    $("setupView").classList.remove("hidden");
+  });
+
+  rerender = () => {
+    renderPeople();
+    showError(errorKey);
+    if (state.links && state.links.length) renderLinks();
+  };
+
+  renderPeople();
+  if (state.links && state.links.length) showResults();
+})();
+</script>
+</body>
+</html>
