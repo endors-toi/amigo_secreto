@@ -103,6 +103,13 @@
   button.small { padding: 8px 12px; font-size: 14px; }
   button.wa { background: #1f9d55; }
   button.wa:hover { background: #17803f; }
+  button.ghost-light { background: var(--card); color: var(--ink); margin-bottom: 10px; }
+  button.ghost-light:hover { background: #f1e9d8; }
+  button.reset {
+    display: block; margin: 18px auto 0; background: transparent; color: #c9d6cf;
+    font-weight: 500; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  button.reset:hover { background: transparent; color: #fff; }
 
   .people { list-style: none; padding: 0; margin: 12px 0 0; }
   .people li {
@@ -163,6 +170,22 @@
   .detail { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .detail .k { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
   .detail .v { margin-top: 2px; white-space: pre-wrap; }
+  .their { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 8px; }
+  .their li { display: grid; gap: 2px; }
+  .their a { color: var(--red); font-size: 14px; overflow-wrap: anywhere; }
+  .wishes { list-style: none; padding: 0; margin: 0 0 10px; }
+  .wishes li {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start;
+    padding: 10px 0; border-top: 1px solid var(--line);
+  }
+  .wishes li:first-child { border-top: none; }
+  .wishes .fields { display: grid; gap: 6px; }
+  .wishes .fields input { padding: 8px 10px; font-size: 14px; }
+  input[aria-invalid="true"] { border-color: var(--red); }
+  .wish-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  .status { font-size: 14px; color: var(--muted); }
+  .wishmark { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
   .hidden { display: none !important; }
 
   footer { text-align: center; color: #9fb3a8; font-size: 13px; margin-top: 24px; }
@@ -233,8 +256,11 @@
       <ul class="pairs" id="pairList"></ul>
     </div>
 
-    <button class="big" id="drawBtn" data-i18n="draw"></button>
+    <button class="big ghost-light hidden" id="askWishBtn" data-i18n="askWishes"></button>
+    <button class="big ghost-light hidden" id="viewLinksBtn" data-i18n="viewLinks"></button>
+    <button class="big" id="drawBtn"></button>
     <div class="error hidden" id="drawError"></div>
+    <button class="reset hidden" id="resetBtn" data-i18n="startOver"></button>
   </section>
 
   <section id="resultsView" class="hidden">
@@ -250,10 +276,25 @@
     </div>
   </section>
 
+  <section id="inviteView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="invTitle"></h2>
+      <p class="hint" data-i18n="invHint"></p>
+      <ul class="links" id="invList"></ul>
+      <div class="actions-bottom">
+        <button class="ghost" id="invBackBtn" data-i18n="back"></button>
+      </div>
+    </div>
+  </section>
+
   <section id="revealView" class="hidden">
     <div class="card reveal" id="rvCard">
       <h2 id="rvHello"></h2>
       <p class="hint" id="rvEvent"></p>
+      <div id="rvPending" class="hidden">
+        <div class="notice" data-i18n="notDrawnYet"></div>
+        <div class="details" id="rvInfo"></div>
+      </div>
       <div id="rvClosed">
         <button class="gift" id="giftBtn" data-i18n-aria="openGift">🎁</button>
         <p><strong data-i18n="tapGift"></strong> <span data-i18n="tapGiftRest"></span><br>
@@ -266,6 +307,17 @@
         <p class="hint" style="margin-top:16px" data-i18n="keepSecret"></p>
       </div>
     </div>
+    <div class="card hidden" id="myWish">
+      <h2 data-i18n="myWishTitle"></h2>
+      <p class="hint" data-i18n="myWishHint"></p>
+      <div class="notice hidden" id="myWishBudget"></div>
+      <ul class="wishes" id="myWishList"></ul>
+      <button type="button" class="ghost small" id="wishAddBtn" data-i18n="wishAdd"></button>
+      <div class="wish-save">
+        <button type="button" id="wishSaveBtn" data-i18n="wishSave"></button>
+        <span class="status" id="wishStatus" role="status"></span>
+      </div>
+    </div>
     <div class="card reveal hidden" id="rvError">
       <h2 data-i18n="badLinkTitle"></h2>
       <p class="hint" data-i18n="badLinkHint"></p>
@@ -274,7 +326,7 @@
 
   <footer>
     <span id="footerOwn" class="hidden"><a href="./" data-i18n="startOwn"></a><br><br></span>
-    <span data-i18n="footer"></span>
+    <span id="footerNote" data-i18n="footer"></span>
   </footer>
 </main>
 
@@ -288,6 +340,10 @@
   const STORE_KEY = "secret-santa-draft-v1";
   const LANG_KEY = "secret-santa-lang";
   const OBF_KEY = "ho-ho-ho-merry-xmas";
+  const WISH_API = "https://fonjfgmtmyqekczyhnkp.supabase.co";
+  const WISH_KEY = "sb_publishable_gzY1d2SxeS6a4cnGcP9fYw_yryyA71l";
+  const WISH_MAX = 10;
+  const wishOn = !!(WISH_API && WISH_KEY);
 
   const STR = {
     es: {
@@ -345,6 +401,10 @@
       copiedLink: (n) => `Link de ${n} copiado`,
       copyFailed: "No se pudo copiar. Prueba con Compartir.",
       confirmRedraw: "Ya enviaste algunos links. Si vuelves a sortear, esos links mostrarán el sorteo anterior y tendrás que enviarle links nuevos a todos. ¿Sortear de nuevo igual?",
+      confirmChange: "Ya enviaste algunos links. Cambiar participantes o reglas anula el sorteo y tendrás que enviarle links nuevos a todos. ¿Continuar?",
+      viewLinks: "🔗 Ver links del sorteo",
+      startOver: "Empezar un amigo secreto nuevo",
+      confirmStartOver: "Esto borra el evento, los participantes, las reglas y el sorteo. ¿Empezar de cero?",
       revealTitle: (g) => `🎁 Amigo secreto de ${g}`,
       hello: (g) => `¡Hola ${g}! 👋`,
       partOf: (e) => `Participas en "${e}"`,
@@ -362,7 +422,33 @@
       badLinkTitle: "Mmm, este link no funciona",
       badLinkHint: "Puede que se haya cortado al copiarlo. Pídele a quien organiza que te lo envíe de nuevo.",
       startOwn: "Organiza tu propio amigo secreto →",
-      footer: "Todo va en el link. Sin cuentas, sin datos guardados en un servidor."
+      footer: "Todo va en el link. Sin cuentas, sin datos guardados en un servidor.",
+      footerWish: "Sin cuentas. El sorteo va solo en los links; las listas de deseos se guardan en línea.",
+      askWishes: "📝 Pedir listas de deseos",
+      invTitle: "📝 Listas de deseos",
+      invHint: "Envíale a cada persona su link para que escriba su lista de deseos antes del sorteo. Quien le toque la verá en su link, y cada uno puede cambiar la suya cuando quiera, incluso después de sortear.",
+      inviteTitle: "Tu lista de deseos",
+      inviteText: (name, ev, url) => `📝 ¡Hola ${name}! Estás en ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Escribe aquí tu lista de deseos para que quien te regale sepa qué buscar:\n${url}`,
+      hasWish: "📝 ya tiene lista",
+      notDrawnYet: "Todavía no se sortea. Cuando quien organiza sortee, te llegará otro link para ver a quién le regalas.",
+      wishOf: (r) => `🎁 Lista de deseos de ${r}`,
+      wishOfEmpty: (r) => `${r} todavía no escribe su lista. Vuelve a revisar más tarde.`,
+      wishLoading: "Cargando…",
+      wishLoadFailed: "No se pudo cargar la lista de deseos. Intenta recargar la página.",
+      myWishTitle: "📝 Tu lista de deseos",
+      myWishHint: "Quien te regale verá esta lista. Puedes agregar links y cambiarla cuando quieras.",
+      myWishBudget: (b) => `💰 Presupuesto: ${b}. Anota ideas dentro de ese rango.`,
+      wishItemPh: "Una idea: un libro de cocina, calcetines de lana…",
+      wishLinkPh: "Link (opcional): https://…",
+      wishAdd: "+ Agregar idea",
+      wishSave: "Guardar lista",
+      wishSaving: "Guardando…",
+      wishSaved: "✓ Lista guardada",
+      wishDirty: "Cambios sin guardar",
+      wishSaveFailed: "No se pudo guardar. Revisa tu conexión e intenta de nuevo.",
+      wishBadLink: "Un link no parece válido. Revísalo o déjalo en blanco.",
+      wishFull: "Máximo 10 ideas",
+      removeIdea: "Quitar idea"
     },
     en: {
       appName: "Secret Santa",
@@ -419,6 +505,10 @@
       copiedLink: (n) => `Copied ${n}'s link`,
       copyFailed: "Couldn't copy. Try Share instead.",
       confirmRedraw: "Some links were already sent. Redrawing makes them show the old assignment, so you'd need to send everyone new links. Redraw anyway?",
+      confirmChange: "Some links were already sent. Changing people or rules cancels the draw, so you'd need to send everyone new links. Continue?",
+      viewLinks: "🔗 See the drawn links",
+      startOver: "Start a new Secret Santa",
+      confirmStartOver: "This clears the event, people, rules and draw. Start over?",
       revealTitle: (g) => `🎁 ${g}'s Secret Santa`,
       hello: (g) => `Hi ${g}! 👋`,
       partOf: (e) => `You're part of "${e}"`,
@@ -436,7 +526,33 @@
       badLinkTitle: "Hmm, this link doesn't work",
       badLinkHint: "It may have been cut off when it was copied. Ask the organizer to send it again.",
       startOwn: "Start your own Secret Santa →",
-      footer: "Everything is in the link. No accounts, no data stored on a server."
+      footer: "Everything is in the link. No accounts, no data stored on a server.",
+      footerWish: "No accounts. The draw lives only in the links; wishlists are stored online.",
+      askWishes: "📝 Ask for wishlists",
+      invTitle: "📝 Wishlists",
+      invHint: "Send each person their link so they can write a wishlist before the draw. Whoever draws them will see it in their link, and everyone can change theirs anytime, even after the draw.",
+      inviteTitle: "Your wishlist",
+      inviteText: (name, ev, url) => `📝 Hi ${name}! You're in ${ev ? `"${ev}"` : "our Secret Santa"}. Write your wishlist here so your Secret Santa knows what to look for:\n${url}`,
+      hasWish: "📝 has a list",
+      notDrawnYet: "Names haven't been drawn yet. Once the organizer draws, you'll get another link showing who you're gifting.",
+      wishOf: (r) => `🎁 ${r}'s wishlist`,
+      wishOfEmpty: (r) => `${r} hasn't written a wishlist yet. Check back later.`,
+      wishLoading: "Loading…",
+      wishLoadFailed: "Couldn't load the wishlist. Try reloading the page.",
+      myWishTitle: "📝 Your wishlist",
+      myWishHint: "Your Secret Santa will see this list. You can add links and change it anytime.",
+      myWishBudget: (b) => `💰 Budget: ${b}. Pick ideas around that price.`,
+      wishItemPh: "An idea: a cookbook, wool socks…",
+      wishLinkPh: "Link (optional): https://…",
+      wishAdd: "+ Add an idea",
+      wishSave: "Save list",
+      wishSaving: "Saving…",
+      wishSaved: "✓ List saved",
+      wishDirty: "Unsaved changes",
+      wishSaveFailed: "Couldn't save. Check your connection and try again.",
+      wishBadLink: "A link doesn't look right. Fix it or leave it blank.",
+      wishFull: "Up to 10 ideas",
+      removeIdea: "Remove idea"
     }
   };
 
@@ -448,15 +564,17 @@
     return typeof v === "function" ? v(...args) : v;
   }
 
+  const isLang = (l) => typeof l === "string" && Object.prototype.hasOwnProperty.call(STR, l);
+
   function pickLang(hint) {
     try {
       const saved = localStorage.getItem(LANG_KEY);
-      if (STR[saved]) return saved;
+      if (isLang(saved)) return saved;
     } catch (e) {}
-    if (STR[hint]) return hint;
+    if (isLang(hint)) return hint;
     for (const l of navigator.languages || [navigator.language || ""]) {
       const code = l.slice(0, 2).toLowerCase();
-      if (STR[code]) return code;
+      if (isLang(code)) return code;
     }
     return "es";
   }
@@ -470,15 +588,22 @@
     document.title = t("appName");
   }
 
+  function setLang(l) {
+    if (l === lang || !isLang(l)) return;
+    lang = l;
+    applyStatic();
+    rerender();
+  }
+
   document.querySelectorAll("#langToggle button").forEach((b) => {
     b.addEventListener("click", () => {
-      if (b.dataset.lang === lang) return;
-      lang = b.dataset.lang;
-      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
-      applyStatic();
-      rerender();
+      try { localStorage.setItem(LANG_KEY, b.dataset.lang); } catch (e) {}
+      setLang(b.dataset.lang);
     });
   });
+
+  window.addEventListener("hashchange", () => location.reload());
+  window.addEventListener("storage", (e) => { if (e.key === LANG_KEY) setLang(e.newValue); });
 
   function toast(msg) {
     const el = $("toast");
@@ -488,15 +613,11 @@
     toast._t = setTimeout(() => el.classList.remove("show"), 1800);
   }
 
-  function randInt(n) {
-    const a = new Uint32Array(1);
-    crypto.getRandomValues(a);
-    return a[0] % n;
-  }
   function shuffle(arr) {
     const a = arr.slice();
+    const rnd = crypto.getRandomValues(new Uint32Array(a.length));
     for (let i = a.length - 1; i > 0; i--) {
-      const j = randInt(i + 1);
+      const j = rnd[i] % (i + 1);
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
@@ -515,6 +636,50 @@
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ OBF_KEY.charCodeAt(i % OBF_KEY.length);
     return JSON.parse(new TextDecoder().decode(bytes));
   }
+
+  function newKey() {
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function ridOf(key) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+    return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function wishCall(fn, body) {
+    const headers = { "Content-Type": "application/json", apikey: WISH_KEY };
+    if (WISH_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + WISH_KEY;
+    const opts = { method: "POST", headers, body: JSON.stringify(body) };
+    if (AbortSignal.timeout) opts.signal = AbortSignal.timeout(12000);
+    const res = await fetch(`${WISH_API.replace(/\/+$/, "")}/rest/v1/rpc/${fn}`, opts);
+    if (!res.ok) throw new Error(String(res.status));
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  function cleanItems(v) {
+    if (!Array.isArray(v)) return [];
+    return v.slice(0, WISH_MAX)
+      .map((it) => ({ t: it && typeof it.t === "string" ? it.t : "", u: it && typeof it.u === "string" ? it.u : "" }))
+      .filter((it) => it.t || it.u);
+  }
+
+  function safeUrl(s) {
+    try {
+      const u = new URL(s);
+      return u.protocol === "https:" || u.protocol === "http:" ? u : null;
+    } catch (e) { return null; }
+  }
+
+  function normUrl(s) {
+    s = s.trim();
+    if (!s) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = "https://" + s;
+    const u = safeUrl(s);
+    return u && u.hostname.includes(".") && !/\s/.test(s) ? u.href : null;
+  }
+
+  if (wishOn) $("footerNote").dataset.i18n = "footerWish";
 
   (function snow() {
     const box = $("snow");
@@ -543,7 +708,8 @@
     $("tagline").dataset.i18n = "taglineReveal";
     let data;
     try { data = decode(token); } catch (e) { data = null; }
-    const valid = data && data.g && data.r;
+    const isStr = (v) => typeof v === "string" && v !== "";
+    const valid = !!data && isStr(data.g) && (isStr(data.r) || isStr(data.k));
     lang = pickLang(valid ? data.l : null);
     applyStatic();
     if (!valid) {
@@ -551,57 +717,246 @@
       $("rvError").classList.remove("hidden");
       return;
     }
+    const drawn = isStr(data.r);
+    const mine = wishOn && isStr(data.k) ? wishEditor(data.k, data.b) : null;
+    let theirs = null;
     let opened = false;
+    const detail = (det, k) => {
+      const d = document.createElement("div");
+      d.className = "detail";
+      const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+      const vv = document.createElement("div"); vv.className = "v";
+      d.append(kk, vv); det.appendChild(d);
+      return vv;
+    };
+    const add = (det, k, v) => { if (v) detail(det, k).textContent = v; };
+    const addTheirs = (det) => {
+      const v = detail(det, t("wishOf", data.r));
+      if (theirs === null) return void (v.textContent = t("wishLoading"));
+      if (theirs === false) return void (v.textContent = t("wishLoadFailed"));
+      const ul = document.createElement("ul");
+      ul.className = "their";
+      theirs.forEach((it) => {
+        const u = safeUrl(it.u);
+        if (!it.t && !u) return;
+        const li = document.createElement("li");
+        if (it.t) { const s = document.createElement("span"); s.textContent = it.t; li.appendChild(s); }
+        if (u) {
+          const a = document.createElement("a");
+          a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = "🔗 " + u.hostname.replace(/^www\./, "");
+          li.appendChild(a);
+        }
+        ul.appendChild(li);
+      });
+      if (ul.children.length) v.appendChild(ul);
+      else v.textContent = t("wishOfEmpty", data.r);
+    };
     const render = () => {
       document.title = t("revealTitle", data.g);
       $("rvHello").textContent = t("hello", data.g);
       $("rvEvent").textContent = data.e ? t("partOf", data.e) : t("partOfGeneric");
+      if (mine) mine.render();
+      if (!drawn) {
+        const info = $("rvInfo");
+        info.innerHTML = "";
+        add(info, t("budget"), data.b);
+        add(info, t("exchange"), data.d);
+        add(info, t("fromOrganizer"), data.m);
+        return;
+      }
       if (!opened) return;
       $("rvName").textContent = data.r;
       const det = $("rvDetails");
       det.innerHTML = "";
-      const add = (k, v) => {
-        if (!v) return;
-        const d = document.createElement("div");
-        d.className = "detail";
-        const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
-        const vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
-        d.append(kk, vv); det.appendChild(d);
-      };
-      add(t("hintFor", data.r), data.n);
-      add(t("budget"), data.b);
-      add(t("exchange"), data.d);
-      add(t("fromOrganizer"), data.m);
+      add(det, t("hintFor", data.r), data.n);
+      if (wishOn && isStr(data.w)) addTheirs(det);
+      add(det, t("budget"), data.b);
+      add(det, t("exchange"), data.d);
+      add(det, t("fromOrganizer"), data.m);
     };
-    $("giftBtn").addEventListener("click", () => {
-      opened = true;
+    if (drawn) {
+      $("giftBtn").addEventListener("click", () => {
+        opened = true;
+        $("rvClosed").classList.add("hidden");
+        $("rvOpen").classList.remove("hidden");
+        if (wishOn && isStr(data.w)) {
+          wishCall("get_wishlists", { ids: [data.w] })
+            .then((rows) => { theirs = Array.isArray(rows) && rows.length ? cleanItems(rows[0].items) : []; }, () => { theirs = false; })
+            .then(render);
+        }
+        if (mine) mine.show();
+        render();
+      });
+    } else {
       $("rvClosed").classList.add("hidden");
-      $("rvOpen").classList.remove("hidden");
-      render();
-    });
+      $("rvPending").classList.remove("hidden");
+      if (mine) mine.show();
+    }
     rerender = render;
     render();
+  }
+
+  function wishEditor(key, budget) {
+    const list = $("myWishList"), saveBtn = $("wishSaveBtn"), addBtn = $("wishAddBtn");
+    let status = "", loaded = false, shown = false;
+    const setStatus = (k) => { status = k; $("wishStatus").textContent = k ? t(k) : ""; };
+    const dirty = () => { if (loaded) setStatus("wishDirty"); };
+    const field = (ph, max, value) => {
+      const inp = document.createElement("input");
+      inp.maxLength = max;
+      inp.dataset.i18nPh = ph;
+      inp.placeholder = t(ph);
+      inp.value = value;
+      inp.oninput = () => { inp.removeAttribute("aria-invalid"); dirty(); };
+      return inp;
+    };
+    const addRow = (it) => {
+      if (list.children.length >= WISH_MAX) return toast(t("wishFull"));
+      const li = document.createElement("li");
+      const f = document.createElement("div");
+      f.className = "fields";
+      const link = field("wishLinkPh", 500, it.u);
+      link.type = "url";
+      link.inputMode = "url";
+      f.append(field("wishItemPh", 120, it.t), link);
+      const x = document.createElement("button");
+      x.className = "icon"; x.type = "button"; x.textContent = "✕";
+      x.dataset.i18nAria = "removeIdea";
+      x.setAttribute("aria-label", t("removeIdea"));
+      x.onclick = () => { li.remove(); dirty(); };
+      li.append(f, x);
+      list.appendChild(li);
+      return li;
+    };
+    const collect = () => {
+      const items = [];
+      let bad = false;
+      list.querySelectorAll("li").forEach((li) => {
+        const [what, link] = li.querySelectorAll("input");
+        const u = normUrl(link.value);
+        if (u === null) { bad = true; link.setAttribute("aria-invalid", "true"); return; }
+        const tx = what.value.trim();
+        if (tx || u) items.push({ t: tx, u });
+      });
+      return bad ? null : items;
+    };
+    addBtn.addEventListener("click", () => {
+      const li = addRow({ t: "", u: "" });
+      if (li) li.querySelector("input").focus();
+      dirty();
+    });
+    saveBtn.addEventListener("click", async () => {
+      const items = collect();
+      if (!items) return setStatus("wishBadLink");
+      saveBtn.disabled = true;
+      setStatus("wishSaving");
+      try {
+        await wishCall("save_wishlist", { secret: key, items });
+        setStatus("wishSaved");
+      } catch (e) {
+        setStatus("wishSaveFailed");
+      }
+      saveBtn.disabled = false;
+    });
+    const load = () => {
+      saveBtn.disabled = true;
+      addBtn.disabled = true;
+      setStatus("wishLoading");
+      ridOf(key)
+        .then((rid) => wishCall("get_wishlists", { ids: [rid] }))
+        .then((rows) => {
+          const items = Array.isArray(rows) && rows.length ? cleanItems(rows[0].items) : [];
+          items.forEach(addRow);
+          if (!items.length) addRow({ t: "", u: "" });
+          loaded = true;
+          saveBtn.disabled = false;
+          addBtn.disabled = false;
+          setStatus("");
+        }, () => setStatus("wishLoadFailed"));
+    };
+    return {
+      show() {
+        if (shown) return;
+        shown = true;
+        $("myWish").classList.remove("hidden");
+        load();
+      },
+      render() {
+        $("myWishBudget").classList.toggle("hidden", !budget);
+        if (budget) $("myWishBudget").textContent = t("myWishBudget", budget);
+        setStatus(status);
+      }
+    };
   }
 
   lang = pickLang(null);
   applyStatic();
 
-  let state = { event: { name: "", budget: "", date: "", msg: "" }, people: [], pairs: [], links: null };
+  const emptyState = () => ({ event: { name: "", budget: "", date: "", msg: "" }, people: [], pairs: [], links: null });
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (saved && Array.isArray(saved.people)) state = Object.assign(state, saved);
-  } catch (e) {}
-  if (state.links && !state.links.every((l) => l.to)) state.links = null;
+  function load() {
+    let s = emptyState();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && Array.isArray(saved.people)) s = Object.assign(s, saved);
+    } catch (e) {}
+    if (s.links && !(Array.isArray(s.links) && s.links.every((l) => l.to))) s.links = null;
+    return s;
+  }
+
+  let state = load();
+  let haveWish = new Set();
 
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
+  function ensureKeys() {
+    const s = state;
+    let changed = false;
+    s.people.forEach((p) => { if (!p.key) { p.key = newKey(); p.rid = ""; changed = true; } });
+    if (changed) save();
+    if (!(crypto.subtle)) return;
+    const missing = s.people.filter((p) => !p.rid);
+    if (!missing.length) return;
+    Promise.all(missing.map(async (p) => { p.rid = await ridOf(p.key); }))
+      .then(() => { if (s === state) { save(); refreshWishes(); } }, () => {});
+  }
+
+  function refreshWishes() {
+    if (!wishOn) return;
+    const ids = state.people.map((p) => p.rid).filter(Boolean);
+    if (!ids.length) return;
+    wishCall("get_wishlists", { ids }).then((rows) => {
+      haveWish = new Set((Array.isArray(rows) ? rows : []).filter((r) => cleanItems(r.items).length).map((r) => r.id));
+      if (!$("resultsView").classList.contains("hidden")) renderLinks();
+      if (!$("inviteView").classList.contains("hidden")) renderInvites();
+    }, () => {});
+  }
+
+  function wishMark(name) {
+    const p = state.people.find((x) => x.name === name);
+    const el = document.createElement("span");
+    el.className = "wishmark";
+    el.textContent = p && haveWish.has(p.rid) ? t("hasWish") : "";
+    return el;
+  }
+
   const evFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
+  function fillEventFields() {
+    for (const [id, key] of Object.entries(evFields)) $(id).value = state.event[key] || "";
+  }
   for (const [id, key] of Object.entries(evFields)) {
-    $(id).value = state.event[key] || "";
-    $(id).addEventListener("input", (e) => { state.event[key] = e.target.value; state.links = null; save(); });
+    $(id).addEventListener("input", (e) => { state.event[key] = e.target.value; save(); renderSetupActions(); });
+  }
+  fillEventFields();
+
+  function releaseDraw() {
+    if (!state.links) return true;
+    if (state.links.some((l) => l.sent) && !window.confirm(t("confirmChange"))) return false;
+    state.links = null;
+    return true;
   }
 
   function hasName(n) {
@@ -609,21 +964,24 @@
   }
 
   function addNames(raw) {
-    const names = raw.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-    let added = 0, dup = [];
+    const names = raw.split(/[\n,;]+/).map((s) => Array.from(s.trim()).slice(0, 40).join("").trim()).filter(Boolean);
+    const fresh = [], dup = [];
     for (const n of names) {
-      if (hasName(n)) { dup.push(n); continue; }
-      state.people.push({ name: n.slice(0, 40), note: "" });
-      added++;
+      if (hasName(n) || fresh.some((f) => f.toLowerCase() === n.toLowerCase())) dup.push(n);
+      else fresh.push(n);
     }
     if (dup.length) toast(t("alreadyAdded", dup.join(", ")));
-    if (added) { state.links = null; save(); renderPeople(); }
+    if (!fresh.length) return true;
+    if (!releaseDraw()) return false;
+    fresh.forEach((n) => state.people.push({ name: n, note: "", key: newKey(), rid: "" }));
+    save(); renderPeople();
+    ensureKeys();
+    return true;
   }
 
   $("addForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    addNames($("newName").value);
-    $("newName").value = "";
+    if (addNames($("newName").value)) $("newName").value = "";
     $("newName").focus();
   });
   $("newName").addEventListener("paste", (e) => {
@@ -651,9 +1009,10 @@
       del.className = "icon"; del.type = "button"; del.textContent = "✕";
       del.setAttribute("aria-label", t("removePerson", p.name));
       del.onclick = () => {
+        if (!releaseDraw()) return;
         state.pairs = state.pairs.filter(([a, b]) => a !== p.name && b !== p.name);
         state.people.splice(i, 1);
-        state.links = null; save(); renderPeople();
+        save(); renderPeople();
       };
       const note = document.createElement("div");
       note.className = "note";
@@ -661,7 +1020,7 @@
       inp.placeholder = t("notePh", p.name);
       inp.maxLength = 160;
       inp.value = p.note || "";
-      inp.oninput = () => { p.note = inp.value; state.links = null; save(); };
+      inp.oninput = () => { p.note = inp.value; save(); };
       note.appendChild(inp);
       li.append(name, del, note);
       ul.appendChild(li);
@@ -691,10 +1050,24 @@
       const x = document.createElement("button");
       x.className = "icon"; x.type = "button"; x.textContent = "✕";
       x.setAttribute("aria-label", t("removeRule", a, b));
-      x.onclick = () => { state.pairs.splice(i, 1); state.links = null; save(); renderPairs(); };
+      x.onclick = () => {
+        if (!releaseDraw()) return;
+        state.pairs.splice(i, 1);
+        save(); renderPairs();
+      };
       li.appendChild(x);
       ul.appendChild(li);
     });
+    renderSetupActions();
+  }
+
+  function renderSetupActions() {
+    const drawn = !!(state.links && state.links.length);
+    const e = state.event;
+    $("viewLinksBtn").classList.toggle("hidden", !drawn);
+    $("askWishBtn").classList.toggle("hidden", !(wishOn && !drawn && state.people.length));
+    $("drawBtn").textContent = t(drawn ? "redraw" : "draw");
+    $("resetBtn").classList.toggle("hidden", !(state.people.length || state.pairs.length || e.name || e.budget || e.date || e.msg));
   }
 
   $("addPair").addEventListener("click", () => {
@@ -702,31 +1075,33 @@
     if (!a || !b) return toast(t("pickTwo"));
     if (a === b) return toast(t("pickDifferent"));
     if (state.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast(t("ruleExists"));
+    if (!releaseDraw()) return;
     state.pairs.push([a, b]);
-    state.links = null; save(); renderPairs();
+    save(); renderPairs();
   });
 
   function drawNames(names, pairs) {
     const blocked = new Set();
     pairs.forEach(([a, b]) => { blocked.add(a + "\u0000" + b); blocked.add(b + "\u0000" + a); });
     const ok = (g, r) => g !== r && !blocked.has(g + "\u0000" + r);
-    for (let attempt = 0; attempt < 50; attempt++) {
-      const order = shuffle(names);
-      const used = new Set(), map = {};
-      const go = (i) => {
-        if (i === order.length) return true;
-        const g = order[i];
-        for (const r of shuffle(names)) {
-          if (used.has(r) || !ok(g, r)) continue;
-          used.add(r); map[g] = r;
-          if (go(i + 1)) return true;
-          used.delete(r); delete map[g];
-        }
-        return false;
-      };
-      if (go(0)) return map;
+    const owner = new Map();
+    const claim = (g, seen) => {
+      for (const r of shuffle(names)) {
+        if (seen.has(r) || !ok(g, r)) continue;
+        seen.add(r);
+        if (!owner.has(r) || claim(owner.get(r), seen)) { owner.set(r, g); return true; }
+      }
+      return false;
+    };
+    for (const g of shuffle(names)) if (!claim(g, new Set())) return null;
+    const tries = Math.max(500, Math.floor(300000 / names.length));
+    for (let i = 0; i < tries; i++) {
+      const perm = shuffle(names);
+      if (names.every((g, k) => ok(g, perm[k]))) return new Map(names.map((g, k) => [g, perm[k]]));
     }
-    return null;
+    const map = new Map();
+    owner.forEach((g, r) => map.set(g, r));
+    return map;
   }
 
   let errorKey = "";
@@ -737,11 +1112,21 @@
     e.classList.toggle("hidden", !key);
   }
 
+  const personUrl = (payload) => `${location.origin}${location.pathname}#p=${encode(payload)}`;
+
   function linkUrl(l) {
+    const gp = state.people.find((x) => x.name === l.name);
     const rp = state.people.find((x) => x.name === l.to);
     const ev = state.event;
     const payload = { g: l.name, r: l.to, n: (rp && rp.note) || "", e: ev.name, b: ev.budget, d: ev.date, m: ev.msg, l: lang };
-    return `${location.origin}${location.pathname}#p=${encode(payload)}`;
+    if (gp && gp.key) payload.k = gp.key;
+    if (rp && rp.rid) payload.w = rp.rid;
+    return personUrl(payload);
+  }
+
+  function joinUrl(p) {
+    const ev = state.event;
+    return personUrl({ g: p.name, e: ev.name, b: ev.budget, d: ev.date, m: ev.msg, l: lang, k: p.key });
   }
 
   function doDraw() {
@@ -750,7 +1135,7 @@
     if (names.length < 3) return showError("needThree");
     const map = drawNames(names, state.pairs);
     if (!map) return showError("noValidDraw");
-    state.links = state.people.map((p) => ({ name: p.name, to: map[p.name], sent: false }));
+    state.links = state.people.map((p) => ({ name: p.name, to: map.get(p.name), sent: false }));
     save();
     showResults();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -777,10 +1162,64 @@
     }
   }
 
+  function showView(id) {
+    for (const v of ["setupView", "resultsView", "inviteView"]) $(v).classList.toggle("hidden", v !== id);
+  }
+
+  function showSetup() {
+    showView("setupView");
+    renderSetupActions();
+  }
+
   function showResults() {
-    $("setupView").classList.add("hidden");
-    $("resultsView").classList.remove("hidden");
+    showView("resultsView");
     renderLinks();
+    refreshWishes();
+  }
+
+  function showInvites() {
+    showView("inviteView");
+    renderInvites();
+    refreshWishes();
+  }
+
+  function shareActions(name, title, text, url, onSent) {
+    const act = document.createElement("div");
+    act.className = "actions";
+    const mk = (label, cls, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "small " + cls; b.textContent = label; b.onclick = fn;
+      act.appendChild(b);
+    };
+    if (navigator.share) {
+      mk(t("share"), "", async () => {
+        try { await navigator.share({ title, text: text() }); onSent(); }
+        catch (e) {}
+      });
+    }
+    mk(t("whatsapp"), "wa", () => {
+      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text()), "_blank", "noopener");
+      onSent();
+    });
+    mk(t("copyMsg"), "ghost", async () => {
+      if (await copy(text())) { toast(t("copiedMsg", name)); onSent(); }
+      else toast(t("copyFailed"));
+    });
+    mk(t("copyLink"), "ghost", async () => {
+      if (await copy(url())) { toast(t("copiedLink", name)); onSent(); }
+      else toast(t("copyFailed"));
+    });
+    return act;
+  }
+
+  function whoRow(name) {
+    const who = document.createElement("div");
+    who.className = "who";
+    const left = document.createElement("div");
+    const s = document.createElement("strong"); s.textContent = name;
+    left.append(s, wishMark(name));
+    who.appendChild(left);
+    return who;
   }
 
   function renderLinks() {
@@ -788,65 +1227,88 @@
     ul.innerHTML = "";
     state.links.forEach((l) => {
       const li = document.createElement("li");
-      const who = document.createElement("div");
-      who.className = "who";
-      const s = document.createElement("strong"); s.textContent = l.name;
+      const who = whoRow(l.name);
       const sent = document.createElement("span");
       sent.className = "sent" + (l.sent ? "" : " hidden"); sent.textContent = t("sent");
-      who.append(s, sent);
-
-      const act = document.createElement("div");
-      act.className = "actions";
-      const mk = (label, cls, fn) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "small " + cls; b.textContent = label; b.onclick = fn;
-        act.appendChild(b);
-      };
-      if (navigator.share) {
-        mk(t("share"), "", async () => {
-          try { await navigator.share({ title: t("shareTitle"), text: shareText(l) }); markSent(l, li); }
-          catch (e) {}
-        });
-      }
-      mk(t("whatsapp"), "wa", () => {
-        window.open("https://wa.me/?text=" + encodeURIComponent(shareText(l)), "_blank", "noopener");
-        markSent(l, li);
-      });
-      mk(t("copyMsg"), "ghost", async () => {
-        if (await copy(shareText(l))) { toast(t("copiedMsg", l.name)); markSent(l, li); }
-        else toast(t("copyFailed"));
-      });
-      mk(t("copyLink"), "ghost", async () => {
-        if (await copy(linkUrl(l))) { toast(t("copiedLink", l.name)); markSent(l, li); }
-        else toast(t("copyFailed"));
-      });
-
+      who.appendChild(sent);
+      const act = shareActions(l.name, t("shareTitle"), () => shareText(l), () => linkUrl(l), () => markSent(l, li));
       li.append(who, act);
       ul.appendChild(li);
     });
   }
 
-  $("drawBtn").addEventListener("click", doDraw);
-  $("redrawBtn").addEventListener("click", () => {
-    if (confirmRedraw()) doDraw();
-  });
+  function renderInvites() {
+    const ul = $("invList");
+    ul.innerHTML = "";
+    state.people.forEach((p) => {
+      const li = document.createElement("li");
+      const text = () => t("inviteText", p.name, state.event.name, joinUrl(p));
+      li.append(whoRow(p.name), shareActions(p.name, t("inviteTitle"), text, () => joinUrl(p), () => {}));
+      ul.appendChild(li);
+    });
+  }
+
   function confirmRedraw() {
     if (state.links && state.links.some((l) => l.sent)) {
       return window.confirm(t("confirmRedraw"));
     }
     return true;
   }
-  $("backBtn").addEventListener("click", () => {
-    $("resultsView").classList.add("hidden");
-    $("setupView").classList.remove("hidden");
+  $("drawBtn").addEventListener("click", () => {
+    if (confirmRedraw()) doDraw();
+  });
+  $("redrawBtn").addEventListener("click", () => {
+    if (confirmRedraw()) doDraw();
+  });
+  $("viewLinksBtn").addEventListener("click", () => {
+    showResults();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("askWishBtn").addEventListener("click", () => {
+    showInvites();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  for (const id of ["backBtn", "invBackBtn"]) {
+    $(id).addEventListener("click", () => {
+      showSetup();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  $("resetBtn").addEventListener("click", () => {
+    if (!window.confirm(t("confirmStartOver"))) return;
+    state = emptyState();
+    save();
+    fillEventFields();
+    showError("");
+    renderPeople();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORE_KEY && e.key !== null) return;
+    state = load();
+    ensureKeys();
+    fillEventFields();
+    renderPeople();
+    if (!$("resultsView").classList.contains("hidden")) {
+      if (state.links && state.links.length) renderLinks();
+      else showSetup();
+    }
+    if (!$("inviteView").classList.contains("hidden")) renderInvites();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && $("setupView").classList.contains("hidden")) refreshWishes();
   });
 
   rerender = () => {
     renderPeople();
     showError(errorKey);
     if (state.links && state.links.length) renderLinks();
+    if (!$("inviteView").classList.contains("hidden")) renderInvites();
   };
 
+  ensureKeys();
   renderPeople();
   if (state.links && state.links.length) showResults();
 })();

@@ -9,7 +9,19 @@ A one-page Secret Santa app in Spanish and English. The organizer types in names
 3. **Draw names**: each person gets their own link, sent by WhatsApp, the phone's share sheet, or copy and paste.
 4. **Each participant** opens their link, taps the gift 🎁, and sees their person plus the event details.
 
-There is no server and no database. Each assignment is encoded inside that person's link, after the `#`, so it never gets sent to any server, GitHub included. The organizer's draft is saved in their own browser so a page refresh doesn't lose it.
+Each assignment is encoded inside that person's link, after the `#`, so it never gets sent to any server, GitHub included. The organizer's draft is saved in their own browser so a page refresh doesn't lose it.
+
+## Wishlists
+
+Each participant can write a wishlist with gift ideas and optional links, and whoever draws them sees it on their reveal page. The organizer can send everyone a link to fill theirs in before the draw (**📝 Pedir listas de deseos / Ask for wishlists**), and every reveal link also lets its owner edit their own list at any time. A changed list shows up for the gifter even if their link was sent long before.
+
+Wishlists are the one part stored online, in a free [Supabase](https://supabase.com) project. The draw itself never leaves the links. To turn wishlists on:
+
+1. Create a Supabase project.
+2. In its **SQL Editor**, run [`supabase/setup.sql`](supabase/setup.sql) once.
+3. From **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (or the legacy **anon** key) into `WISH_API` and `WISH_KEY` near the top of the script in `index.html`. Both are meant to be public. Never use the secret / `service_role` key.
+
+With those two left empty, the app works as before without wishlists. A free Supabase project pauses after a week or so with no traffic. Un-pause it from the dashboard before the next gift exchange. While it's paused, links still reveal names, just without wishlists.
 
 > The encoding hides names from a casual glance at the URL. It is not strong encryption. That's plenty for an office or family gift exchange.
 
