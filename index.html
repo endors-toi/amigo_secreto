@@ -1461,8 +1461,7 @@
       for (const [id, k] of Object.entries(detailFields)) if (dirtyFields.has(k)) sentFields.set(k, $(id).value);
       dirtyFields.clear();
       return inLane("details", async () => {
-        const details = {};
-        for (const k of Object.values(detailFields)) details[k] = sentFields.has(k) ? sentFields.get(k) : game.details[k];
+        const details = Object.fromEntries(sentFields);
         const sent = new Map(sentFields);
         const r = await call("update_game", { details, lang });
         sent.forEach((v, k) => { if (sentFields.get(k) === v) sentFields.delete(k); });

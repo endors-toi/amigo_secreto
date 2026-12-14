@@ -247,10 +247,10 @@ begin
   end if;
   perform public.check_details(details, update_game.lang);
   update public.games g set
-    name = coalesce(details->>'name', ''),
-    budget = coalesce(details->>'budget', ''),
-    date = coalesce(details->>'date', ''),
-    msg = coalesce(details->>'msg', ''),
+    name = coalesce(details->>'name', g.name),
+    budget = coalesce(details->>'budget', g.budget),
+    date = coalesce(details->>'date', g.date),
+    msg = coalesce(details->>'msg', g.msg),
     lang = update_game.lang
   where g.id = gid;
   return public.game_payload(gid);
