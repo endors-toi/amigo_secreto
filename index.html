@@ -1392,6 +1392,7 @@
     let seq = 0, applied = 0, gone = false, wired = false;
     let detailsTimer = 0, optionsSig = "", errorKey = "";
     const dirtyFields = new Set();
+    const sentFields = new Map();
     const rows = new Map();
     const detailFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
     const openedNames = () => game.people.filter((p) => p.opened).map((p) => p.name);
@@ -1444,9 +1445,16 @@
     function saveDetails() {
       clearTimeout(detailsTimer);
       const details = {};
-      for (const [id, k] of Object.entries(detailFields)) details[k] = dirtyFields.has(k) ? $(id).value : game.details[k];
+      for (const [id, k] of Object.entries(detailFields)) {
+        if (dirtyFields.has(k)) sentFields.set(k, $(id).value);
+        details[k] = sentFields.has(k) ? sentFields.get(k) : game.details[k];
+      }
       dirtyFields.clear();
-      return call("update_game", { details, lang });
+      const sent = new Map(sentFields);
+      return call("update_game", { details, lang }).then((r) => {
+        sent.forEach((v, k) => { if (sentFields.get(k) === v) sentFields.delete(k); });
+        return r;
+      });
     }
 
     function saveNote(id) {
@@ -1472,7 +1480,7 @@
     function fillDetails() {
       for (const [id, k] of Object.entries(detailFields)) {
         const el = $(id);
-        if (dirtyFields.has(k) || document.activeElement === el) continue;
+        if (dirtyFields.has(k) || sentFields.has(k) || document.activeElement === el) continue;
         if (el.value !== game.details[k]) el.value = game.details[k];
       }
     }
