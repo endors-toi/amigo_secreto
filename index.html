@@ -143,7 +143,6 @@
   .links li:first-child { border-top: none; }
   .links .who { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .links .who strong { font-size: 17px; }
-  .links .sent { font-size: 12px; color: #1f9d55; font-weight: 600; }
   .links .actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .actions-bottom { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .actions-bottom button { flex: 1; }
@@ -184,7 +183,23 @@
   input[aria-invalid="true"] { border-color: var(--red); }
   .wish-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
   .status { font-size: 14px; color: var(--muted); }
-  .wishmark { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .badges:empty { display: none; }
+  .badges .ok { color: #1f9d55; }
+  .linkbox {
+    background: #fff; border: 1.5px dashed var(--gold); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all;
+  }
+  .count { font-weight: 600; margin: 0 0 10px; }
+  .mine { list-style: none; padding: 0; margin: 0; }
+  .mine li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .mine li:first-child { border-top: none; }
+  .mine a { flex: 1; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .mine a:hover { color: var(--red); }
+  .mine li .grow { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+  .mine li:has(.actions) { flex-wrap: wrap; }
+  .home-link { display: block; text-align: center; margin-top: 14px; color: #c9d6cf; font-size: 14px; }
+  .home-link:hover { color: #fff; }
   button:disabled { opacity: .5; cursor: default; }
   .hidden { display: none !important; }
 
@@ -213,7 +228,27 @@
     <p id="tagline" data-i18n="tagline"></p>
   </header>
 
-  <section id="setupView">
+  <section id="homeView" class="hidden">
+    <div class="card">
+      <h2 data-i18n="homeTitle"></h2>
+      <p class="hint" data-i18n="homeHint"></p>
+      <button type="button" class="big" id="createBtn" data-i18n="create"></button>
+    </div>
+    <div class="card hidden" id="myGamesCard">
+      <h2 data-i18n="myGamesTitle"></h2>
+      <p class="hint" data-i18n="myGamesHint"></p>
+      <ul class="mine" id="gameList"></ul>
+    </div>
+  </section>
+
+  <section id="setupView" class="hidden">
+    <div class="card" id="orgCard">
+      <h2 data-i18n="orgLinkTitle"></h2>
+      <p class="hint" data-i18n="orgLinkHint"></p>
+      <div class="linkbox" id="orgLink"></div>
+      <button type="button" class="small" id="copyOrgBtn" data-i18n="copyLink"></button>
+    </div>
+
     <div class="card">
       <h2><span class="step">1</span> <span data-i18n="evTitle"></span></h2>
       <p class="hint" data-i18n="evHint"></p>
@@ -233,8 +268,16 @@
       <textarea id="evMsg" data-i18n-ph="evMsgPh" maxlength="400"></textarea>
     </div>
 
+    <div class="card" id="groupCard">
+      <h2><span class="step">2</span> <span data-i18n="groupTitle"></span></h2>
+      <p class="hint" data-i18n="groupHint"></p>
+      <p class="count" id="joinCount"></p>
+      <div id="groupActions"></div>
+      <div class="notice hidden" id="groupClosed" data-i18n="groupClosed"></div>
+    </div>
+
     <div class="card">
-      <h2><span class="step">2</span> <span data-i18n="peopleTitle"></span></h2>
+      <h2><span class="step">3</span> <span data-i18n="peopleTitle"></span></h2>
       <p class="hint" data-i18n="peopleHint"></p>
       <form class="row" id="addForm" autocomplete="off">
         <input id="newName" data-i18n-ph="newNamePh" data-i18n-aria="newNameAria" maxlength="40">
@@ -245,7 +288,7 @@
     </div>
 
     <div class="card">
-      <h2><span class="step">3</span> <span data-i18n="rulesTitle"></span> <span class="optional" data-i18n="optional"></span></h2>
+      <h2><span class="step">4</span> <span data-i18n="rulesTitle"></span> <span class="optional" data-i18n="optional"></span></h2>
       <p class="hint" data-i18n="rulesHint"></p>
       <div class="row">
         <select id="exA" data-i18n-aria="firstPerson"></select>
@@ -256,34 +299,59 @@
       <ul class="pairs" id="pairList"></ul>
     </div>
 
-    <button class="big ghost-light hidden" id="askWishBtn" data-i18n="askWishes"></button>
-    <button class="big ghost-light hidden" id="viewLinksBtn" data-i18n="viewLinks"></button>
-    <button class="big" id="drawBtn"></button>
+    <button type="button" class="big ghost-light" id="linksBtn" data-i18n="personalLinks"></button>
+    <button type="button" class="big" id="drawBtn"></button>
     <div class="error hidden" id="drawError"></div>
-    <button class="reset hidden" id="resetBtn" data-i18n="startOver"></button>
+    <button type="button" class="reset hidden" id="cancelBtn" data-i18n="cancelDraw"></button>
+    <button type="button" class="reset" id="deleteBtn" data-i18n="deleteGame"></button>
+    <a class="home-link" href="./" data-i18n="homeBack"></a>
   </section>
 
   <section id="resultsView" class="hidden">
     <div class="card">
-      <h2 data-i18n="drawnTitle"></h2>
-      <p class="hint"><strong data-i18n="drawnHintStrong"></strong> <span data-i18n="drawnHint"></span></p>
+      <h2 data-i18n="linksTitle"></h2>
+      <p class="hint" data-i18n="linksHint"></p>
       <div class="notice" data-i18n="drawnNotice"></div>
       <ul class="links" id="linkList"></ul>
       <div class="actions-bottom">
-        <button class="ghost" id="backBtn" data-i18n="back"></button>
-        <button class="ghost" id="redrawBtn" data-i18n="redraw"></button>
+        <button type="button" class="ghost" id="backBtn" data-i18n="back"></button>
+        <button type="button" class="ghost hidden" id="redrawBtn" data-i18n="redraw"></button>
       </div>
     </div>
   </section>
 
-  <section id="inviteView" class="hidden">
-    <div class="card">
-      <h2 data-i18n="invTitle"></h2>
-      <p class="hint" data-i18n="invHint"></p>
-      <ul class="links" id="invList"></ul>
-      <div class="actions-bottom">
-        <button class="ghost" id="invBackBtn" data-i18n="back"></button>
-      </div>
+  <section id="joinView" class="hidden">
+    <div class="card reveal">
+      <h2 id="jnTitle"></h2>
+      <div class="details" id="jnInfo"></div>
+      <div class="notice hidden" id="jnClosed" style="margin:16px 0 0" data-i18n="joinClosed"></div>
+    </div>
+    <div class="card hidden" id="jnDone">
+      <div class="notice" data-i18n="joinDone"></div>
+      <div class="linkbox" id="jnDoneLink"></div>
+      <div id="jnDoneActions"></div>
+    </div>
+    <div class="card hidden" id="jnMineCard">
+      <ul class="mine" id="jnMine"></ul>
+    </div>
+    <div class="card hidden" id="jnFormCard">
+      <form id="joinForm" autocomplete="off">
+        <label for="joinName" id="jnLabel"></label>
+        <div class="row">
+          <input id="joinName" maxlength="40" data-i18n-ph="joinNamePh">
+          <button type="submit" id="joinBtn" data-i18n="joinBtn"></button>
+        </div>
+      </form>
+      <div class="error hidden" id="joinError"></div>
+    </div>
+  </section>
+
+  <section id="statusView" class="hidden">
+    <div class="card reveal">
+      <h2 id="stTitle"></h2>
+      <p class="hint" id="stHint"></p>
+      <button type="button" class="hidden" id="stRetry" data-i18n="retry"></button>
+      <a class="hidden" id="stHome" href="./" data-i18n="homeBack"></a>
     </div>
   </section>
 
@@ -292,7 +360,7 @@
       <h2 id="rvHello"></h2>
       <p class="hint" id="rvEvent"></p>
       <div id="rvPending" class="hidden">
-        <div class="notice" data-i18n="notDrawnYet"></div>
+        <div class="notice" id="rvPendingNote" data-i18n="notDrawnYet"></div>
         <div class="details" id="rvInfo"></div>
       </div>
       <div id="rvClosed">
@@ -337,13 +405,13 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const STORE_KEY = "secret-santa-draft-v1";
   const LANG_KEY = "secret-santa-lang";
+  const GAMES_KEY = "secret-santa-games-v1";
+  const MINE_KEY = "secret-santa-mine-v1";
   const OBF_KEY = "ho-ho-ho-merry-xmas";
-  const WISH_API = "https://fonjfgmtmyqekczyhnkp.supabase.co";
-  const WISH_KEY = "sb_publishable_gzY1d2SxeS6a4cnGcP9fYw_yryyA71l";
+  const API_URL = "https://fonjfgmtmyqekczyhnkp.supabase.co";
+  const API_KEY = "sb_publishable_gzY1d2SxeS6a4cnGcP9fYw_yryyA71l";
   const WISH_MAX = 10;
-  const wishOn = !!(WISH_API && WISH_KEY);
 
   const STR = {
     es: {
@@ -384,9 +452,6 @@
       ruleExists: "Esa regla ya existe",
       needThree: "Agrega al menos 3 personas para sortear.",
       noValidDraw: "No hay forma de sortear con estas reglas. Prueba quitando una regla.",
-      drawnTitle: "🎉 ¡Sorteo listo!",
-      drawnHintStrong: "Envíale a cada persona su propio link.",
-      drawnHint: "Al abrirlo verá a quién le regala. Nadie más lo sabe, ni siquiera tú, mientras no abras los links.",
       drawnNotice: "No abras el link de nadie o arruinarás la sorpresa. Usa Copiar o Compartir para enviarlo.",
       back: "← Editar personas",
       redraw: "🎲 Volver a sortear",
@@ -396,15 +461,10 @@
       copyMsg: "📋 Copiar mensaje",
       copyLink: "🔗 Copiar link",
       shareTitle: "Tu amigo secreto",
-      shareText: (name, ev, url) => `🎁 ¡Hola ${name}! Este es tu link privado para ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Ábrelo cuando nadie esté mirando para ver a quién le regalas:\n${url}`,
+      shareText: (name, ev, url) => `🎁 ¡Hola ${name}! Este es tu link personal para ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Escribe ahí tu lista de deseos; después del sorteo, el mismo link te mostrará a quién le regalas. Guárdalo:\n${url}`,
       copiedMsg: (n) => `Mensaje de ${n} copiado`,
       copiedLink: (n) => `Link de ${n} copiado`,
       copyFailed: "No se pudo copiar. Prueba con Compartir.",
-      confirmRedraw: "Ya enviaste algunos links. Si vuelves a sortear, esos links mostrarán el sorteo anterior y tendrás que enviarle links nuevos a todos. ¿Sortear de nuevo igual?",
-      confirmChange: "Ya enviaste algunos links. Cambiar participantes o reglas anula el sorteo y tendrás que enviarle links nuevos a todos. ¿Continuar?",
-      viewLinks: "🔗 Ver links del sorteo",
-      startOver: "Empezar un amigo secreto nuevo",
-      confirmStartOver: "Esto borra el evento, los participantes, las reglas y el sorteo. ¿Empezar de cero?",
       revealTitle: (g) => `🎁 Amigo secreto de ${g}`,
       hello: (g) => `¡Hola ${g}! 👋`,
       partOf: (e) => `Participas en "${e}"`,
@@ -422,13 +482,7 @@
       badLinkTitle: "Mmm, este link no funciona",
       badLinkHint: "Puede que se haya cortado al copiarlo. Pídele a quien organiza que te lo envíe de nuevo.",
       startOwn: "Organiza tu propio amigo secreto →",
-      footer: "Todo va en el link. Sin cuentas, sin datos guardados en un servidor.",
-      footerWish: "Sin cuentas. El sorteo va solo en los links; las listas de deseos se guardan en línea.",
-      askWishes: "📝 Pedir listas de deseos",
-      invTitle: "📝 Listas de deseos",
-      invHint: "Envíale a cada persona su link para que escriba su lista de deseos antes del sorteo. Quien le toque la verá en su link, y cada uno puede cambiar la suya cuando quiera, incluso después de sortear.",
-      inviteTitle: "Tu lista de deseos",
-      inviteText: (name, ev, url) => `📝 ¡Hola ${name}! Estás en ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Escribe aquí tu lista de deseos para que quien te regale sepa qué buscar:\n${url}`,
+      footer: "Sin cuentas. Los amigos secretos y las listas de deseos se guardan en línea, y cada link abre solo su propia página.",
       hasWish: "📝 ya tiene lista",
       notDrawnYet: "Todavía no se sortea. Cuando quien organiza sortee, te llegará otro link para ver a quién le regalas.",
       wishOf: (r) => `🎁 Lista de deseos de ${r}`,
@@ -448,7 +502,71 @@
       wishSaveFailed: "No se pudo guardar. Revisa tu conexión e intenta de nuevo.",
       wishBadLink: "Un link no parece válido. Revísalo o déjalo en blanco.",
       wishFull: "Máximo 10 ideas",
-      removeIdea: "Quitar idea"
+      removeIdea: "Quitar idea",
+      homeTitle: "🎄 Organiza un amigo secreto",
+      homeHint: "Sin cuentas ni apps. Arma el grupo, comparte un link y sortea cuando estén todos.",
+      create: "🎁 Crear un amigo secreto nuevo",
+      createFailed: "No se pudo crear. Revisa tu conexión e intenta de nuevo.",
+      myGamesTitle: "Tus amigos secretos",
+      myGamesHint: "Los que organizas desde este navegador.",
+      untitled: "Amigo secreto sin nombre",
+      forget: (n) => `Quitar ${n} de esta lista`,
+      confirmForget: (n) => `¿Quitar "${n}" de esta lista? No se borra: puedes volver a abrirlo con su link de organizador.`,
+      orgLinkTitle: "🔑 Tu link de organizador",
+      orgLinkHint: "Cópialo y guárdalo en un lugar seguro (tus notas, un mensaje guardado): es la única forma de volver a este amigo secreto desde otro dispositivo.",
+      copiedOrgLink: "Link de organizador copiado",
+      groupTitle: "Invita al grupo",
+      groupHint: "Publica este link en el chat del grupo. Cada persona escribe su nombre y recibe su propio link personal.",
+      groupShareTitle: "Súmate al amigo secreto",
+      groupText: (ev, url) => `🎁 ¡Súmate a ${ev ? `"${ev}"` : "nuestro amigo secreto"}! Entra, escribe tu nombre y recibe tu link personal:\n${url}`,
+      copiedGroupMsg: "Mensaje del grupo copiado",
+      copiedGroupLink: "Link del grupo copiado",
+      joinedCount: (n) => (n === 1 ? "1 persona se sumó con el link" : `${n} personas se sumaron con el link`),
+      groupClosed: "Las inscripciones están cerradas porque ya se sorteó. Para sumar a alguien, agrégalo abajo y vuelve a sortear.",
+      badgeSelf: "🙋 se sumó con el link",
+      badgeOpened: "👀 abrió su link",
+      personalLinks: "🔗 Links personales",
+      cancelDraw: "Anular el sorteo",
+      deleteGame: "Borrar este amigo secreto",
+      homeBack: "← Tus amigos secretos",
+      confirmDelete: "Esto borra el amigo secreto para todos: participantes, reglas, sorteo y listas de deseos. Los links dejarán de funcionar. ¿Borrar?",
+      confirmChangeDrawn: "Esto anula el sorteo y tendrás que volver a sortear. Los links personales siguen siendo los mismos. ¿Continuar?",
+      confirmChangeOpened: (list) => `Ya abrieron su link: ${list}. Esto anula el sorteo y perderán a quién les tocó; tendrás que volver a sortear. ¿Continuar?`,
+      confirmRedrawOpened: (list) => `Ya abrieron su link: ${list}. Si vuelves a sortear, verán a otra persona. ¿Sortear de nuevo?`,
+      confirmCancelOpened: (list) => `Ya abrieron su link: ${list}. Si anulas el sorteo, perderán a quién les tocó. ¿Anular?`,
+      saveFailed: "No se pudo guardar. Revisa tu conexión.",
+      tooMany: "Máximo 100 personas por amigo secreto",
+      rulesFull: "Máximo 200 reglas",
+      linksTitle: "🔗 Links personales",
+      linksHint: "Envíale a cada persona su link. Antes del sorteo puede escribir ahí su lista de deseos; después, el mismo link le muestra a quién le regala. Nunca hay que reenviarlo.",
+      loading: "Cargando…",
+      loadingHint: "",
+      offlineTitle: "No se pudo cargar",
+      offlineHint: "Revisa tu conexión e intenta de nuevo.",
+      retry: "Reintentar",
+      notFoundOrgTitle: "No encontramos este amigo secreto",
+      notFoundOrgHint: "Puede que el link esté incompleto o que el amigo secreto se haya borrado.",
+      notDrawnSame: "Todavía no se sortea. Vuelve a este mismo link después del sorteo para ver a quién le regalas.",
+      notFoundMeTitle: "Este link ya no funciona",
+      notFoundMeHint: "Puede que te hayan quitado del amigo secreto, o que se haya borrado. Pregúntale a quien organiza.",
+      notFoundJoinTitle: "Este link de grupo no funciona",
+      notFoundJoinHint: "Puede que se haya cortado al copiarlo, o que el amigo secreto se haya borrado. Pregúntale a quien organiza.",
+      taglineJoin: "Súmate y recibe tu link personal",
+      joinTitle: (e) => `🎁 Te invitaron a "${e}"`,
+      joinTitleGeneric: "🎁 Te invitaron a un amigo secreto",
+      joinName: "Tu nombre",
+      joinNamePh: "Como te conocen en el grupo",
+      joinBtn: "Unirme",
+      joinAnother: "¿Alguien más se suma desde este teléfono? Escribe su nombre.",
+      joinDone: "¡Listo, estás dentro! Este es tu link personal. Guárdalo: ahí escribes tu lista de deseos y, después del sorteo, ves a quién le regalas.",
+      joinedAs: (n) => `Te uniste como ${n}`,
+      openMyLink: "Abrir mi link",
+      copiedMyLink: "Link copiado",
+      joinClosed: "Ya se sortearon los nombres. Pídele a quien organiza que te agregue.",
+      joinDuplicate: "Ya hay alguien con ese nombre. Agrega tu apellido o una inicial.",
+      joinInvalid: "Escribe tu nombre (máximo 40 caracteres).",
+      joinFull: "Este amigo secreto ya tiene 100 personas.",
+      joinFailed: "No se pudo unir. Revisa tu conexión e intenta de nuevo."
     },
     en: {
       appName: "Secret Santa",
@@ -488,9 +606,6 @@
       ruleExists: "That rule already exists",
       needThree: "Add at least 3 people to draw names.",
       noValidDraw: "There's no way to draw names with these rules. Try removing a rule.",
-      drawnTitle: "🎉 Names drawn!",
-      drawnHintStrong: "Send each person their own link.",
-      drawnHint: "They open it and see who they're gifting. Nobody else knows, not even you, as long as you don't open the links.",
       drawnNotice: "Don't open anyone's link yourself, or you'll spoil the surprise. Use Copy or Share to send it.",
       back: "← Edit people",
       redraw: "🎲 Redraw",
@@ -500,15 +615,10 @@
       copyMsg: "📋 Copy message",
       copyLink: "🔗 Copy link",
       shareTitle: "Your Secret Santa",
-      shareText: (name, ev, url) => `🎁 Hi ${name}! Here's your private link for ${ev ? `"${ev}"` : "our Secret Santa"}. Open it when nobody's looking to see who you're gifting:\n${url}`,
+      shareText: (name, ev, url) => `🎁 Hi ${name}! Here's your personal link for ${ev ? `"${ev}"` : "our Secret Santa"}. Write your wishlist there; after the draw, the same link shows who you're gifting. Keep it:\n${url}`,
       copiedMsg: (n) => `Copied ${n}'s message`,
       copiedLink: (n) => `Copied ${n}'s link`,
       copyFailed: "Couldn't copy. Try Share instead.",
-      confirmRedraw: "Some links were already sent. Redrawing makes them show the old assignment, so you'd need to send everyone new links. Redraw anyway?",
-      confirmChange: "Some links were already sent. Changing people or rules cancels the draw, so you'd need to send everyone new links. Continue?",
-      viewLinks: "🔗 See the drawn links",
-      startOver: "Start a new Secret Santa",
-      confirmStartOver: "This clears the event, people, rules and draw. Start over?",
       revealTitle: (g) => `🎁 ${g}'s Secret Santa`,
       hello: (g) => `Hi ${g}! 👋`,
       partOf: (e) => `You're part of "${e}"`,
@@ -526,13 +636,7 @@
       badLinkTitle: "Hmm, this link doesn't work",
       badLinkHint: "It may have been cut off when it was copied. Ask the organizer to send it again.",
       startOwn: "Start your own Secret Santa →",
-      footer: "Everything is in the link. No accounts, no data stored on a server.",
-      footerWish: "No accounts. The draw lives only in the links; wishlists are stored online.",
-      askWishes: "📝 Ask for wishlists",
-      invTitle: "📝 Wishlists",
-      invHint: "Send each person their link so they can write a wishlist before the draw. Whoever draws them will see it in their link, and everyone can change theirs anytime, even after the draw.",
-      inviteTitle: "Your wishlist",
-      inviteText: (name, ev, url) => `📝 Hi ${name}! You're in ${ev ? `"${ev}"` : "our Secret Santa"}. Write your wishlist here so your Secret Santa knows what to look for:\n${url}`,
+      footer: "No accounts. Secret Santas and wishlists are stored online, and each link opens only its own page.",
       hasWish: "📝 has a list",
       notDrawnYet: "Names haven't been drawn yet. Once the organizer draws, you'll get another link showing who you're gifting.",
       wishOf: (r) => `🎁 ${r}'s wishlist`,
@@ -552,12 +656,77 @@
       wishSaveFailed: "Couldn't save. Check your connection and try again.",
       wishBadLink: "A link doesn't look right. Fix it or leave it blank.",
       wishFull: "Up to 10 ideas",
-      removeIdea: "Remove idea"
+      removeIdea: "Remove idea",
+      homeTitle: "🎄 Run a Secret Santa",
+      homeHint: "No accounts, no apps. Gather the group, share one link, and draw names once everyone's in.",
+      create: "🎁 Create a new Secret Santa",
+      createFailed: "Couldn't create it. Check your connection and try again.",
+      myGamesTitle: "Your Secret Santas",
+      myGamesHint: "The ones you run from this browser.",
+      untitled: "Untitled Secret Santa",
+      forget: (n) => `Remove ${n} from this list`,
+      confirmForget: (n) => `Remove "${n}" from this list? It isn't deleted: you can still open it with its organizer link.`,
+      orgLinkTitle: "🔑 Your organizer link",
+      orgLinkHint: "Copy it somewhere safe (your notes, a saved message): it's the only way back into this Secret Santa from another device.",
+      copiedOrgLink: "Organizer link copied",
+      groupTitle: "Invite the group",
+      groupHint: "Post this link in the group chat. Everyone types their name and gets their own personal link.",
+      groupShareTitle: "Join the Secret Santa",
+      groupText: (ev, url) => `🎁 Join ${ev ? `"${ev}"` : "our Secret Santa"}! Open this, type your name and get your personal link:\n${url}`,
+      copiedGroupMsg: "Copied the group message",
+      copiedGroupLink: "Copied the group link",
+      joinedCount: (n) => (n === 1 ? "1 person joined through the link" : `${n} people joined through the link`),
+      groupClosed: "Sign-ups are closed because names were drawn. To add someone, add them below and draw again.",
+      badgeSelf: "🙋 joined through the link",
+      badgeOpened: "👀 opened their link",
+      personalLinks: "🔗 Personal links",
+      cancelDraw: "Cancel the draw",
+      deleteGame: "Delete this Secret Santa",
+      homeBack: "← Your Secret Santas",
+      confirmDelete: "This deletes the Secret Santa for everyone: people, rules, draw and wishlists. Every link will stop working. Delete it?",
+      confirmChangeDrawn: "This cancels the draw, so you'll need to draw again. Personal links stay the same. Continue?",
+      confirmChangeOpened: (list) => `Already opened their link: ${list}. This cancels the draw and they'll lose who they got; you'll need to draw again. Continue?`,
+      confirmRedrawOpened: (list) => `Already opened their link: ${list}. If you redraw, they'll see someone new. Redraw?`,
+      confirmCancelOpened: (list) => `Already opened their link: ${list}. If you cancel the draw, they'll lose who they got. Cancel it?`,
+      saveFailed: "Couldn't save. Check your connection.",
+      tooMany: "Up to 100 people per Secret Santa",
+      rulesFull: "Up to 200 rules",
+      linksTitle: "🔗 Personal links",
+      linksHint: "Send each person their link. Before the draw they can write their wishlist there; after it, the same link shows who they're gifting. You never need to send it again.",
+      loading: "Loading…",
+      loadingHint: "",
+      offlineTitle: "Couldn't load",
+      offlineHint: "Check your connection and try again.",
+      retry: "Retry",
+      notFoundOrgTitle: "We couldn't find this Secret Santa",
+      notFoundOrgHint: "The link may be incomplete, or the Secret Santa was deleted.",
+      notDrawnSame: "Names haven't been drawn yet. Come back to this same link after the draw to see who you're gifting.",
+      notFoundMeTitle: "This link doesn't work anymore",
+      notFoundMeHint: "You may have been removed, or the Secret Santa was deleted. Ask the organizer.",
+      notFoundJoinTitle: "This group link doesn't work",
+      notFoundJoinHint: "It may have been cut off when it was copied, or the Secret Santa was deleted. Ask the organizer.",
+      taglineJoin: "Join and get your personal link",
+      joinTitle: (e) => `🎁 You're invited to "${e}"`,
+      joinTitleGeneric: "🎁 You're invited to a Secret Santa",
+      joinName: "Your name",
+      joinNamePh: "The name the group knows you by",
+      joinBtn: "Join",
+      joinAnother: "Someone else joining from this phone? Type their name.",
+      joinDone: "You're in! This is your personal link. Keep it: it's where you write your wishlist and, after the draw, see who you're gifting.",
+      joinedAs: (n) => `You joined as ${n}`,
+      openMyLink: "Open my link",
+      copiedMyLink: "Link copied",
+      joinClosed: "Names were already drawn. Ask the organizer to add you.",
+      joinDuplicate: "Someone already has that name. Add your surname or an initial.",
+      joinInvalid: "Type your name (up to 40 characters).",
+      joinFull: "This Secret Santa already has 100 people.",
+      joinFailed: "Couldn't join. Check your connection and try again."
     }
   };
 
   let lang = "es";
   let rerender = () => {};
+  let langPicked = () => {};
 
   function t(key, ...args) {
     const v = STR[lang][key];
@@ -599,6 +768,7 @@
     b.addEventListener("click", () => {
       try { localStorage.setItem(LANG_KEY, b.dataset.lang); } catch (e) {}
       setLang(b.dataset.lang);
+      langPicked(b.dataset.lang);
     });
   });
 
@@ -613,22 +783,6 @@
     toast._t = setTimeout(() => el.classList.remove("show"), 1800);
   }
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    const rnd = crypto.getRandomValues(new Uint32Array(a.length));
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = rnd[i] % (i + 1);
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function encode(obj) {
-    const bytes = new TextEncoder().encode(JSON.stringify(obj));
-    let s = "";
-    bytes.forEach((b, i) => { s += String.fromCharCode(b ^ OBF_KEY.charCodeAt(i % OBF_KEY.length)); });
-    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
   function decode(str) {
     const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
     const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
@@ -646,12 +800,12 @@
     return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  async function wishCall(fn, body) {
-    const headers = { "Content-Type": "application/json", apikey: WISH_KEY };
-    if (WISH_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + WISH_KEY;
+  async function api(fn, body) {
+    const headers = { "Content-Type": "application/json", apikey: API_KEY };
+    if (API_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + API_KEY;
     const opts = { method: "POST", headers, body: JSON.stringify(body) };
     if (AbortSignal.timeout) opts.signal = AbortSignal.timeout(12000);
-    const res = await fetch(`${WISH_API.replace(/\/+$/, "")}/rest/v1/rpc/${fn}`, opts);
+    const res = await fetch(`${API_URL.replace(/\/+$/, "")}/rest/v1/rpc/${fn}`, opts);
     if (!res.ok) throw new Error(String(res.status));
     const text = await res.text();
     return text ? JSON.parse(text) : null;
@@ -679,8 +833,6 @@
     return u && u.hostname.includes(".") && !/\s/.test(s) ? u.href : null;
   }
 
-  if (wishOn) $("footerNote").dataset.i18n = "footerWish";
-
   (function snow() {
     const box = $("snow");
     for (let i = 0; i < 28; i++) {
@@ -695,15 +847,49 @@
     }
   })();
 
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.has("p")) {
-    showReveal(hash.get("p"));
-    return;
+  function detailRow(det, k) {
+    const d = document.createElement("div");
+    d.className = "detail";
+    const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+    const vv = document.createElement("div"); vv.className = "v";
+    d.append(kk, vv); det.appendChild(d);
+    return vv;
+  }
+  function addDetail(det, k, v) { if (v) detailRow(det, k).textContent = v; }
+  function addEventDetails(det, budget, date, msg) {
+    addDetail(det, t("budget"), budget);
+    addDetail(det, t("exchange"), date);
+    addDetail(det, t("fromOrganizer"), msg);
+  }
+  function addTheirs(det, name, theirs) {
+    const v = detailRow(det, t("wishOf", name));
+    if (theirs === null) return void (v.textContent = t("wishLoading"));
+    if (theirs === false) return void (v.textContent = t("wishLoadFailed"));
+    const ul = document.createElement("ul");
+    ul.className = "their";
+    theirs.forEach((it) => {
+      const u = safeUrl(it.u);
+      if (!it.t && !u) return;
+      const li = document.createElement("li");
+      if (it.t) { const s = document.createElement("span"); s.textContent = it.t; li.appendChild(s); }
+      if (u) {
+        const a = document.createElement("a");
+        a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = "🔗 " + u.hostname.replace(/^www\./, "");
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    if (ul.children.length) v.appendChild(ul);
+    else v.textContent = t("wishOfEmpty", name);
+  }
+  function fetchTheirs(rid) {
+    return api("get_wishlists", { ids: [rid] })
+      .then((rows) => (Array.isArray(rows) && rows.length ? cleanItems(rows[0].items) : []), () => false);
   }
 
   function showReveal(token) {
-    $("setupView").classList.add("hidden");
-    $("revealView").classList.remove("hidden");
+    showView("revealView");
     $("footerOwn").classList.remove("hidden");
     $("tagline").dataset.i18n = "taglineReveal";
     let data;
@@ -718,40 +904,9 @@
       return;
     }
     const drawn = isStr(data.r);
-    const mine = wishOn && isStr(data.k) ? wishEditor(data.k, data.b) : null;
+    const mine = isStr(data.k) ? wishEditor(data.k, data.b) : null;
     let theirs = null;
     let opened = false;
-    const detail = (det, k) => {
-      const d = document.createElement("div");
-      d.className = "detail";
-      const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
-      const vv = document.createElement("div"); vv.className = "v";
-      d.append(kk, vv); det.appendChild(d);
-      return vv;
-    };
-    const add = (det, k, v) => { if (v) detail(det, k).textContent = v; };
-    const addTheirs = (det) => {
-      const v = detail(det, t("wishOf", data.r));
-      if (theirs === null) return void (v.textContent = t("wishLoading"));
-      if (theirs === false) return void (v.textContent = t("wishLoadFailed"));
-      const ul = document.createElement("ul");
-      ul.className = "their";
-      theirs.forEach((it) => {
-        const u = safeUrl(it.u);
-        if (!it.t && !u) return;
-        const li = document.createElement("li");
-        if (it.t) { const s = document.createElement("span"); s.textContent = it.t; li.appendChild(s); }
-        if (u) {
-          const a = document.createElement("a");
-          a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
-          a.textContent = "🔗 " + u.hostname.replace(/^www\./, "");
-          li.appendChild(a);
-        }
-        ul.appendChild(li);
-      });
-      if (ul.children.length) v.appendChild(ul);
-      else v.textContent = t("wishOfEmpty", data.r);
-    };
     const render = () => {
       document.title = t("revealTitle", data.g);
       $("rvHello").textContent = t("hello", data.g);
@@ -760,31 +915,23 @@
       if (!drawn) {
         const info = $("rvInfo");
         info.innerHTML = "";
-        add(info, t("budget"), data.b);
-        add(info, t("exchange"), data.d);
-        add(info, t("fromOrganizer"), data.m);
+        addEventDetails(info, data.b, data.d, data.m);
         return;
       }
       if (!opened) return;
       $("rvName").textContent = data.r;
       const det = $("rvDetails");
       det.innerHTML = "";
-      add(det, t("hintFor", data.r), data.n);
-      if (wishOn && isStr(data.w)) addTheirs(det);
-      add(det, t("budget"), data.b);
-      add(det, t("exchange"), data.d);
-      add(det, t("fromOrganizer"), data.m);
+      addDetail(det, t("hintFor", data.r), data.n);
+      if (isStr(data.w)) addTheirs(det, data.r, theirs);
+      addEventDetails(det, data.b, data.d, data.m);
     };
     if (drawn) {
       $("giftBtn").addEventListener("click", () => {
         opened = true;
         $("rvClosed").classList.add("hidden");
         $("rvOpen").classList.remove("hidden");
-        if (wishOn && isStr(data.w)) {
-          wishCall("get_wishlists", { ids: [data.w] })
-            .then((rows) => { theirs = Array.isArray(rows) && rows.length ? cleanItems(rows[0].items) : []; }, () => { theirs = false; })
-            .then(render);
-        }
+        if (isStr(data.w)) fetchTheirs(data.w).then((v) => { theirs = v; render(); });
         if (mine) mine.show();
         render();
       });
@@ -795,6 +942,203 @@
     }
     rerender = render;
     render();
+  }
+
+  function showPersonal(key) {
+    $("footerOwn").classList.remove("hidden");
+    $("tagline").dataset.i18n = "taglineReveal";
+    $("rvPendingNote").dataset.i18n = "notDrawnSame";
+    let me = null, mine = null, opened = false, theirs = null;
+    const recipientId = (m) => (m && m.drawn && m.recipient ? m.recipient.rid + "\u0000" + m.recipient.name : "");
+
+    const render = () => {
+      document.title = t("revealTitle", me.name);
+      $("rvHello").textContent = t("hello", me.name);
+      $("rvEvent").textContent = me.details.name ? t("partOf", me.details.name) : t("partOfGeneric");
+      mine.render();
+      const d = me.details;
+      if (!me.drawn) {
+        const info = $("rvInfo");
+        info.innerHTML = "";
+        addEventDetails(info, d.budget, d.date, d.msg);
+        return;
+      }
+      if (!opened || !me.recipient) return;
+      const r = me.recipient;
+      $("rvName").textContent = r.name;
+      const det = $("rvDetails");
+      det.innerHTML = "";
+      addDetail(det, t("hintFor", r.name), r.note);
+      addTheirs(det, r.name, theirs);
+      addEventDetails(det, d.budget, d.date, d.msg);
+    };
+
+    const reset = () => {
+      opened = false;
+      theirs = null;
+      $("rvOpen").classList.add("hidden");
+      $("rvClosed").classList.toggle("hidden", !me.drawn);
+      $("rvPending").classList.toggle("hidden", me.drawn);
+      if (!me.drawn) mine.show();
+      render();
+    };
+
+    $("giftBtn").addEventListener("click", () => {
+      if (!me || !me.drawn || !me.recipient || opened) return;
+      opened = true;
+      $("rvClosed").classList.add("hidden");
+      $("rvOpen").classList.remove("hidden");
+      api("mark_opened", { person_key: key }).catch(() => {});
+      const asked = recipientId(me);
+      fetchTheirs(me.recipient.rid).then((v) => {
+        if (recipientId(me) !== asked) return;
+        theirs = v;
+        render();
+      });
+      mine.show();
+      render();
+    });
+
+    const accept = (r) => {
+      const changed = !me || me.drawn !== r.drawn || recipientId(me) !== recipientId(r);
+      me = r;
+      if (changed) reset();
+      else render();
+    };
+
+    const load = async () => {
+      if (!me) showStatus("loading", "loadingHint", null, false);
+      let r;
+      try { r = await api("get_me", { person_key: key }); }
+      catch (e) {
+        if (!me) showStatus("offlineTitle", "offlineHint", load, false);
+        return;
+      }
+      if (!r || r.error) {
+        rerender = () => {};
+        return showStatus("notFoundMeTitle", "notFoundMeHint", null, false);
+      }
+      if (!mine) {
+        lang = pickLang(r.lang);
+        applyStatic();
+        mine = wishEditor(key, r.details.budget);
+      }
+      if ($("revealView").classList.contains("hidden")) showView("revealView");
+      rerender = render;
+      accept(r);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && me) load();
+    });
+    load();
+  }
+
+  function joinedHere(joinKey) {
+    const all = readJson(MINE_KEY);
+    const list = all && typeof all === "object" && Array.isArray(all[joinKey]) ? all[joinKey] : [];
+    return list.filter((m) => m && typeof m.key === "string" && m.key && typeof m.name === "string");
+  }
+  function rememberJoin(joinKey, entry) {
+    let all = readJson(MINE_KEY);
+    if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
+    all[joinKey] = joinedHere(joinKey).concat(entry);
+    writeJson(MINE_KEY, all);
+  }
+
+  function showJoin(joinKey) {
+    $("footerOwn").classList.remove("hidden");
+    $("tagline").dataset.i18n = "taglineJoin";
+    let ev = null, just = null, errKey = "", busy = false;
+
+    const linkButtons = (k) => {
+      const act = document.createElement("div");
+      act.className = "actions";
+      const open = document.createElement("button");
+      open.type = "button"; open.className = "small"; open.textContent = t("openMyLink");
+      open.onclick = () => { location.hash = "u=" + k; };
+      const cp = document.createElement("button");
+      cp.type = "button"; cp.className = "small ghost"; cp.textContent = t("copyLink");
+      cp.onclick = async () => toast((await copy(personalUrl(k))) ? t("copiedMyLink") : t("copyFailed"));
+      act.append(open, cp);
+      return act;
+    };
+
+    const render = () => {
+      document.title = ev.name ? t("joinTitle", ev.name) : t("joinTitleGeneric");
+      $("jnTitle").textContent = ev.name ? t("joinTitle", ev.name) : t("joinTitleGeneric");
+      const info = $("jnInfo");
+      info.innerHTML = "";
+      addEventDetails(info, ev.budget, ev.date, ev.msg);
+      $("jnClosed").classList.toggle("hidden", !ev.closed);
+      $("jnDone").classList.toggle("hidden", !just);
+      if (just) {
+        $("jnDoneLink").textContent = personalUrl(just.key);
+        const box = $("jnDoneActions");
+        box.innerHTML = "";
+        box.appendChild(linkButtons(just.key));
+      }
+      const before = joinedHere(joinKey).filter((m) => !just || m.key !== just.key);
+      const ul = $("jnMine");
+      ul.innerHTML = "";
+      before.forEach((m) => {
+        const li = document.createElement("li");
+        const s = document.createElement("span");
+        s.className = "grow";
+        s.textContent = t("joinedAs", m.name);
+        li.append(s, linkButtons(m.key));
+        ul.appendChild(li);
+      });
+      $("jnMineCard").classList.toggle("hidden", !before.length);
+      $("jnFormCard").classList.toggle("hidden", ev.closed);
+      $("jnLabel").textContent = t(just || before.length ? "joinAnother" : "joinName");
+      $("joinError").textContent = errKey ? t(errKey) : "";
+      $("joinError").classList.toggle("hidden", !errKey);
+    };
+
+    const fail = (k) => { errKey = k; render(); };
+
+    $("joinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy || !ev) return;
+      const name = $("joinName").value.trim();
+      if (!name) return fail("joinInvalid");
+      busy = true;
+      $("joinBtn").disabled = true;
+      let r;
+      try { r = await api("join_game", { join_key: joinKey, name }); }
+      catch (err) { r = null; }
+      busy = false;
+      $("joinBtn").disabled = false;
+      if (!r) return fail("joinFailed");
+      if (r.key) {
+        just = { key: r.key, name, event: ev.name };
+        rememberJoin(joinKey, just);
+        $("joinName").value = "";
+        errKey = "";
+        render();
+        $("jnDone").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (r.error === "not_found") return showStatus("notFoundJoinTitle", "notFoundJoinHint", null, false);
+      if (r.error === "closed") { ev.closed = true; errKey = ""; return render(); }
+      fail({ duplicate: "joinDuplicate", invalid: "joinInvalid", full: "joinFull" }[r.error] || "joinFailed");
+    });
+
+    const load = async () => {
+      showStatus("loading", "loadingHint", null, false);
+      let r;
+      try { r = await api("get_join", { join_key: joinKey }); }
+      catch (e) { return showStatus("offlineTitle", "offlineHint", load, false); }
+      if (!r || r.error) return showStatus("notFoundJoinTitle", "notFoundJoinHint", null, false);
+      ev = r;
+      lang = pickLang(r.lang);
+      applyStatic();
+      showView("joinView");
+      rerender = render;
+      render();
+    };
+    load();
   }
 
   function wishEditor(key, budget) {
@@ -852,7 +1196,7 @@
       saveBtn.disabled = true;
       setStatus("wishSaving");
       try {
-        await wishCall("save_wishlist", { secret: key, items });
+        await api("save_wishlist", { secret: key, items });
         setStatus("wishSaved");
       } catch (e) {
         setStatus("wishSaveFailed");
@@ -864,7 +1208,7 @@
       addBtn.disabled = true;
       setStatus("wishLoading");
       ridOf(key)
-        .then((rid) => wishCall("get_wishlists", { ids: [rid] }))
+        .then((rid) => api("get_wishlists", { ids: [rid] }))
         .then((rows) => {
           const items = Array.isArray(rows) && rows.length ? cleanItems(rows[0].items) : [];
           items.forEach(addRow);
@@ -890,264 +1234,47 @@
     };
   }
 
-  lang = pickLang(null);
-  applyStatic();
-
-  const emptyState = () => ({ event: { name: "", budget: "", date: "", msg: "" }, people: [], pairs: [], links: null });
-
-  function load() {
-    let s = emptyState();
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (saved && Array.isArray(saved.people)) s = Object.assign(s, saved);
-    } catch (e) {}
-    if (s.links && !(Array.isArray(s.links) && s.links.every((l) => l.to))) s.links = null;
-    return s;
+  function readJson(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function writeJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
   }
 
-  let state = load();
-  let haveWish = new Set();
-
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  function myGames() {
+    const v = readJson(GAMES_KEY);
+    return Array.isArray(v) ? v.filter((g) => g && typeof g.k === "string" && g.k) : [];
+  }
+  function rememberGame(k, n) {
+    const list = myGames();
+    const cur = list.find((g) => g.k === k);
+    if (cur && cur.n === n) return;
+    if (cur) cur.n = n;
+    else list.unshift({ k, n });
+    writeJson(GAMES_KEY, list);
+  }
+  function forgetGame(k) {
+    writeJson(GAMES_KEY, myGames().filter((g) => g.k !== k));
   }
 
-  function ensureKeys() {
-    const s = state;
-    let changed = false;
-    s.people.forEach((p) => { if (!p.key) { p.key = newKey(); p.rid = ""; changed = true; } });
-    if (changed) save();
-    if (!(crypto.subtle)) return;
-    const missing = s.people.filter((p) => !p.rid);
-    if (!missing.length) return;
-    Promise.all(missing.map(async (p) => { p.rid = await ridOf(p.key); }))
-      .then(() => { if (s === state) { save(); refreshWishes(); } }, () => {});
+  const pageUrl = () => location.origin + location.pathname;
+  const orgUrl = (k) => `${pageUrl()}#o=${k}`;
+  const groupUrl = (k) => `${pageUrl()}#j=${k}`;
+  const personalUrl = (k) => `${pageUrl()}#u=${k}`;
+
+  function showView(id) {
+    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView"]) $(v).classList.toggle("hidden", v !== id);
   }
 
-  function refreshWishes() {
-    if (!wishOn) return;
-    const ids = state.people.map((p) => p.rid).filter(Boolean);
-    if (!ids.length) return;
-    wishCall("get_wishlists", { ids }).then((rows) => {
-      haveWish = new Set((Array.isArray(rows) ? rows : []).filter((r) => cleanItems(r.items).length).map((r) => r.id));
-      if (!$("resultsView").classList.contains("hidden")) renderLinks();
-      if (!$("inviteView").classList.contains("hidden")) renderInvites();
-    }, () => {});
-  }
-
-  function wishMark(name) {
-    const p = state.people.find((x) => x.name === name);
-    const el = document.createElement("span");
-    el.className = "wishmark";
-    el.textContent = p && haveWish.has(p.rid) ? t("hasWish") : "";
-    return el;
-  }
-
-  const evFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
-  function fillEventFields() {
-    for (const [id, key] of Object.entries(evFields)) $(id).value = state.event[key] || "";
-  }
-  for (const [id, key] of Object.entries(evFields)) {
-    $(id).addEventListener("input", (e) => { state.event[key] = e.target.value; save(); renderSetupActions(); });
-  }
-  fillEventFields();
-
-  function releaseDraw() {
-    if (!state.links) return true;
-    if (state.links.some((l) => l.sent) && !window.confirm(t("confirmChange"))) return false;
-    state.links = null;
-    return true;
-  }
-
-  function hasName(n) {
-    return state.people.some((p) => p.name.toLowerCase() === n.toLowerCase());
-  }
-
-  function addNames(raw) {
-    const names = raw.split(/[\n,;]+/).map((s) => Array.from(s.trim()).slice(0, 40).join("").trim()).filter(Boolean);
-    const fresh = [], dup = [];
-    for (const n of names) {
-      if (hasName(n) || fresh.some((f) => f.toLowerCase() === n.toLowerCase())) dup.push(n);
-      else fresh.push(n);
-    }
-    if (dup.length) toast(t("alreadyAdded", dup.join(", ")));
-    if (!fresh.length) return true;
-    if (!releaseDraw()) return false;
-    fresh.forEach((n) => state.people.push({ name: n, note: "", key: newKey(), rid: "" }));
-    save(); renderPeople();
-    ensureKeys();
-    return true;
-  }
-
-  $("addForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (addNames($("newName").value)) $("newName").value = "";
-    $("newName").focus();
-  });
-  $("newName").addEventListener("paste", (e) => {
-    const text = (e.clipboardData || window.clipboardData).getData("text");
-    if (/[\n,;]/.test(text)) {
-      e.preventDefault();
-      addNames(text);
-    }
-  });
-
-  function renderPeople() {
-    const ul = $("peopleList");
-    ul.innerHTML = "";
-    if (!state.people.length) {
-      const p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = t("empty");
-      ul.appendChild(p);
-    }
-    state.people.forEach((p, i) => {
-      const li = document.createElement("li");
-      const name = document.createElement("span");
-      name.className = "name"; name.textContent = p.name;
-      const del = document.createElement("button");
-      del.className = "icon"; del.type = "button"; del.textContent = "✕";
-      del.setAttribute("aria-label", t("removePerson", p.name));
-      del.onclick = () => {
-        if (!releaseDraw()) return;
-        state.pairs = state.pairs.filter(([a, b]) => a !== p.name && b !== p.name);
-        state.people.splice(i, 1);
-        save(); renderPeople();
-      };
-      const note = document.createElement("div");
-      note.className = "note";
-      const inp = document.createElement("input");
-      inp.placeholder = t("notePh", p.name);
-      inp.maxLength = 160;
-      inp.value = p.note || "";
-      inp.oninput = () => { p.note = inp.value; save(); };
-      note.appendChild(inp);
-      li.append(name, del, note);
-      ul.appendChild(li);
-    });
-    renderPairs();
-  }
-
-  function renderPairs() {
-    for (const id of ["exA", "exB"]) {
-      const sel = $(id), cur = sel.value;
-      sel.innerHTML = "";
-      const o = document.createElement("option");
-      o.value = ""; o.textContent = t("choose");
-      sel.appendChild(o);
-      state.people.forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.name; opt.textContent = p.name;
-        sel.appendChild(opt);
-      });
-      sel.value = cur;
-    }
-    const ul = $("pairList");
-    ul.innerHTML = "";
-    state.pairs.forEach(([a, b], i) => {
-      const li = document.createElement("li");
-      li.append(document.createTextNode(`${a} ↮ ${b}`));
-      const x = document.createElement("button");
-      x.className = "icon"; x.type = "button"; x.textContent = "✕";
-      x.setAttribute("aria-label", t("removeRule", a, b));
-      x.onclick = () => {
-        if (!releaseDraw()) return;
-        state.pairs.splice(i, 1);
-        save(); renderPairs();
-      };
-      li.appendChild(x);
-      ul.appendChild(li);
-    });
-    renderSetupActions();
-  }
-
-  function renderSetupActions() {
-    const drawn = !!(state.links && state.links.length);
-    const e = state.event;
-    $("viewLinksBtn").classList.toggle("hidden", !drawn);
-    $("askWishBtn").classList.toggle("hidden", !(wishOn && !drawn && state.people.length));
-    $("drawBtn").textContent = t(drawn ? "redraw" : "draw");
-    $("resetBtn").classList.toggle("hidden", !(state.people.length || state.pairs.length || e.name || e.budget || e.date || e.msg));
-  }
-
-  $("addPair").addEventListener("click", () => {
-    const a = $("exA").value, b = $("exB").value;
-    if (!a || !b) return toast(t("pickTwo"));
-    if (a === b) return toast(t("pickDifferent"));
-    if (state.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast(t("ruleExists"));
-    if (!releaseDraw()) return;
-    state.pairs.push([a, b]);
-    save(); renderPairs();
-  });
-
-  function drawNames(names, pairs) {
-    const blocked = new Set();
-    pairs.forEach(([a, b]) => { blocked.add(a + "\u0000" + b); blocked.add(b + "\u0000" + a); });
-    const ok = (g, r) => g !== r && !blocked.has(g + "\u0000" + r);
-    const owner = new Map();
-    const claim = (g, seen) => {
-      for (const r of shuffle(names)) {
-        if (seen.has(r) || !ok(g, r)) continue;
-        seen.add(r);
-        if (!owner.has(r) || claim(owner.get(r), seen)) { owner.set(r, g); return true; }
-      }
-      return false;
-    };
-    for (const g of shuffle(names)) if (!claim(g, new Set())) return null;
-    const tries = Math.max(500, Math.floor(300000 / names.length));
-    for (let i = 0; i < tries; i++) {
-      const perm = shuffle(names);
-      if (names.every((g, k) => ok(g, perm[k]))) return new Map(names.map((g, k) => [g, perm[k]]));
-    }
-    const map = new Map();
-    owner.forEach((g, r) => map.set(g, r));
-    return map;
-  }
-
-  let errorKey = "";
-  function showError(key) {
-    errorKey = key;
-    const e = $("drawError");
-    e.textContent = key ? t(key) : "";
-    e.classList.toggle("hidden", !key);
-  }
-
-  const personUrl = (payload) => `${location.origin}${location.pathname}#p=${encode(payload)}`;
-
-  function linkUrl(l) {
-    const gp = state.people.find((x) => x.name === l.name);
-    const rp = state.people.find((x) => x.name === l.to);
-    const ev = state.event;
-    const payload = { g: l.name, r: l.to, n: (rp && rp.note) || "", e: ev.name, b: ev.budget, d: ev.date, m: ev.msg, l: lang };
-    if (gp && gp.key) payload.k = gp.key;
-    if (rp && rp.rid) payload.w = rp.rid;
-    return personUrl(payload);
-  }
-
-  function joinUrl(p) {
-    const ev = state.event;
-    return personUrl({ g: p.name, e: ev.name, b: ev.budget, d: ev.date, m: ev.msg, l: lang, k: p.key });
-  }
-
-  function doDraw() {
-    showError("");
-    const names = state.people.map((p) => p.name);
-    if (names.length < 3) return showError("needThree");
-    const map = drawNames(names, state.pairs);
-    if (!map) return showError("noValidDraw");
-    state.links = state.people.map((p) => ({ name: p.name, to: map.get(p.name), sent: false }));
-    save();
-    showResults();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function shareText(l) {
-    return t("shareText", l.name, state.event.name, linkUrl(l));
-  }
-
-  function markSent(l, li) {
-    l.sent = true; save();
-    li.querySelector(".sent").classList.remove("hidden");
+  function showStatus(titleKey, hintKey, retry, home) {
+    showView("statusView");
+    $("stTitle").dataset.i18n = titleKey;
+    $("stHint").dataset.i18n = hintKey;
+    $("stTitle").textContent = t(titleKey);
+    $("stHint").textContent = t(hintKey);
+    $("stRetry").classList.toggle("hidden", !retry);
+    $("stRetry").onclick = retry ? () => retry() : null;
+    $("stHome").classList.toggle("hidden", !home);
   }
 
   async function copy(text) {
@@ -1162,27 +1289,6 @@
     }
   }
 
-  function showView(id) {
-    for (const v of ["setupView", "resultsView", "inviteView"]) $(v).classList.toggle("hidden", v !== id);
-  }
-
-  function showSetup() {
-    showView("setupView");
-    renderSetupActions();
-  }
-
-  function showResults() {
-    showView("resultsView");
-    renderLinks();
-    refreshWishes();
-  }
-
-  function showInvites() {
-    showView("inviteView");
-    renderInvites();
-    refreshWishes();
-  }
-
   function shareActions(name, title, text, url, onSent) {
     const act = document.createElement("div");
     act.className = "actions";
@@ -1191,6 +1297,7 @@
       b.type = "button"; b.className = "small " + cls; b.textContent = label; b.onclick = fn;
       act.appendChild(b);
     };
+    const copied = (msgKey, groupKey) => (name === null ? t(groupKey) : t(msgKey, name));
     if (navigator.share) {
       mk(t("share"), "", async () => {
         try { await navigator.share({ title, text: text() }); onSent(); }
@@ -1202,115 +1309,456 @@
       onSent();
     });
     mk(t("copyMsg"), "ghost", async () => {
-      if (await copy(text())) { toast(t("copiedMsg", name)); onSent(); }
+      if (await copy(text())) { toast(copied("copiedMsg", "copiedGroupMsg")); onSent(); }
       else toast(t("copyFailed"));
     });
     mk(t("copyLink"), "ghost", async () => {
-      if (await copy(url())) { toast(t("copiedLink", name)); onSent(); }
+      if (await copy(url())) { toast(copied("copiedLink", "copiedGroupLink")); onSent(); }
       else toast(t("copyFailed"));
     });
     return act;
   }
 
-  function whoRow(name) {
+  function fillBadges(el, p, keys) {
+    el.innerHTML = "";
+    const flags = { self: "badgeSelf", wish: "hasWish", sent: "sent", opened: "badgeOpened" };
+    keys.forEach((k) => {
+      if (!p[k]) return;
+      const s = document.createElement("span");
+      if (k === "sent") s.className = "ok";
+      s.textContent = t(flags[k]);
+      el.appendChild(s);
+    });
+  }
+
+  function whoRow(p) {
     const who = document.createElement("div");
     who.className = "who";
     const left = document.createElement("div");
-    const s = document.createElement("strong"); s.textContent = name;
-    left.append(s, wishMark(name));
+    const s = document.createElement("strong"); s.textContent = p.name;
+    const b = document.createElement("div"); b.className = "badges";
+    fillBadges(b, p, ["wish", "sent", "opened"]);
+    left.append(s, b);
     who.appendChild(left);
     return who;
   }
 
-  function renderLinks() {
-    const ul = $("linkList");
-    ul.innerHTML = "";
-    state.links.forEach((l) => {
-      const li = document.createElement("li");
-      const who = whoRow(l.name);
-      const sent = document.createElement("span");
-      sent.className = "sent" + (l.sent ? "" : " hidden"); sent.textContent = t("sent");
-      who.appendChild(sent);
-      const act = shareActions(l.name, t("shareTitle"), () => shareText(l), () => linkUrl(l), () => markSent(l, li));
-      li.append(who, act);
-      ul.appendChild(li);
-    });
+  function showHome() {
+    showView("homeView");
+    const render = () => {
+      const ul = $("gameList");
+      ul.innerHTML = "";
+      const list = myGames();
+      $("myGamesCard").classList.toggle("hidden", !list.length);
+      list.forEach((g) => {
+        const label = g.n || t("untitled");
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#o=" + g.k;
+        a.textContent = label;
+        const x = document.createElement("button");
+        x.className = "icon"; x.type = "button"; x.textContent = "✕";
+        x.setAttribute("aria-label", t("forget", label));
+        x.onclick = () => {
+          if (!window.confirm(t("confirmForget", label))) return;
+          forgetGame(g.k);
+          render();
+        };
+        li.append(a, x);
+        ul.appendChild(li);
+      });
+    };
+    $("createBtn").onclick = async () => {
+      const btn = $("createBtn");
+      btn.disabled = true;
+      const k = newKey();
+      try {
+        const g = await api("create_game", { admin_key: k, details: { name: "", budget: "", date: "", msg: "" }, lang });
+        if (!g || g.error) throw new Error("create");
+        rememberGame(k, "");
+        location.hash = "o=" + k;
+      } catch (e) {
+        toast(t("createFailed"));
+        btn.disabled = false;
+      }
+    };
+    window.addEventListener("storage", (e) => { if (e.key === GAMES_KEY || e.key === null) render(); });
+    rerender = render;
+    render();
   }
 
-  function renderInvites() {
-    const ul = $("invList");
-    ul.innerHTML = "";
-    state.people.forEach((p) => {
-      const li = document.createElement("li");
-      const text = () => t("inviteText", p.name, state.event.name, joinUrl(p));
-      li.append(whoRow(p.name), shareActions(p.name, t("inviteTitle"), text, () => joinUrl(p), () => {}));
-      ul.appendChild(li);
-    });
-  }
+  function showOrganizer(adminKey) {
+    let game = null;
+    let seq = 0, applied = 0, gone = false, wired = false;
+    let detailsTimer = 0, optionsSig = "", errorKey = "";
+    const dirtyFields = new Set();
+    const rows = new Map();
+    const detailFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
+    const openedNames = () => game.people.filter((p) => p.opened).map((p) => p.name);
+    const nameOf = (id) => { const p = game.people.find((x) => x.id === id); return p ? p.name : "?"; };
+    const resultsShown = () => !$("resultsView").classList.contains("hidden");
 
-  function confirmRedraw() {
-    if (state.links && state.links.some((l) => l.sent)) {
-      return window.confirm(t("confirmRedraw"));
+    function lost() {
+      gone = true;
+      showStatus("notFoundOrgTitle", "notFoundOrgHint", null, true);
     }
-    return true;
-  }
-  $("drawBtn").addEventListener("click", () => {
-    if (confirmRedraw()) doDraw();
-  });
-  $("redrawBtn").addEventListener("click", () => {
-    if (confirmRedraw()) doDraw();
-  });
-  $("viewLinksBtn").addEventListener("click", () => {
-    showResults();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  $("askWishBtn").addEventListener("click", () => {
-    showInvites();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  for (const id of ["backBtn", "invBackBtn"]) {
-    $(id).addEventListener("click", () => {
-      showSetup();
+
+    function apply(g, my, isRefresh) {
+      if (gone || !g || g.error) return;
+      if (my < applied) { if (!isRefresh) refresh(); return; }
+      applied = my;
+      game = g;
+      rememberGame(adminKey, g.details.name);
+      render();
+    }
+
+    async function call(fn, body) {
+      const my = ++seq;
+      let r;
+      try { r = await api(fn, Object.assign({ admin_key: adminKey }, body)); }
+      catch (e) { toast(t("saveFailed")); refresh(); return null; }
+      if (r && r.error === "not_found") { lost(); return null; }
+      apply(r, my, false);
+      return r;
+    }
+
+    async function refresh() {
+      if (gone) return;
+      const my = ++seq;
+      let r;
+      try { r = await api("get_game", { admin_key: adminKey }); } catch (e) { return; }
+      if (r && r.error === "not_found") return lost();
+      apply(r, my, true);
+    }
+
+    async function guarded(fn, body) {
+      const r = await call(fn, Object.assign({ reset_draw: false }, body));
+      if (!r || r.error !== "drawn") return r;
+      await refresh();
+      if (gone) return null;
+      const who = openedNames();
+      if (!window.confirm(who.length ? t("confirmChangeOpened", who.join(", ")) : t("confirmChangeDrawn"))) return null;
+      return call(fn, Object.assign({}, body, { reset_draw: true }));
+    }
+
+    function saveDetails() {
+      clearTimeout(detailsTimer);
+      const details = {};
+      for (const [id, k] of Object.entries(detailFields)) details[k] = dirtyFields.has(k) ? $(id).value : game.details[k];
+      dirtyFields.clear();
+      return call("update_game", { details, lang });
+    }
+
+    function saveNote(id) {
+      const row = rows.get(id);
+      if (!row) return;
+      clearTimeout(row.timer);
+      row.dirty = false;
+      return call("set_note", { person_id: id, note: row.inp.value });
+    }
+
+    function flush() {
+      if (dirtyFields.size) saveDetails();
+      rows.forEach((row, id) => { if (row.dirty) saveNote(id); });
+    }
+
+    function showError(key) {
+      errorKey = key;
+      const e = $("drawError");
+      e.textContent = key ? t(key) : "";
+      e.classList.toggle("hidden", !key);
+    }
+
+    function fillDetails() {
+      for (const [id, k] of Object.entries(detailFields)) {
+        const el = $(id);
+        if (dirtyFields.has(k) || document.activeElement === el) continue;
+        if (el.value !== game.details[k]) el.value = game.details[k];
+      }
+    }
+
+    function renderGroup() {
+      $("joinCount").textContent = t("joinedCount", game.people.filter((p) => p.self).length);
+      $("groupClosed").classList.toggle("hidden", !game.drawn);
+      const box = $("groupActions");
+      box.innerHTML = "";
+      if (game.drawn) return;
+      const url = () => groupUrl(game.join_key);
+      box.appendChild(shareActions(null, t("groupShareTitle"), () => t("groupText", game.details.name, url()), url, () => {}));
+    }
+
+    function makeRow(id) {
+      const li = document.createElement("li");
+      const left = document.createElement("div");
+      const name = document.createElement("span");
+      name.className = "name";
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      left.append(name, badges);
+      const del = document.createElement("button");
+      del.className = "icon"; del.type = "button"; del.textContent = "✕";
+      del.onclick = () => guarded("remove_person", { person_id: id });
+      const note = document.createElement("div");
+      note.className = "note";
+      const inp = document.createElement("input");
+      inp.maxLength = 160;
+      note.appendChild(inp);
+      li.append(left, del, note);
+      const row = { li, name, badges, del, inp, dirty: false, timer: 0 };
+      inp.oninput = () => {
+        row.dirty = true;
+        clearTimeout(row.timer);
+        row.timer = setTimeout(() => saveNote(id), 600);
+      };
+      inp.onblur = () => { if (row.dirty) saveNote(id); };
+      return row;
+    }
+
+    function renderPeople() {
+      const ul = $("peopleList");
+      let empty = ul.querySelector(".empty");
+      if (game.people.length && empty) empty.remove();
+      if (!game.people.length) {
+        if (!empty) {
+          empty = document.createElement("p");
+          empty.className = "empty";
+          ul.appendChild(empty);
+        }
+        empty.textContent = t("empty");
+      }
+      const ids = new Set(game.people.map((p) => p.id));
+      rows.forEach((row, id) => {
+        if (ids.has(id)) return;
+        clearTimeout(row.timer);
+        row.li.remove();
+        rows.delete(id);
+      });
+      game.people.forEach((p, i) => {
+        let row = rows.get(p.id);
+        if (!row) { row = makeRow(p.id); rows.set(p.id, row); }
+        row.name.textContent = p.name;
+        row.del.setAttribute("aria-label", t("removePerson", p.name));
+        row.inp.placeholder = t("notePh", p.name);
+        if (!row.dirty && document.activeElement !== row.inp && row.inp.value !== p.note) row.inp.value = p.note;
+        fillBadges(row.badges, p, ["self", "wish", "sent", "opened"]);
+        if (ul.children[i] !== row.li) ul.insertBefore(row.li, ul.children[i] || null);
+      });
+    }
+
+    function renderPairs() {
+      const sig = lang + "\u0000" + game.people.map((p) => p.id + "\u0001" + p.name).join("\u0000");
+      if (sig !== optionsSig) {
+        optionsSig = sig;
+        for (const id of ["exA", "exB"]) {
+          const sel = $(id), cur = sel.value;
+          sel.innerHTML = "";
+          const o = document.createElement("option");
+          o.value = ""; o.textContent = t("choose");
+          sel.appendChild(o);
+          game.people.forEach((p) => {
+            const opt = document.createElement("option");
+            opt.value = p.id; opt.textContent = p.name;
+            sel.appendChild(opt);
+          });
+          sel.value = cur;
+          if (sel.value !== cur) sel.value = "";
+        }
+      }
+      const order = new Map(game.people.map((p, i) => [p.id, i]));
+      const ul = $("pairList");
+      ul.innerHTML = "";
+      game.rules.forEach(([x, y]) => {
+        const [a, b] = order.get(x) <= order.get(y) ? [x, y] : [y, x];
+        const li = document.createElement("li");
+        li.append(document.createTextNode(`${nameOf(a)} ↮ ${nameOf(b)}`));
+        const del = document.createElement("button");
+        del.className = "icon"; del.type = "button"; del.textContent = "✕";
+        del.setAttribute("aria-label", t("removeRule", nameOf(a), nameOf(b)));
+        del.onclick = () => guarded("remove_rule", { a, b });
+        li.appendChild(del);
+        ul.appendChild(li);
+      });
+    }
+
+    function renderActions() {
+      $("drawBtn").textContent = t(game.drawn ? "redraw" : "draw");
+      $("cancelBtn").classList.toggle("hidden", !game.drawn);
+      $("redrawBtn").classList.toggle("hidden", !game.drawn);
+    }
+
+    function renderLinks() {
+      const ul = $("linkList");
+      ul.innerHTML = "";
+      if (!game.people.length) {
+        const e = document.createElement("p");
+        e.className = "empty";
+        e.textContent = t("empty");
+        ul.appendChild(e);
+      }
+      game.people.forEach((p) => {
+        const li = document.createElement("li");
+        const url = () => personalUrl(p.key);
+        const text = () => t("shareText", p.name, game.details.name, url());
+        const onSent = () => { if (!p.sent) call("mark_sent", { person_id: p.id }); };
+        li.append(whoRow(p), shareActions(p.name, t("shareTitle"), text, url, onSent));
+        ul.appendChild(li);
+      });
+    }
+
+    function render() {
+      $("orgLink").textContent = orgUrl(adminKey);
+      fillDetails();
+      renderGroup();
+      renderPeople();
+      renderPairs();
+      renderActions();
+      showError(errorKey);
+      if (resultsShown()) renderLinks();
+    }
+
+    function showSetup() {
+      showView("setupView");
+      render();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-  $("resetBtn").addEventListener("click", () => {
-    if (!window.confirm(t("confirmStartOver"))) return;
-    state = emptyState();
-    save();
-    fillEventFields();
-    showError("");
-    renderPeople();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  window.addEventListener("storage", (e) => {
-    if (e.key !== STORE_KEY && e.key !== null) return;
-    state = load();
-    ensureKeys();
-    fillEventFields();
-    renderPeople();
-    if (!$("resultsView").classList.contains("hidden")) {
-      if (state.links && state.links.length) renderLinks();
-      else showSetup();
     }
-    if (!$("inviteView").classList.contains("hidden")) renderInvites();
-  });
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && $("setupView").classList.contains("hidden")) refreshWishes();
-  });
+    function showResults() {
+      showView("resultsView");
+      renderLinks();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-  rerender = () => {
-    renderPeople();
-    showError(errorKey);
-    if (state.links && state.links.length) renderLinks();
-    if (!$("inviteView").classList.contains("hidden")) renderInvites();
-  };
+    async function addNames(raw) {
+      const names = raw.split(/[\n,;]+/).map((s) => Array.from(s.trim()).slice(0, 40).join("").trim()).filter(Boolean);
+      if (!names.length) return true;
+      const r = await guarded("add_people", { names });
+      if (!r) return false;
+      if (r.error === "full") { toast(t("tooMany")); return false; }
+      if (r.error) return false;
+      if (r.duplicates && r.duplicates.length) toast(t("alreadyAdded", r.duplicates.join(", ")));
+      return true;
+    }
 
-  ensureKeys();
-  renderPeople();
-  if (state.links && state.links.length) showResults();
+    let busy = false;
+    async function drawGame() {
+      if (busy) return;
+      busy = true;
+      $("drawBtn").disabled = $("redrawBtn").disabled = true;
+      try {
+        showError("");
+        await refresh();
+        if (gone) return;
+        if (game.drawn) {
+          const who = openedNames();
+          if (who.length && !window.confirm(t("confirmRedrawOpened", who.join(", ")))) return;
+        }
+        const r = await call("draw_names", {});
+        if (!r) return;
+        if (r.error === "too_few") return showError("needThree");
+        if (r.error === "infeasible") return showError("noValidDraw");
+        if (r.error) return;
+        showResults();
+      } finally {
+        busy = false;
+        $("drawBtn").disabled = $("redrawBtn").disabled = false;
+      }
+    }
+
+    async function cancelDraw() {
+      await refresh();
+      if (gone || !game.drawn) return;
+      const who = openedNames();
+      if (who.length && !window.confirm(t("confirmCancelOpened", who.join(", ")))) return;
+      await call("cancel_draw", {});
+    }
+
+    async function deleteGame() {
+      if (!window.confirm(t("confirmDelete"))) return;
+      let r;
+      try { r = await api("delete_game", { admin_key: adminKey }); }
+      catch (e) { return toast(t("saveFailed")); }
+      if (r && (r.deleted || r.error === "not_found")) {
+        forgetGame(adminKey);
+        location.hash = "";
+      }
+    }
+
+    function wire() {
+      if (wired) return;
+      wired = true;
+      for (const [id, k] of Object.entries(detailFields)) {
+        $(id).addEventListener("input", () => {
+          dirtyFields.add(k);
+          clearTimeout(detailsTimer);
+          detailsTimer = setTimeout(saveDetails, 600);
+        });
+        $(id).addEventListener("blur", () => { if (dirtyFields.size) saveDetails(); });
+      }
+      $("addForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const inp = $("newName");
+        const v = inp.value;
+        if (await addNames(v) && inp.value === v) inp.value = "";
+        inp.focus();
+      });
+      $("newName").addEventListener("paste", (e) => {
+        const text = (e.clipboardData || window.clipboardData).getData("text");
+        if (/[\n,;]/.test(text)) {
+          e.preventDefault();
+          addNames(text);
+        }
+      });
+      $("addPair").addEventListener("click", async () => {
+        const a = $("exA").value, b = $("exB").value;
+        if (!a || !b) return toast(t("pickTwo"));
+        if (a === b) return toast(t("pickDifferent"));
+        if (game.rules.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast(t("ruleExists"));
+        const r = await guarded("add_rule", { a, b });
+        if (r && r.error === "full") toast(t("rulesFull"));
+      });
+      $("copyOrgBtn").addEventListener("click", async () => {
+        toast((await copy(orgUrl(adminKey))) ? t("copiedOrgLink") : t("copyFailed"));
+      });
+      $("drawBtn").addEventListener("click", drawGame);
+      $("redrawBtn").addEventListener("click", drawGame);
+      $("cancelBtn").addEventListener("click", cancelDraw);
+      $("deleteBtn").addEventListener("click", deleteGame);
+      $("linksBtn").addEventListener("click", showResults);
+      $("backBtn").addEventListener("click", showSetup);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refresh();
+        else flush();
+      });
+      window.addEventListener("pagehide", flush);
+      setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 30000);
+      langPicked = (l) => { if (game && game.lang !== l) saveDetails(); };
+      rerender = () => { if (game && !gone) render(); };
+    }
+
+    async function load() {
+      showStatus("loading", "loadingHint", null, false);
+      let r;
+      try { r = await api("get_game", { admin_key: adminKey }); }
+      catch (e) { return showStatus("offlineTitle", "offlineHint", load, false); }
+      if (!r || r.error) return lost();
+      lang = pickLang(r.lang);
+      applyStatic();
+      wire();
+      showView("setupView");
+      apply(r, ++seq, true);
+    }
+
+    load();
+  }
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  lang = pickLang(null);
+  applyStatic();
+  if (hash.has("p")) showReveal(hash.get("p"));
+  else if (hash.has("u")) showPersonal(hash.get("u"));
+  else if (hash.has("j")) showJoin(hash.get("j"));
+  else if (hash.has("o")) showOrganizer(hash.get("o"));
+  else showHome();
 })();
 </script>
 </body>
