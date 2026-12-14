@@ -1393,6 +1393,7 @@
     let detailsTimer = 0, optionsSig = "", errorKey = "";
     const dirtyFields = new Set();
     const sentFields = new Map();
+    const lanes = new Map();
     const rows = new Map();
     const detailFields = { evName: "name", evBudget: "budget", evDate: "date", evMsg: "msg" };
     const openedNames = () => game.people.filter((p) => p.opened).map((p) => p.name);
@@ -1442,16 +1443,28 @@
       return call(fn, Object.assign({}, body, { reset_draw: true }));
     }
 
+    function inLane(key, send) {
+      let l = lanes.get(key);
+      if (!l) { l = { busy: null, again: false }; lanes.set(key, l); }
+      if (l.busy) { l.again = true; return l.busy; }
+      l.busy = (async () => {
+        let r;
+        do { l.again = false; r = await send(); } while (l.again && !gone);
+        l.busy = null;
+        return r;
+      })();
+      return l.busy;
+    }
+
     function saveDetails() {
       clearTimeout(detailsTimer);
-      const details = {};
-      for (const [id, k] of Object.entries(detailFields)) {
-        if (dirtyFields.has(k)) sentFields.set(k, $(id).value);
-        details[k] = sentFields.has(k) ? sentFields.get(k) : game.details[k];
-      }
+      for (const [id, k] of Object.entries(detailFields)) if (dirtyFields.has(k)) sentFields.set(k, $(id).value);
       dirtyFields.clear();
-      const sent = new Map(sentFields);
-      return call("update_game", { details, lang }).then((r) => {
+      return inLane("details", async () => {
+        const details = {};
+        for (const k of Object.values(detailFields)) details[k] = sentFields.has(k) ? sentFields.get(k) : game.details[k];
+        const sent = new Map(sentFields);
+        const r = await call("update_game", { details, lang });
         sent.forEach((v, k) => { if (sentFields.get(k) === v) sentFields.delete(k); });
         return r;
       });
@@ -1462,7 +1475,14 @@
       if (!row) return;
       clearTimeout(row.timer);
       row.dirty = false;
-      return call("set_note", { person_id: id, note: row.inp.value });
+      row.sent = row.inp.value;
+      return inLane("note:" + id, async () => {
+        if (rows.get(id) !== row) return null;
+        const v = row.sent;
+        const r = await call("set_note", { person_id: id, note: v });
+        if (row.sent === v) row.sent = undefined;
+        return r;
+      });
     }
 
     function flush() {
@@ -1512,7 +1532,7 @@
       inp.maxLength = 160;
       note.appendChild(inp);
       li.append(left, del, note);
-      const row = { li, name, badges, del, inp, dirty: false, timer: 0 };
+      const row = { li, name, badges, del, inp, dirty: false, timer: 0, sent: undefined };
       inp.oninput = () => {
         row.dirty = true;
         clearTimeout(row.timer);
@@ -1547,7 +1567,7 @@
         row.name.textContent = p.name;
         row.del.setAttribute("aria-label", t("removePerson", p.name));
         row.inp.placeholder = t("notePh", p.name);
-        if (!row.dirty && document.activeElement !== row.inp && row.inp.value !== p.note) row.inp.value = p.note;
+        if (!row.dirty && row.sent === undefined && document.activeElement !== row.inp && row.inp.value !== p.note) row.inp.value = p.note;
         fillBadges(row.badges, p, ["self", "wish", "sent", "opened"]);
         if (ul.children[i] !== row.li) ul.insertBefore(row.li, ul.children[i] || null);
       });
