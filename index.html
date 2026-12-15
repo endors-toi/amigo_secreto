@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amigo Secreto</title>
 <meta name="description" content="Sortea el amigo secreto en segundos y envíale a cada uno su link privado. Sin cuentas, sin apps. / Draw Secret Santa names in seconds and send everyone a private link.">
-<meta property="og:title" content="🎁 Amigo Secreto · Secret Santa">
+<meta property="og:title" content="Amigo Secreto · Secret Santa">
 <meta property="og:description" content="Te invitaron a un amigo secreto. Abre tu link privado para ver a quién le regalas.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g stroke='%23141414' stroke-width='6' stroke-linejoin='round'><rect x='12' y='40' width='76' height='54' rx='4' fill='%23ff5a3c'/><rect x='6' y='26' width='88' height='18' rx='4' fill='%23ff5a3c'/><rect x='43' y='26' width='14' height='68' fill='%2300b2a9'/><path d='M50 26C44 10 22 8 24 21c1 6 16 6 26 5zM50 26c6-16 28-18 26-5-1 6-16 6-26 5z' fill='%2300b2a9'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Nunito:wght@600..800&display=swap" media="print" onload="this.media='all'">
@@ -233,6 +233,10 @@
     background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px;
     padding: 12px 14px; font: 700 14px/1.45 var(--body); margin-bottom: 12px;
   }
+  .no-share {
+    margin: 6px 0 12px; padding: 10px 12px; background: var(--tom); color: #fff; border: 2.5px solid var(--ink); border-radius: 14px;
+    box-shadow: 0 3px 0 var(--ink); font: 800 15px/1.3 var(--display); letter-spacing: .02em; text-transform: uppercase; text-align: center;
+  }
   .reveal-line { font: 700 14px/1.4 var(--body); text-align: center; }
   .reveal-line.notice { text-align: left; }
 
@@ -284,6 +288,22 @@
   .their li:nth-child(3n+2) { transform: rotate(.8deg); background: var(--peach); }
   .their a { color: #0f6e9a; font-size: 13px; overflow-wrap: anywhere; }
   #jnInfo { margin: 0 0 16px; }
+  .demo-btn { margin-top: 12px; }
+  .stage.dm { margin-bottom: 14px; transition: height .4s; }
+  .stage.dm.tall { height: 400px; }
+  .stage.dm .meter { top: 12px; }
+  .dm-text { margin: 0; font: 700 15.5px/1.45 var(--body); }
+  .dm-note { margin: 12px 0 0; font: 800 15px/1.4 var(--body); }
+  .dm-card #dmAct { margin-top: 16px; }
+  .dm-names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .dm-names span {
+    background: var(--n, var(--sun)); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink);
+    padding: 4px 12px; font: 800 14px/1.3 var(--body); animation: dm-pop .35s ease-out;
+  }
+  @keyframes dm-pop { from { transform: scale(.4); opacity: 0; } }
+  .dm-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dm-nav button { padding: 12px 14px; }
+  @media (prefers-reduced-motion: reduce) { .dm-names span { animation: none; } .stage.dm { transition: none; } }
 
   .wishes { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
   .wishes li {
@@ -430,9 +450,37 @@
   #treeView .t-btn:disabled { opacity: .55; cursor: default; }
   #treeView .t-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #treeView .t-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
-  #treeView .t-swp { background: none; border: 0; box-shadow: none; padding: 0; cursor: pointer; }
+  #treeView .t-sw.roll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 7px 7px 8px; margin: -7px 0 -8px; touch-action: pan-x; }
+  #treeView .t-sw.roll::-webkit-scrollbar { display: none; }
+  #treeView .t-swp { flex: none; background: none; border: 0; box-shadow: none; padding: 0; cursor: pointer; }
   #treeView .t-swp i { display: block; width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid var(--ink); background-size: 70px; }
-  #treeView .t-swp.rb i { border-radius: 6px; height: 18px; margin: 9px 0; }
+  #treeView .t-swp.rb i { border-radius: 6px; width: 28px; height: 18px; margin: 9px 0; }
+  #treeView .t-roll { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  #treeView .t-roll .t-sw.roll { flex: 1; min-width: 0; }
+  #treeView .t-arrow {
+    flex: none; width: 32px; height: 40px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink);
+  }
+  #treeView .t-arrow:disabled { opacity: .35; cursor: default; }
+  #treeView .t-ribrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  #treeView .t-ribcol { display: grid; gap: 10px; min-width: 0; }
+  #treeView .t-ribcol .t-sw { gap: 8px; }
+  #treeView .t-neg {
+    flex: none; display: grid; justify-items: center; gap: 6px; padding: 0; background: none; border: 0; box-shadow: none; cursor: pointer; color: var(--ink);
+  }
+  #treeView .t-neg .t-sublabel { padding: 0; }
+  #treeView .t-neg i {
+    position: relative; display: block; width: 50px; height: 28px; margin: 4px 0; border-radius: 999px;
+    background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: background .2s;
+  }
+  #treeView .t-neg i::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--ink); transition: transform .2s, background .2s;
+  }
+  #treeView .t-neg[aria-checked="true"] i { background: var(--ink); }
+  #treeView .t-neg[aria-checked="true"] i::after { transform: translateX(22px); background: #fff; }
+  #treeView .t-neg:focus-visible { outline: none; }
+  #treeView .t-neg:focus-visible i { outline: 3px solid var(--ink); outline-offset: 3px; }
   #treeView .t-swp[aria-pressed="true"] i { outline: 3px solid var(--ink); outline-offset: 3px; }
   #treeView .t-box {
     position: absolute; left: 10px; top: 214px; bottom: 196px; z-index: 3; width: 62px; display: flex; flex-direction: column; padding: 5px;
@@ -475,10 +523,11 @@
   </header>
 
   <section id="homeView" class="hidden">
-    <div class="stage hero" id="homeStage"><div class="still" aria-hidden="true"><span>🎁</span></div></div>
+    <div class="stage hero" id="homeStage"><div class="still" aria-hidden="true"><span><svg viewBox="0 0 100 100" width="116" height="116"><g stroke="#141414" stroke-width="4" stroke-linejoin="round"><rect x="15" y="42" width="70" height="50" rx="3" fill="#ff5a3c"/><rect x="9" y="30" width="82" height="16" rx="3" fill="#ff5a3c"/><rect x="44" y="30" width="12" height="62" fill="#00b2a9"/><path d="M50 30C44 16 26 14 28 25c1 6 14 6 22 5zM50 30c6-14 24-16 22-5-1 6-14 6-22 5z" fill="#00b2a9"/></g></svg></span></div></div>
     <h1 class="title" data-i18n="homeTitle"></h1>
     <p class="lede" data-i18n="homeHint"></p>
     <button type="button" class="big" id="createBtn" data-i18n="create"></button>
+    <button type="button" class="big ghost demo-btn" id="demoBtn" data-i18n="demoBtn"></button>
     <div class="hidden" id="myGamesCard">
       <h2 class="label" data-i18n="myGamesTitle"></h2>
       <ul class="mine" id="gameList"></ul>
@@ -495,6 +544,7 @@
 
     <div class="card" id="orgCard">
       <h2 data-ico="key" data-i18n="orgLinkTitle"></h2>
+      <p class="no-share" role="note" data-i18n="orgNoShare"></p>
       <p class="hint" data-i18n="orgLinkHint"></p>
       <div class="linkfield">
         <span class="url" id="orgLink"></span>
@@ -599,6 +649,21 @@
     <div class="details" id="jnInfo"></div>
   </section>
 
+  <section id="demoView" class="hidden">
+    <div class="orgtop"><a class="back" href="./" data-i18n-aria="demoExit">←</a><p class="kicker" id="dmStep"></p></div>
+    <div class="stage hero dm" id="dmStage"><div class="still" aria-hidden="true"><span><svg viewBox="0 0 100 100" width="116" height="116"><g stroke="#141414" stroke-width="4" stroke-linejoin="round"><rect x="15" y="42" width="70" height="50" rx="3" fill="#ff5a3c"/><rect x="9" y="30" width="82" height="16" rx="3" fill="#ff5a3c"/><rect x="44" y="30" width="12" height="62" fill="#00b2a9"/><path d="M50 30C44 16 26 14 28 25c1 6 14 6 22 5zM50 30c6-14 24-16 22-5-1 6-14 6-22 5z" fill="#00b2a9"/></g></svg></span></div><div class="meter hidden" id="dmMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <div class="card dm-card">
+      <h2 id="dmTitle"></h2>
+      <p class="dm-text" id="dmText"></p>
+      <div id="dmExtra"></div>
+      <button type="button" class="big hidden" id="dmAct"></button>
+    </div>
+    <div class="dm-nav">
+      <button type="button" class="ghost" id="dmPrev" data-i18n="demoPrev"></button>
+      <button type="button" id="dmNext" data-i18n="demoNext"></button>
+    </div>
+  </section>
+
   <section id="statusView" class="hidden">
     <div class="card reveal">
       <h2 id="stTitle"></h2>
@@ -617,7 +682,7 @@
       </div>
       <div id="rvShake" class="hidden">
         <div class="stage shake" id="rvStage">
-          <div class="still" aria-hidden="true"><span>🎁</span></div>
+          <div class="still" aria-hidden="true"><span><svg viewBox="0 0 100 100" width="116" height="116"><g stroke="#141414" stroke-width="4" stroke-linejoin="round"><rect x="15" y="42" width="70" height="50" rx="3" fill="#ff5a3c"/><rect x="9" y="30" width="82" height="16" rx="3" fill="#ff5a3c"/><rect x="44" y="30" width="12" height="62" fill="#00b2a9"/><path d="M50 30C44 16 26 14 28 25c1 6 14 6 22 5zM50 30c6-14 24-16 22-5-1 6-14 6-22 5z" fill="#00b2a9"/></g></svg></span></div>
           <div class="meter" id="rvMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <p class="shake-hint" aria-hidden="true"><span data-i18n="shakeHint"></span></p>
           <div class="namecard" aria-live="polite"><small data-i18n="youGive"></small><b id="rvName"></b></div>
@@ -679,7 +744,7 @@
         <p class="nogl hidden" id="tNoGL"></p>
         <div class="t-sheet" id="tSheet">
           <div class="t-row"><span class="t-day" id="tDay"></span><span class="t-pips" id="tPips" role="img" data-i18n-aria="treePipsAria"><i></i><i></i><i></i></span></div>
-          <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button></div>
+          <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button><button type="button" class="t-mini hidden" id="treeEdit" data-i18n="treeEdit"></button></div>
           <div class="t-rev hidden" id="tRev">
             <p id="tRevText"></p>
             <div class="t-rev-btns" id="tRevBtns">
@@ -702,11 +767,20 @@
           </div>
         </div>
         <div class="t-sheet hidden" id="tWrap">
-          <p class="t-hint" data-i18n="treeWrapHint"></p>
+          <p class="t-hint" id="tWrapHint" data-i18n="treeWrapHint"></p>
           <p class="t-sublabel" data-i18n="treePaper"></p>
-          <div class="t-sw" id="tPapers"></div>
-          <p class="t-sublabel" data-i18n="treeRibbon"></p>
-          <div class="t-sw" id="tRibbons"></div>
+          <div class="t-roll">
+            <button type="button" class="t-arrow" id="tPapPrev" data-i18n-aria="treePapersPrev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="t-sw roll" id="tPapers"></div>
+            <button type="button" class="t-arrow" id="tPapNext" data-i18n-aria="treePapersNext"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="t-ribrow">
+            <div class="t-ribcol">
+              <p class="t-sublabel" data-i18n="treeRibbon"></p>
+              <div class="t-sw" id="tRibbons"></div>
+            </div>
+            <button type="button" class="t-neg" id="tNeg" role="switch" aria-checked="false"><span class="t-sublabel" data-i18n="treeNeg"></span><i aria-hidden="true"></i></button>
+          </div>
           <div class="t-row2">
             <button type="button" class="t-btn ghost" id="wrapCancel" data-i18n="treeWrapCancel"></button>
             <button type="button" class="t-btn" id="wrapOk" data-i18n="treeWrapOk"></button>
@@ -774,11 +848,11 @@
       copyMsg: "Copiar mensaje",
       copyLink: "Copiar link",
       shareTitle: "Tu amigo secreto",
-      shareText: (name, ev, url) => `🎁 ¡Hola ${name}! Este es tu link personal para ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Escribe ahí tu lista de deseos; después del sorteo, el mismo link te mostrará a quién le regalas. Guárdalo:\n${url}`,
+      shareText: (name, ev, url) => `¡Hola ${name}! Este es tu link personal para ${ev ? `"${ev}"` : "nuestro amigo secreto"}. Escribe ahí tu lista de deseos; después del sorteo, el mismo link te mostrará a quién le regalas. Guárdalo:\n${url}`,
       copiedMsg: (n) => `Mensaje de ${n} copiado`,
       copiedLink: (n) => `Link de ${n} copiado`,
       copyFailed: "No se pudo copiar. Prueba con Compartir.",
-      revealTitle: (g) => `🎁 Amigo secreto de ${g}`,
+      revealTitle: (g) => `Amigo secreto de ${g}`,
       hello: (g) => `¡Hola, ${g}!`,
       partOfGeneric: "Amigo secreto",
       openGift: "Abrir la caja",
@@ -786,18 +860,18 @@
       shakeHint: "Agítala: arrastra de lado a lado",
       shakeCard: "¡TE TOCÓ!",
       reseal: "Volver a cerrar la caja",
-      noPeeking: "Asegúrate de que nadie esté mirando 👀",
+      noPeeking: "Asegúrate de que nadie esté mirando",
       youGive: "¡Te tocó!",
       hintFor: (r) => `Pista de regalo para ${r}`,
       budget: "Presupuesto",
       exchange: "Intercambio",
       fromOrganizer: "Mensaje de quien organiza",
-      keepSecret: "🤫 ¡Guarda el secreto! Agrega esta página a favoritos si necesitas revisarla de nuevo.",
+      keepSecret: "¡Guarda el secreto! Agrega esta página a favoritos si necesitas revisarla de nuevo.",
       badLinkTitle: "Mmm, este link no funciona",
       badLinkHint: "Puede que se haya cortado al copiarlo. Pídele a quien organiza que te lo envíe de nuevo.",
       startOwn: "Organiza tu propio amigo secreto →",
       footer: "Sin cuentas. Los amigos secretos y las listas de deseos se guardan en línea, y cada link abre solo su propia página.",
-      hasWish: "📝 ya tiene lista",
+      hasWish: "ya tiene lista",
       notDrawnYet: "Todavía no se sortea. Cuando quien organiza sortee, te llegará otro link para ver a quién le regalas.",
       wishOf: (r) => `Lista de deseos de ${r}`,
       wishOfEmpty: (r) => `${r} todavía no escribe su lista. Vuelve a revisar más tarde.`,
@@ -820,6 +894,32 @@
       homeTitle: "¡Amigo secreto!",
       homeHint: "Arma el grupo, revuelve la pila de regalos y que cada uno abra el suyo desde el celular. Sin cuentas ni apps.",
       create: "Armar un grupo nuevo",
+      demoBtn: "Ver una demo",
+      demoExit: "Salir de la demo",
+      demoStep: (i, n) => `Demo · ${i} de ${n}`,
+      demoPrev: "Atrás",
+      demoNext: "Siguiente",
+      demoDone: "Volver al inicio",
+      demo1T: "Arma el grupo",
+      demo1: "Creas un grupo y agregas a la gente, o pegas el link del grupo en el chat para que cada uno se sume con su nombre. Cada persona es un regalo en la pila.",
+      demo2T: "Revuelve la pila",
+      demo2: "Con tres o más personas, sorteas. El sorteo pasa en el servidor, así que ni siquiera quien organiza sabe quién le regala a quién.",
+      demo2Done: "Listo: cada uno ya tiene a quién regalarle.",
+      demo3T: "Cada uno abre su link",
+      demo3: "Cada persona recibe un link propio, por ejemplo por WhatsApp. Después del sorteo, agita la caja de lado a lado hasta que se abra.",
+      demo3Done: (n) => `Te tocó ${n}. Su lista de deseos aparece justo debajo, siempre al día.`,
+      demo4T: "Listas de deseos",
+      demo4: "Antes y después del sorteo, cada uno anota ideas, con links si quiere. Quien te regala las ve, pero nadie más puede cambiarlas.",
+      demo4Of: "La lista de Caro",
+      demoWish1: "Un libro de cocina",
+      demoWish2: "Calcetines con renos",
+      demoWish3: "Una planta pequeña para el escritorio",
+      demo5T: "El árbol compartido",
+      demo5: "Después del sorteo, todos decoran el mismo árbol: tres adornos al día, viendo las manos de los demás en vivo. Cada uno deja un regalo anónimo debajo.",
+      demo5Btn: "Subir la estrella",
+      demo5Star: "Quien organiza programa la gran revelación o la empieza cuando quiera, y la estrella sube para todos a la vez.",
+      demo6T: "Te toca a ti",
+      demo6: "Sin cuentas ni apps: todo pasa en el navegador, desde un link.",
       createFailed: "No se pudo crear. Revisa tu conexión e intenta de nuevo.",
       myGamesTitle: "Tus grupos",
       myGamesHint: "Los que organizas desde este navegador.",
@@ -829,18 +929,19 @@
       orgKicker: "Organizas",
       pileCount: (n) => (n === 1 ? "1 regalo en la pila" : `${n} regalos en la pila`),
       orgLinkTitle: "Tu link de organizador",
+      orgNoShare: "No compartas este link",
       orgLinkHint: "Cópialo y guárdalo en un lugar seguro (tus notas, un mensaje guardado): es la única forma de volver a este amigo secreto desde otro dispositivo.",
       copiedOrgLink: "Link de organizador copiado",
       groupTitle: "Invita al grupo",
       groupHint: "Publica este link en el chat del grupo. Cada persona escribe su nombre y recibe su propio link personal.",
       groupShareTitle: "Súmate al amigo secreto",
-      groupText: (ev, url) => `🎁 ¡Súmate a ${ev ? `"${ev}"` : "nuestro amigo secreto"}! Entra, escribe tu nombre y recibe tu link personal:\n${url}`,
+      groupText: (ev, url) => `¡Súmate a ${ev ? `"${ev}"` : "nuestro amigo secreto"}! Entra, escribe tu nombre y recibe tu link personal:\n${url}`,
       copiedGroupMsg: "Mensaje del grupo copiado",
       copiedGroupLink: "Link del grupo copiado",
       joinedCount: (n) => (n === 1 ? "1 persona se sumó con el link" : `${n} personas se sumaron con el link`),
       groupClosed: "Las inscripciones están cerradas porque ya se sorteó. Para sumar a alguien, agrégalo abajo y vuelve a sortear.",
-      badgeSelf: "🙋 se sumó con el link",
-      badgeOpened: "👀 abrió su link",
+      badgeSelf: "se sumó con el link",
+      badgeOpened: "abrió su link",
       personalLinks: "Links personales",
       cancelDraw: "Anular el sorteo",
       deleteGame: "Borrar este amigo secreto",
@@ -867,8 +968,8 @@
       notFoundMeHint: "Puede que te hayan quitado del amigo secreto, o que se haya borrado. Pregúntale a quien organiza.",
       notFoundJoinTitle: "Este link de grupo no funciona",
       notFoundJoinHint: "Puede que se haya cortado al copiarlo, o que el amigo secreto se haya borrado. Pregúntale a quien organiza.",
-      joinTitle: (e) => `🎁 Te invitaron a "${e}"`,
-      joinTitleGeneric: "🎁 Te invitaron a un amigo secreto",
+      joinTitle: (e) => `Te invitaron a "${e}"`,
+      joinTitleGeneric: "Te invitaron a un amigo secreto",
       joinKicker: "Te invitaron a",
       joinHeadGeneric: "Un amigo secreto",
       joinName: "¿Cómo te llamas?",
@@ -913,9 +1014,16 @@
       treeRibbon: "Cinta",
       treePaperAria: (n) => `Papel ${n}`,
       treeRibbonAria: (n) => `Cinta ${n}`,
+      treeNeg: "Negativo",
+      treePapersPrev: "Papeles anteriores",
+      treePapersNext: "Más papeles",
       treeWrapCancel: "Cancelar",
       treeWrapOk: "Dejarlo bajo el árbol",
       treeWrapDone: "Tu regalo quedó bajo el árbol. Arrástralo para moverlo.",
+      treeEdit: "Cambiar el envoltorio",
+      treeRewrapHint: "Cambia el papel o la cinta de tu regalo. Nadie sabrá cuál es el tuyo.",
+      treeRewrapOk: "Guardar el envoltorio",
+      treeRewrapDone: "Listo, tu regalo tiene envoltorio nuevo.",
       treeMerry: "Feliz Navidad",
       treeOpenGifts: "Ya pueden abrir los regalos",
       treeNoGL: "Este navegador no puede mostrar el árbol en 3D. Igual puedes dejar tu regalo.",
@@ -925,10 +1033,10 @@
       revAt: (d, tm) => `${d}, ${tm}`,
       revWaiting: "La estrella espera a quien organiza.",
       revStarting: "¡La estrella está subiendo!",
-      revOrgScheduled: (d, tm) => `La estrella sube el ${d} a las ${tm}. Ese día tendrás que confirmar la hora.`,
-      revOrgDue: (tm) => `Programada para las ${tm}. Confírmala para que empiece sola.`,
+      revOrgScheduled: (d, tm) => `Fecha propuesta: el ${d} a las ${tm}. Confírmala para que la estrella suba sola, o empieza cuando quieras.`,
+      revOrgDue: (tm) => `Hoy a las ${tm}. Confírmala para que la estrella suba sola, o empieza cuando quieras.`,
       revOrgMissed: (tm) => `Eran las ${tm} y no se confirmó. La estrella espera.`,
-      revOrgConfirmed: (tm) => `Confirmada: la estrella sube a las ${tm} para todos los que tengan el árbol abierto.`,
+      revOrgConfirmed: (d, tm) => `Programada: la estrella sube sola el ${d} a las ${tm} para todos los que tengan el árbol abierto.`,
       revConfirmBtn: (tm) => `Confirmar las ${tm}`,
       revStartBtn: "Empezar ahora",
       revChangeBtn: "Cambiar fecha y hora",
@@ -941,10 +1049,9 @@
       revPast: "Esa hora ya pasó. Elige una más adelante o empieza ahora.",
       revTooFar: "Elige una fecha dentro de los próximos 60 días.",
       revLocked: "Ya está por empezar; no se puede cambiar.",
-      revNotDue: "Todavía no es el día de la revelación.",
-      revSetupLine: (d, tm) => `El árbol: la estrella sube el ${d} a las ${tm}.`,
+      revSetupLine: (d, tm) => `El árbol: fecha propuesta el ${d} a las ${tm}. Ábrelo para confirmarla, cambiarla o empezar ya.`,
       revSetupDue: (tm) => `Hoy es la gran revelación, programada para las ${tm}. Abre el árbol para confirmar la hora.`,
-      revSetupConfirmed: (tm) => `El árbol: confirmada para hoy a las ${tm}.`,
+      revSetupConfirmed: (d, tm) => `El árbol: la estrella sube sola el ${d} a las ${tm}.`,
       revSetupStarred: "El árbol: la estrella ya subió.",
       ornRed: "Bola roja",
       ornGold: "Bola amarilla",
@@ -987,11 +1094,52 @@
       paper3: "Cuadros",
       paper4: "Kraft",
       paper5: "Fiesta",
+      paper6: "Escocés",
+      paper7: "Bastón",
+      paper8: "Corazones",
+      paper9: "Copos",
+      paper10: "Arbolitos",
+      paper11: "Zigzag",
+      paper12: "Lunarones",
+      paper13: "Olas",
+      paper14: "Rombos",
+      paper15: "Rayitas",
+      paper16: "Cuaderno",
+      paper17: "Anillos",
+      paper18: "Triángulos",
+      paper19: "Cruces",
+      paper20: "Noche",
+      paper21: "Menta",
+      paper22: "Escamas",
+      paper23: "Fiesta azul",
+      paper24: "Picnic",
+      paper25: "Kraft nevado",
+      paper26: "Regalitos",
+      paper27: "Regalitos rojos",
+      paper28: "Moños",
+      paper29: "Moños kraft",
+      paper30: "Cupcakes",
+      paper31: "Flores",
+      paper32: "Flores turquesa",
+      paper33: "Cubos",
+      paper34: "Mosaico",
+      paper35: "Manzanas",
+      paper36: "Nubes",
+      paper37: "Nubes rosadas",
+      paper38: "Mariposas",
+      paper39: "Art déco",
+      paper40: "Franjas",
+      paper41: "Serpentinas",
+      paper42: "Bastoncitos",
+      paper43: "Esferas",
+      paper44: "Sansano",
       ribbon0: "Turquesa",
       ribbon1: "Tomate",
       ribbon2: "Verde",
       ribbon3: "Amarilla",
-      ribbon4: "Morada"
+      ribbon4: "Morada",
+      ribbon5: "Rosada",
+      ribbon6: "Azul"
     },
     en: {
       appName: "Secret Santa",
@@ -1029,11 +1177,11 @@
       copyMsg: "Copy message",
       copyLink: "Copy link",
       shareTitle: "Your Secret Santa",
-      shareText: (name, ev, url) => `🎁 Hi ${name}! Here's your personal link for ${ev ? `"${ev}"` : "our Secret Santa"}. Write your wishlist there; after the draw, the same link shows who you're gifting. Keep it:\n${url}`,
+      shareText: (name, ev, url) => `Hi ${name}! Here's your personal link for ${ev ? `"${ev}"` : "our Secret Santa"}. Write your wishlist there; after the draw, the same link shows who you're gifting. Keep it:\n${url}`,
       copiedMsg: (n) => `Copied ${n}'s message`,
       copiedLink: (n) => `Copied ${n}'s link`,
       copyFailed: "Couldn't copy. Try Share instead.",
-      revealTitle: (g) => `🎁 ${g}'s Secret Santa`,
+      revealTitle: (g) => `${g}'s Secret Santa`,
       hello: (g) => `Hi, ${g}!`,
       partOfGeneric: "Secret Santa",
       openGift: "Open the box",
@@ -1041,18 +1189,18 @@
       shakeHint: "Shake it: drag side to side",
       shakeCard: "YOU GOT",
       reseal: "Close the box again",
-      noPeeking: "Make sure nobody's looking over your shoulder 👀",
+      noPeeking: "Make sure nobody's looking over your shoulder",
       youGive: "You got",
       hintFor: (r) => `Gift hint for ${r}`,
       budget: "Budget",
       exchange: "Exchange",
       fromOrganizer: "From the organizer",
-      keepSecret: "🤫 Keep it secret! Bookmark this page if you need to check again.",
+      keepSecret: "Keep it secret! Bookmark this page if you need to check again.",
       badLinkTitle: "Hmm, this link doesn't work",
       badLinkHint: "It may have been cut off when it was copied. Ask the organizer to send it again.",
       startOwn: "Start your own Secret Santa →",
       footer: "No accounts. Secret Santas and wishlists are stored online, and each link opens only its own page.",
-      hasWish: "📝 has a list",
+      hasWish: "has a list",
       notDrawnYet: "Names haven't been drawn yet. Once the organizer draws, you'll get another link showing who you're gifting.",
       wishOf: (r) => `${r}'s wishlist`,
       wishOfEmpty: (r) => `${r} hasn't written a wishlist yet. Check back later.`,
@@ -1075,6 +1223,32 @@
       homeTitle: "Secret Santa!",
       homeHint: "Build the group, shuffle the pile of presents, and everyone opens theirs on their phone. No accounts, no apps.",
       create: "Start a new group",
+      demoBtn: "See a demo",
+      demoExit: "Leave the demo",
+      demoStep: (i, n) => `Demo · ${i} of ${n}`,
+      demoPrev: "Back",
+      demoNext: "Next",
+      demoDone: "Back to start",
+      demo1T: "Build the group",
+      demo1: "Create a group and add people, or paste the group link in the chat so everyone joins with their name. Each person is a present in the pile.",
+      demo2T: "Shuffle the pile",
+      demo2: "With three or more people, you draw. The draw happens on the server, so not even the organizer knows who gifts whom.",
+      demo2Done: "Done: everyone now has someone to gift.",
+      demo3T: "Everyone opens their link",
+      demo3: "Each person gets a link of their own, say over WhatsApp. After the draw, they shake the box side to side until it pops open.",
+      demo3Done: (n) => `You got ${n}. Their wishlist shows up right below, always up to date.`,
+      demo4T: "Wishlists",
+      demo4: "Before and after the draw, everyone jots down ideas, with links if they like. Whoever gifts you sees them, but nobody else can change them.",
+      demo4Of: "Caro's list",
+      demoWish1: "A cookbook",
+      demoWish2: "Reindeer socks",
+      demoWish3: "A small desk plant",
+      demo5T: "The shared tree",
+      demo5: "After the draw, everyone decorates the same tree: three decorations a day, seeing each other's hands live. Each person leaves an anonymous present under it.",
+      demo5Btn: "Raise the star",
+      demo5Star: "The organizer schedules the big reveal or starts it whenever they like, and the star goes up for everyone at once.",
+      demo6T: "Your turn",
+      demo6: "No accounts, no apps: everything happens in the browser, from a link.",
       createFailed: "Couldn't create it. Check your connection and try again.",
       myGamesTitle: "Your groups",
       myGamesHint: "The ones you run from this browser.",
@@ -1084,18 +1258,19 @@
       orgKicker: "You're organizing",
       pileCount: (n) => (n === 1 ? "1 present in the pile" : `${n} presents in the pile`),
       orgLinkTitle: "Your organizer link",
+      orgNoShare: "Do not share this link",
       orgLinkHint: "Copy it somewhere safe (your notes, a saved message): it's the only way back into this Secret Santa from another device.",
       copiedOrgLink: "Organizer link copied",
       groupTitle: "Invite the group",
       groupHint: "Post this link in the group chat. Everyone types their name and gets their own personal link.",
       groupShareTitle: "Join the Secret Santa",
-      groupText: (ev, url) => `🎁 Join ${ev ? `"${ev}"` : "our Secret Santa"}! Open this, type your name and get your personal link:\n${url}`,
+      groupText: (ev, url) => `Join ${ev ? `"${ev}"` : "our Secret Santa"}! Open this, type your name and get your personal link:\n${url}`,
       copiedGroupMsg: "Copied the group message",
       copiedGroupLink: "Copied the group link",
       joinedCount: (n) => (n === 1 ? "1 person joined through the link" : `${n} people joined through the link`),
       groupClosed: "Sign-ups are closed because names were drawn. To add someone, add them below and draw again.",
-      badgeSelf: "🙋 joined through the link",
-      badgeOpened: "👀 opened their link",
+      badgeSelf: "joined through the link",
+      badgeOpened: "opened their link",
       personalLinks: "Personal links",
       cancelDraw: "Cancel the draw",
       deleteGame: "Delete this Secret Santa",
@@ -1122,8 +1297,8 @@
       notFoundMeHint: "You may have been removed, or the Secret Santa was deleted. Ask the organizer.",
       notFoundJoinTitle: "This group link doesn't work",
       notFoundJoinHint: "It may have been cut off when it was copied, or the Secret Santa was deleted. Ask the organizer.",
-      joinTitle: (e) => `🎁 You're invited to "${e}"`,
-      joinTitleGeneric: "🎁 You're invited to a Secret Santa",
+      joinTitle: (e) => `You're invited to "${e}"`,
+      joinTitleGeneric: "You're invited to a Secret Santa",
       joinKicker: "You're invited to",
       joinHeadGeneric: "A Secret Santa",
       joinName: "What's your name?",
@@ -1168,9 +1343,16 @@
       treeRibbon: "Ribbon",
       treePaperAria: (n) => `${n} paper`,
       treeRibbonAria: (n) => `${n} ribbon`,
+      treeNeg: "Negative",
+      treePapersPrev: "Previous papers",
+      treePapersNext: "More papers",
       treeWrapCancel: "Cancel",
       treeWrapOk: "Leave it under the tree",
       treeWrapDone: "Your present is under the tree. Drag it to move it.",
+      treeEdit: "Change the wrapping",
+      treeRewrapHint: "Change your present's paper or ribbon. Nobody will know which one is yours.",
+      treeRewrapOk: "Save the wrapping",
+      treeRewrapDone: "Done, your present has new wrapping.",
       treeMerry: "Merry Christmas",
       treeOpenGifts: "Time to open the presents",
       treeNoGL: "This browser can't show the tree in 3D. You can still leave your present.",
@@ -1180,10 +1362,10 @@
       revAt: (d, tm) => `${d}, ${tm}`,
       revWaiting: "The star is waiting for the organizer.",
       revStarting: "The star is going up!",
-      revOrgScheduled: (d, tm) => `The star goes up on ${d} at ${tm}. On the day, you'll need to confirm the time.`,
-      revOrgDue: (tm) => `Scheduled for ${tm}. Please confirm so it starts by itself.`,
+      revOrgScheduled: (d, tm) => `Proposed for ${d} at ${tm}. Confirm it so the star goes up by itself, or start whenever you like.`,
+      revOrgDue: (tm) => `Today at ${tm}. Confirm it so the star goes up by itself, or start whenever you like.`,
       revOrgMissed: (tm) => `It was set for ${tm} and wasn't confirmed. The star is waiting.`,
-      revOrgConfirmed: (tm) => `Confirmed: the star goes up at ${tm} for everyone with the tree open.`,
+      revOrgConfirmed: (d, tm) => `Scheduled: the star goes up by itself on ${d} at ${tm} for everyone with the tree open.`,
       revConfirmBtn: (tm) => `Confirm ${tm}`,
       revStartBtn: "Start now",
       revChangeBtn: "Change date and time",
@@ -1196,10 +1378,9 @@
       revPast: "That time has already passed. Pick a later one, or start now.",
       revTooFar: "Pick a date within the next 60 days.",
       revLocked: "It's about to start; it can't be changed.",
-      revNotDue: "It isn't reveal day yet.",
-      revSetupLine: (d, tm) => `The tree: the star goes up on ${d} at ${tm}.`,
+      revSetupLine: (d, tm) => `The tree: proposed for ${d} at ${tm}. Open it to confirm, change it or start now.`,
       revSetupDue: (tm) => `Today is the big reveal, scheduled for ${tm}. Open the tree to confirm the time.`,
-      revSetupConfirmed: (tm) => `The tree: confirmed for today at ${tm}.`,
+      revSetupConfirmed: (d, tm) => `The tree: the star goes up by itself on ${d} at ${tm}.`,
       revSetupStarred: "The tree: the star is up.",
       ornRed: "Red bauble",
       ornGold: "Yellow bauble",
@@ -1242,11 +1423,52 @@
       paper3: "Check",
       paper4: "Kraft",
       paper5: "Confetti",
+      paper6: "Tartan",
+      paper7: "Candy cane",
+      paper8: "Hearts",
+      paper9: "Snowflakes",
+      paper10: "Little trees",
+      paper11: "Zigzag",
+      paper12: "Big dots",
+      paper13: "Waves",
+      paper14: "Argyle",
+      paper15: "Pinstripes",
+      paper16: "Notebook",
+      paper17: "Rings",
+      paper18: "Triangles",
+      paper19: "Crosses",
+      paper20: "Starry night",
+      paper21: "Mint dots",
+      paper22: "Scales",
+      paper23: "Blue party",
+      paper24: "Picnic",
+      paper25: "Snowy kraft",
+      paper26: "Little gifts",
+      paper27: "Red little gifts",
+      paper28: "Bows",
+      paper29: "Kraft bows",
+      paper30: "Cupcakes",
+      paper31: "Flowers",
+      paper32: "Teal flowers",
+      paper33: "Cubes",
+      paper34: "Mosaic",
+      paper35: "Apples",
+      paper36: "Clouds",
+      paper37: "Pink clouds",
+      paper38: "Butterflies",
+      paper39: "Art deco",
+      paper40: "Bands",
+      paper41: "Streamers",
+      paper42: "Little candy canes",
+      paper43: "Baubles",
+      paper44: "Sansano",
       ribbon0: "Teal",
       ribbon1: "Tomato",
       ribbon2: "Green",
       ribbon3: "Yellow",
-      ribbon4: "Purple"
+      ribbon4: "Purple",
+      ribbon5: "Pink",
+      ribbon6: "Blue"
     }
   };
 
@@ -1410,7 +1632,7 @@
       if (u) {
         const a = document.createElement("a");
         a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = "🔗 " + u.hostname.replace(/^www\./, "");
+        a.textContent = u.hostname.replace(/^www\./, "");
         li.appendChild(a);
       }
       ul.appendChild(li);
@@ -1820,7 +2042,7 @@
   const personalUrl = (k) => `${pageUrl()}#u=${k}`;
 
   function showView(id) {
-    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView"]) $(v).classList.toggle("hidden", v !== id);
+    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView", "demoView"]) $(v).classList.toggle("hidden", v !== id);
     document.body.classList.toggle("tree-on", id === "treeView");
   }
 
@@ -1903,6 +2125,19 @@
     return who;
   }
 
+  async function createGame(btn) {
+    btn.disabled = true;
+    const k = newKey();
+    try {
+      const g = await api("create_game", { admin_key: k, details: { name: "", budget: "", date: "", msg: "" }, lang });
+      if (!g || g.error) throw new Error("create");
+      rememberGame(k, "");
+      location.hash = "o=" + k;
+    } catch (e) {
+      toast(t("createFailed"));
+      btn.disabled = false;
+    }
+  }
   function showHome() {
     showView("homeView");
     liveStage($("homeStage"), stageHome);
@@ -1936,20 +2171,8 @@
         ul.appendChild(li);
       });
     };
-    $("createBtn").onclick = async () => {
-      const btn = $("createBtn");
-      btn.disabled = true;
-      const k = newKey();
-      try {
-        const g = await api("create_game", { admin_key: k, details: { name: "", budget: "", date: "", msg: "" }, lang });
-        if (!g || g.error) throw new Error("create");
-        rememberGame(k, "");
-        location.hash = "o=" + k;
-      } catch (e) {
-        toast(t("createFailed"));
-        btn.disabled = false;
-      }
-    };
+    $("createBtn").onclick = () => createGame($("createBtn"));
+    $("demoBtn").onclick = () => { location.hash = "demo"; };
     window.addEventListener("storage", (e) => { if (e.key === GAMES_KEY || e.key === null) render(); });
     rerender = render;
     render();
@@ -2180,7 +2403,7 @@
       if (rv) {
         const tm = fmtTime(rv.time);
         if (rv.phase === "starred") s = t("revSetupStarred");
-        else if (rv.phase === "set") s = rv.how === "confirmed" ? t("revSetupConfirmed", tm) : t("revStarting");
+        else if (rv.phase === "set") s = rv.how === "confirmed" ? t("revSetupConfirmed", fmtDay(rv.date), tm) : t("revStarting");
         else if (rv.phase === "due") { s = rv.missed ? t("revOrgMissed", tm) : t("revSetupDue", tm); warn = true; }
         else s = t("revSetupLine", fmtDay(rv.date), tm);
       }
@@ -2384,10 +2607,54 @@
     { pattern: "stars", paper: "#ffd23f", ink: "#ff5a3c" },
     { pattern: "check", paper: "#ff8fb1", ink: "#ffffff" },
     { pattern: "kraft", paper: "#c39a6b", ink: "#6b4a26" },
-    { pattern: "confetti", paper: "#ffffff", ink: ["#ff5a3c", "#00b2a9", "#ffd23f", "#7b4bc4"] }
+    { pattern: "confetti", paper: "#ffffff", ink: ["#ff5a3c", "#00b2a9", "#ffd23f", "#7b4bc4"] },
+    { pattern: "plaid", paper: "#2fbf71", ink: ["#ff5a3c", "#ffd23f"] },
+    { pattern: "candy", paper: "#ffffff", ink: "#ff5a3c" },
+    { pattern: "hearts", paper: "#ff8fb1", ink: "#ff5a3c" },
+    { pattern: "flakes", paper: "#3d7bff", ink: "#ffffff" },
+    { pattern: "trees", paper: "#fff6cf", ink: "#2fbf71" },
+    { pattern: "chevron", paper: "#ffd23f", ink: "#00b2a9" },
+    { pattern: "big", paper: "#00b2a9", ink: "#ff8fb1" },
+    { pattern: "waves", paper: "#8fd0ff", ink: "#ffffff" },
+    { pattern: "argyle", paper: "#7b4bc4", ink: ["#b9a4f2", "#ffd23f"] },
+    { pattern: "pin", paper: "#24435c", ink: "#ffd23f" },
+    { pattern: "grid", paper: "#ffffff", ink: "#3d7bff" },
+    { pattern: "rings", paper: "#ff9f7a", ink: "#fff6cf" },
+    { pattern: "tri", paper: "#2fbf71", ink: "#ffd23f" },
+    { pattern: "plus", paper: "#ff5a3c", ink: "#ffffff" },
+    { pattern: "stars", paper: "#24435c", ink: "#ffd23f" },
+    { pattern: "dots", paper: "#7be3a7", ink: "#ffffff" },
+    { pattern: "scallop", paper: "#b9a4f2", ink: "#ffffff", retired: true },
+    { pattern: "confetti", paper: "#3d7bff", ink: ["#ffd23f", "#ffffff", "#ff8fb1", "#7be3a7"] },
+    { pattern: "check", paper: "#ffd23f", ink: "#ff5a3c" },
+    { pattern: "flakes", paper: "#c39a6b", ink: "#ffffff" },
+    { pattern: "gifts", paper: "#0f3d33", ink: ["#f6ecd2", "#d8432c", "#e2a93b", "#2aa889", "#f2a29a"] },
+    { pattern: "gifts", paper: "#a82a24", ink: ["#f6ecd2", "#1f7a4d", "#e2a93b", "#2aa889", "#f6c3b0"] },
+    { pattern: "bows", paper: "#fbf7f2", ink: ["#d42f3c", "#f29ab0", "#1f8a50"] },
+    { pattern: "bows", paper: "#c39a6b", ink: ["#c8302a", "#fbf3e6", "#1f6e43"] },
+    { pattern: "cupcakes", paper: "#1f2f63", ink: ["#2f5bd3", "#f5d547", "#f08a6e", "#ff7bc0", "#2fc7a3", "#8fd6ff"] },
+    { pattern: "flowers", paper: "#f77bc9", ink: ["#ff8a6b", "#3a1f2a", "#d6e05a"] },
+    { pattern: "flowers", paper: "#1fa89a", ink: ["#fbf3e6", "#e2a93b", "#b9e36a"] },
+    { pattern: "cubes", paper: "#f0794a", ink: ["#f2c84b", "#f0794a", "#d8432c"] },
+    { pattern: "tiles", paper: "#f792b8", ink: ["#e8432e", "#f5d547"] },
+    { pattern: "apples", paper: "#2fae7a", ink: ["#e8432e", "#ff8a6b", "#f4dde8", "#2b2f5a", "#17643f"] },
+    { pattern: "clouds", paper: "#5fb0ff", ink: ["#f7f9fb", "#e1e8f0"] },
+    { pattern: "clouds", paper: "#f4a6c0", ink: ["#fff7f2", "#f6dde4"] },
+    { pattern: "butterflies", paper: "#f6c9d0", ink: ["#e05a85", "#f39bb5", "#c98aa8"] },
+    { pattern: "deco", paper: "#2b2b2e", ink: "#e9e4d8" },
+    { pattern: "bands", paper: "#fbf6ea", ink: ["#3fb8b0", "#7b4bc4", "#e8432e"] },
+    { pattern: "streamers", paper: "#fbf9f4", ink: ["#e8432e", "#f5c33b", "#3fb8b0", "#7b4bc4", "#ff8fb1"] },
+    { pattern: "canes", paper: "#1f7a4d", ink: ["#fbf3e6", "#e8432e"] },
+    { pattern: "baubles", paper: "#c8302a", ink: ["#f5c33b", "#fbf3e6", "#1f7a4d", "#3fb8b0"] },
+    { pattern: "crest", paper: "#fbf6ea", ink: "#e3a92b" }
   ];
-  const RIBBONS = ["#00b2a9", "#ff5a3c", "#2fbf71", "#ffd23f", "#7b4bc4"];
-  const WRAP0 = [1, 0];
+  const RIBBONS = ["#00b2a9", "#ff5a3c", "#2fbf71", "#ffd23f", "#7b4bc4", "#ff8fb1", "#3d7bff"];
+  const PAPER_ORDER = (() => {
+    const kinds = [];
+    PAPERS.forEach((p) => { if (!p.retired && !kinds.includes(p.pattern)) kinds.push(p.pattern); });
+    return kinds.flatMap((k) => PAPERS.map((p, i) => (p.pattern === k && !p.retired ? i : -1)).filter((i) => i >= 0));
+  })();
+  const WRAP0 = [1, 0, 0];
   const TOY = [
     { pattern: "dots", paper: "#ff5a3c", ink: "#ffd23f", ribbon: "#00b2a9" },
     { pattern: "stripes", paper: "#00b2a9", ink: "#ffffff", ribbon: "#ff5a3c" },
@@ -2402,7 +2669,6 @@
     halo: "#ffffff",
     tree: ["#2fbf71", "#27a862", "#2fbf71", "#35cc7a", "#27a862"],
     trunk: "#8a5a3c",
-    lights: { size: .17, base: "#ffffff", pal: ["#ff5a3c", "#ffd23f", "#00b2a9", "#7b4bc4", "#ff8fb1", "#3d7bff"], lit0: .65 },
     star: { color: "#ffd23f", emissive: "#ffb000" }
   };
   const ZMIN = .22, ZMAX = 1.8;
@@ -2456,6 +2722,28 @@
     x.closePath();
     x.fill();
   }
+  let logoImg = null;
+  const logoWait = [];
+  function logo() {
+    if (!logoImg) {
+      logoImg = new Image();
+      logoImg.onload = () => logoWait.splice(0).forEach((f) => f());
+      logoImg.src = "assets/usm.png";
+    }
+    return logoImg.complete && logoImg.naturalWidth ? logoImg : null;
+  }
+  function spark(x, cx, cy, rad) {
+    x.beginPath();
+    x.moveTo(cx, cy - rad);
+    x.quadraticCurveTo(cx, cy, cx + rad, cy);
+    x.quadraticCurveTo(cx, cy, cx, cy + rad);
+    x.quadraticCurveTo(cx, cy, cx - rad, cy);
+    x.quadraticCurveTo(cx, cy, cx, cy - rad);
+    x.fill();
+  }
+  function each(S, gx, gy, fn) {
+    for (let yy = -1, row = 0; yy * gy < S + gy; yy++, row++) for (let xx = -1; xx * gx < S + gx; xx++) fn(xx * gx + (row % 2 ? gx / 2 : 0), yy * gy + gy / 2, xx + 1, row);
+  }
   function paperCanvas(kind, base, ink, S) {
     S = S || 512;
     const c = document.createElement("canvas");
@@ -2469,16 +2757,279 @@
     else if (kind === "stars") { const g = 128 * k; for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 5; xx++) starPath(x, xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 24 * k); for (let i = 0; i < 46; i++) { x.beginPath(); x.arc(r() * S, r() * S, 3.2 * k, 0, 7); x.fill(); } }
     else if (kind === "check") { x.globalAlpha = .5; const g = 64 * k; for (let i = 0; i < S; i += g * 2) { x.fillRect(i, 0, g, S); x.fillRect(0, i, S, g); } x.globalAlpha = 1; }
     else if (kind === "confetti") { for (let i = 0; i < 150; i++) { x.save(); x.translate(r() * S, r() * S); x.rotate(r() * 6.3); x.fillStyle = inks[i % inks.length]; x.fillRect(-10 * k, -4 * k, 20 * k, 8 * k); x.restore(); } }
+    else if (kind === "plaid") {
+      x.globalAlpha = .4;
+      for (let i = 0; i < S; i += 160 * k) { x.fillRect(i, 0, 80 * k, S); x.fillRect(0, i, S, 80 * k); }
+      x.globalAlpha = .9; x.fillStyle = inks[1] || inks[0];
+      for (let i = 120 * k; i < S; i += 160 * k) { x.fillRect(i, 0, 7 * k, S); x.fillRect(0, i, S, 7 * k); }
+    }
+    else if (kind === "candy") { x.lineWidth = 46 * k; for (let i = -S; i < 2 * S; i += 128 * k) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); } x.lineWidth = 8 * k; for (let i = -S + 52 * k; i < 2 * S; i += 128 * k) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); } }
+    else if (kind === "hearts") {
+      const g = 112 * k, s = 22 * k;
+      for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < 6; xx++) {
+        const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2;
+        x.beginPath(); x.moveTo(cx, cy + s);
+        x.bezierCurveTo(cx - s * 1.6, cy - s * .2, cx - s * .7, cy - s * 1.4, cx, cy - s * .5);
+        x.bezierCurveTo(cx + s * .7, cy - s * 1.4, cx + s * 1.6, cy - s * .2, cx, cy + s);
+        x.fill();
+      }
+    }
+    else if (kind === "flakes") {
+      const g = 128 * k; x.lineWidth = 5 * k; x.lineCap = "round";
+      for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 5; xx++) {
+        const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2;
+        for (let a = 0; a < 3; a++) { const an = a * Math.PI / 3, dx = Math.cos(an) * 26 * k, dy = Math.sin(an) * 26 * k; x.beginPath(); x.moveTo(cx - dx, cy - dy); x.lineTo(cx + dx, cy + dy); x.stroke(); }
+      }
+      for (let i = 0; i < 60; i++) { x.beginPath(); x.arc(r() * S, r() * S, 3.5 * k, 0, 7); x.fill(); }
+    }
+    else if (kind === "trees") {
+      const g = 112 * k;
+      for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < 6; xx++) {
+        const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2;
+        x.beginPath(); x.moveTo(cx, cy - 30 * k); x.lineTo(cx + 22 * k, cy + 16 * k); x.lineTo(cx - 22 * k, cy + 16 * k); x.closePath(); x.fill();
+        x.fillRect(cx - 4 * k, cy + 16 * k, 8 * k, 10 * k);
+      }
+    }
+    else if (kind === "chevron") {
+      x.lineWidth = 20 * k; x.lineJoin = "miter";
+      for (let yy = 0; yy < S + 80 * k; yy += 80 * k) { x.beginPath(); for (let xx = 0, j = 0; xx <= S + 64 * k; xx += 64 * k, j++) x.lineTo(xx, yy + (j % 2 ? 28 * k : 0)); x.stroke(); }
+    }
+    else if (kind === "big") { const g = 150 * k; for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 5; xx++) { x.beginPath(); x.arc(xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 36 * k, 0, 7); x.fill(); } }
+    else if (kind === "waves") {
+      x.lineWidth = 14 * k; x.lineCap = "round";
+      for (let yy = 32 * k; yy < S; yy += 64 * k) { x.beginPath(); for (let xx = 0; xx <= S; xx += 8 * k) x.lineTo(xx, yy + Math.sin(xx / (40 * k)) * 14 * k); x.stroke(); }
+    }
+    else if (kind === "argyle") {
+      const gw = 128 * k, gh = 180 * k;
+      for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 5; xx++) {
+        if ((xx + yy) % 2) continue;
+        const cx = xx * gw, cy = yy * gh;
+        x.beginPath(); x.moveTo(cx, cy - gh / 2); x.lineTo(cx + gw / 2, cy); x.lineTo(cx, cy + gh / 2); x.lineTo(cx - gw / 2, cy); x.closePath(); x.fill();
+      }
+      x.strokeStyle = inks[1] || inks[0]; x.lineWidth = 4 * k; x.setLineDash([14 * k, 10 * k]);
+      for (let i = -4; i < 8; i++) { x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 + S * gw / gh, S); x.stroke(); x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 - S * gw / gh, S); x.stroke(); }
+      x.setLineDash([]);
+    }
+    else if (kind === "pin") { for (let i = 20 * k; i < S; i += 48 * k) x.fillRect(i, 0, 6 * k, S); }
+    else if (kind === "grid") { x.globalAlpha = .55; for (let i = 0; i < S; i += 40 * k) { x.fillRect(i, 0, 4 * k, S); x.fillRect(0, i, S, 4 * k); } x.globalAlpha = 1; }
+    else if (kind === "rings") { const g = 96 * k; x.lineWidth = 10 * k; for (let yy = 0; yy < 7; yy++) for (let xx = 0; xx < 7; xx++) { x.beginPath(); x.arc(xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 22 * k, 0, 7); x.stroke(); } }
+    else if (kind === "tri") {
+      const g = 96 * k;
+      for (let yy = 0; yy < 7; yy++) for (let xx = 0; xx < 7; xx++) {
+        const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2, s = 22 * k, u = (xx + yy) % 2 ? 1 : -1;
+        x.beginPath(); x.moveTo(cx, cy - s * u); x.lineTo(cx + s, cy + s * u * .8); x.lineTo(cx - s, cy + s * u * .8); x.closePath(); x.fill();
+      }
+    }
+    else if (kind === "plus") { const g = 96 * k; for (let yy = 0; yy < 7; yy++) for (let xx = 0; xx < 7; xx++) { const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2; x.fillRect(cx - 20 * k, cy - 7 * k, 40 * k, 14 * k); x.fillRect(cx - 7 * k, cy - 20 * k, 14 * k, 40 * k); } }
+    else if (kind === "scallop") { const g = 64 * k; x.lineWidth = 8 * k; for (let yy = 0; yy < 10; yy++) for (let xx = -1; xx < 9; xx++) { x.beginPath(); x.arc(xx * g + (yy % 2 ? g / 2 : 0), yy * g * .6, g / 2, 0, Math.PI); x.stroke(); } }
+    else if (kind === "gifts") {
+      const [cr, rd, mu, tl, pk] = inks;
+      x.fillStyle = cr;
+      for (let i = 0; i < 46; i++) { x.globalAlpha = .85; spark(x, r() * S, r() * S, (3 + r() * 5) * k); }
+      x.globalAlpha = 1;
+      const bow = (c, y, sc) => { x.fillStyle = c; [-1, 1].forEach((sd) => { x.beginPath(); x.ellipse(sd * 10 * sc * k, y, 11 * sc * k, 6.5 * sc * k, sd * -.45, 0, 7); x.fill(); }); x.beginPath(); x.arc(0, y, 4 * sc * k, 0, 7); x.fill(); };
+      each(S, 144 * k, 124 * k, (cx, cy, xx, yy) => {
+        const v = (xx * 3 + yy) % 4;
+        x.save(); x.translate(cx, cy); x.rotate((r() - .5) * .6); x.scale(1.22, 1.22);
+        if (v === 0) { x.fillStyle = mu; x.fillRect(-26 * k, -18 * k, 52 * k, 44 * k); x.fillStyle = rd; x.fillRect(-4.5 * k, -18 * k, 9 * k, 44 * k); bow(rd, -20 * k, 1.1); }
+        else if (v === 1) {
+          x.fillStyle = cr; x.fillRect(-17 * k, -22 * k, 34 * k, 46 * k);
+          x.save(); x.beginPath(); x.rect(-17 * k, -22 * k, 34 * k, 46 * k); x.clip(); x.fillStyle = rd;
+          [[-8, -12], [9, -2], [-7, 10], [10, 18], [-14, 22], [12, -20]].forEach(([dx, dy]) => { x.beginPath(); x.arc(dx * k, dy * k, 5.5 * k, 0, 7); x.fill(); });
+          x.restore(); x.fillStyle = mu; x.fillRect(-3.5 * k, -22 * k, 7 * k, 46 * k); bow(mu, -24 * k, .8);
+        } else if (v === 2) {
+          x.fillStyle = pk; x.fillRect(-28 * k, -14 * k, 56 * k, 32 * k); x.fillStyle = rd;
+          for (let j = -10; j < 18; j += 8) x.fillRect(-28 * k, j * k, 56 * k, 3.5 * k);
+          x.fillStyle = cr; x.fillRect(-3 * k, -14 * k, 6 * k, 32 * k);
+          x.strokeStyle = cr; x.lineWidth = 3 * k; [-1, 1].forEach((sd) => { x.beginPath(); x.ellipse(sd * 8 * k, -17 * k, 8 * k, 4.5 * k, sd * -.5, 0, 7); x.stroke(); });
+        } else {
+          x.fillStyle = tl; x.beginPath(); x.arc(0, 0, 24 * k, 0, 7); x.fill();
+          x.save(); x.clip(); x.strokeStyle = cr; x.lineWidth = 3.5 * k; x.beginPath(); x.moveTo(-24 * k, -24 * k); x.lineTo(24 * k, 24 * k); x.moveTo(24 * k, -24 * k); x.lineTo(-24 * k, 24 * k); x.stroke(); x.restore();
+          x.strokeStyle = cr; x.lineWidth = 3 * k; for (let a = 0; a < 4; a++) { x.beginPath(); x.ellipse(Math.cos(a * 1.57 + .4) * 7 * k, Math.sin(a * 1.57 + .4) * 7 * k, 8 * k, 4 * k, a * 1.57 + .4, 0, 7); x.stroke(); }
+        }
+        x.restore();
+      });
+    }
+    else if (kind === "bows") {
+      x.lineWidth = 5.5 * k; x.lineCap = "round"; x.lineJoin = "round";
+      each(S, 92 * k, 84 * k, (cx, cy, xx, yy) => {
+        const c = inks[(xx + yy * 2) % inks.length];
+        x.save(); x.translate(cx, cy); x.rotate((r() - .5) * .7); x.strokeStyle = c; x.fillStyle = c;
+        [-1, 1].forEach((sd) => {
+          x.beginPath(); x.moveTo(0, 0);
+          x.bezierCurveTo(sd * -8 * k, -16 * k, sd * -30 * k, -20 * k, sd * -26 * k, -4 * k);
+          x.bezierCurveTo(sd * -23 * k, 6 * k, sd * -8 * k, 4 * k, 0, 0); x.stroke();
+          x.beginPath(); x.moveTo(sd * 1 * k, 1 * k); x.bezierCurveTo(sd * 6 * k, 11 * k, sd * 9 * k, 19 * k, sd * 15 * k, 28 * k); x.stroke();
+        });
+        x.beginPath(); x.arc(0, 0, 4.5 * k, 0, 7); x.fill();
+        x.restore();
+      });
+    }
+    else if (kind === "cupcakes") {
+      each(S, 112 * k, 96 * k, (cx, cy, xx, yy) => {
+        x.save(); x.translate(cx, cy + 6 * k);
+        x.fillStyle = inks[(xx + yy) % 3];
+        x.beginPath(); x.moveTo(-24 * k, 0); x.lineTo(24 * k, 0); x.lineTo(18 * k, 30 * k); x.lineTo(-18 * k, 30 * k); x.closePath(); x.fill();
+        x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 2 * k;
+        for (let j = -16; j <= 16; j += 8) { x.beginPath(); x.moveTo(j * k, 2 * k); x.lineTo(j * .75 * k, 29 * k); x.stroke(); }
+        x.fillStyle = inks[5]; x.beginPath(); x.ellipse(0, 0, 27 * k, 7 * k, 0, 0, 7); x.fill();
+        x.fillStyle = inks[3 + (xx + yy * 2) % 2];
+        [[0, -8, 24, 11], [0, -18, 17, 9], [0, -27, 9, 8]].forEach(([ex, ey, rx, ry]) => { x.beginPath(); x.ellipse(ex * k, ey * k, rx * k, ry * k, 0, 0, 7); x.fill(); });
+        for (let j = 0; j < 8; j++) { x.save(); x.translate((r() - .5) * 34 * k, (-4 - r() * 22) * k); x.rotate(r() * 3); x.fillStyle = j % 2 ? "#ffffff" : inks[1]; x.fillRect(-2.5 * k, -1 * k, 5 * k, 2 * k); x.restore(); }
+        x.restore();
+      });
+    }
+    else if (kind === "flowers") {
+      each(S, 116 * k, 102 * k, (cx, cy) => {
+        x.save(); x.translate(cx + (r() - .5) * 20 * k, cy + (r() - .5) * 20 * k); x.rotate(r() * 6.3); const sc = 1.1 + r() * .35; x.scale(sc, sc);
+        x.fillStyle = inks[0];
+        for (let j = 0; j < 5; j++) { const a = j * 1.2566; x.beginPath(); x.arc(Math.cos(a) * 10 * k, Math.sin(a) * 10 * k, 9.5 * k, 0, 7); x.fill(); }
+        x.fillStyle = inks[1];
+        for (let j = 0; j < 6; j++) { const a = j * 1.0472; x.beginPath(); x.arc(j ? Math.cos(a) * 3.6 * k : 0, j ? Math.sin(a) * 3.6 * k : 0, 1.7 * k, 0, 7); x.fill(); }
+        x.fillStyle = inks[2];
+        [[26, 14, .6], [-20, 26, -.9]].forEach(([lx, ly, a]) => { x.beginPath(); x.ellipse(lx * k, ly * k, 8 * k, 3.8 * k, a, 0, 7); x.fill(); });
+        x.restore();
+      });
+    }
+    else if (kind === "cubes") {
+      const s2 = 36 * k, w2 = s2 * 1.732;
+      for (let row = -1; row * 1.5 * s2 < S + s2 * 2; row++) for (let col = -1; col * w2 < S + w2; col++) {
+        const cx = col * w2 + (row % 2 ? w2 / 2 : 0), cy = row * 1.5 * s2, h = w2 / 2;
+        const face = (c, pts) => { x.fillStyle = c; x.beginPath(); pts.forEach(([px, py], j) => (j ? x.lineTo(cx + px, cy + py) : x.moveTo(cx + px, cy + py))); x.closePath(); x.fill(); };
+        face(inks[0], [[0, -s2], [h, -s2 / 2], [0, 0], [-h, -s2 / 2]]);
+        face(inks[1], [[-h, -s2 / 2], [0, 0], [0, s2], [-h, s2 / 2]]);
+        face(inks[2], [[0, 0], [h, -s2 / 2], [h, s2 / 2], [0, s2]]);
+      }
+    }
+    else if (kind === "tiles") {
+      const g = 96 * k;
+      for (let yy = 0; yy * g <= S + g; yy++) for (let xx = 0; xx * g <= S + g; xx++) {
+        x.fillStyle = inks[0];
+        for (let a = 0; a < 4; a++) {
+          x.save(); x.translate(xx * g, yy * g); x.rotate(a * Math.PI / 2 + Math.PI / 4);
+          x.beginPath(); x.moveTo(0, 4 * k); x.lineTo(8 * k, 22 * k); x.lineTo(0, 40 * k); x.lineTo(-8 * k, 22 * k); x.closePath(); x.fill();
+          x.restore();
+        }
+        x.fillStyle = inks[1];
+        spark(x, (xx + .5) * g, (yy + .5) * g, 13 * k);
+      }
+    }
+    else if (kind === "apples") {
+      each(S, 112 * k, 100 * k, (cx, cy) => {
+        x.save(); x.translate(cx, cy);
+        x.strokeStyle = inks[3]; x.lineWidth = 3.5 * k; x.lineCap = "round"; x.beginPath(); x.moveTo(0, -18 * k); x.quadraticCurveTo(1 * k, -28 * k, 4 * k, -33 * k); x.stroke();
+        x.fillStyle = inks[4]; x.beginPath(); x.ellipse(11 * k, -29 * k, 9 * k, 4.5 * k, -.45, 0, 7); x.fill();
+        x.fillStyle = inks[0]; [[-8, 1, 23], [8, 1, 23], [0, 6, 22]].forEach(([ax, ay, ar]) => { x.beginPath(); x.arc(ax * k, ay * k, ar * k, 0, 7); x.fill(); });
+        x.fillStyle = inks[1]; [[-6, 2, 17.5], [6, 2, 17.5], [0, 6, 17]].forEach(([ax, ay, ar]) => { x.beginPath(); x.arc(ax * k, ay * k, ar * k, 0, 7); x.fill(); });
+        x.fillStyle = inks[2]; x.beginPath(); x.ellipse(0, 2 * k, 14 * k, 15 * k, 0, 0, 7); x.fill();
+        x.fillStyle = inks[3];
+        [[-5, -2], [-5, 6], [5, -2], [5, 6]].forEach(([sx, sy]) => { x.beginPath(); x.ellipse(sx * k, sy * k, 2 * k, 3.2 * k, 0, 0, 7); x.fill(); });
+        x.restore();
+      });
+    }
+    else if (kind === "clouds") {
+      const cloud = (cx, cy, sc) => {
+        x.save(); x.translate(cx, cy); x.scale(sc, sc);
+        x.fillStyle = inks[0];
+        [[-4, -18, 18], [-20, -6, 12], [12, -8, 13]].forEach(([ax, ay, ar]) => { x.beginPath(); x.arc(ax * k, ay * k, ar * k, 0, 7); x.fill(); });
+        x.beginPath(); x.moveTo(-44 * k, -2 * k); x.lineTo(40 * k, -2 * k); x.lineTo(40 * k, 3 * k); x.quadraticCurveTo(0, 6 * k, -44 * k, 3 * k); x.closePath(); x.fill();
+        x.fillRect(-32 * k, -8 * k, 64 * k, 8 * k);
+        x.fillStyle = inks[1]; x.beginPath(); x.arc(0, -11 * k, 10 * k, 0, 7); x.fill();
+        x.fillStyle = inks[0]; x.beginPath(); x.arc(-3 * k, -15 * k, 9 * k, 0, 7); x.fill();
+        x.restore();
+      };
+      each(S, 180 * k, 120 * k, (cx, cy, xx, yy) => { cloud(cx, cy, (xx + yy) % 2 ? 1 : .62); cloud(cx + 90 * k, cy + 48 * k, .5); });
+    }
+    else if (kind === "butterflies") {
+      each(S, 92 * k, 80 * k, (cx, cy, xx, yy) => {
+        const c = inks[(xx + yy) % inks.length];
+        x.save(); x.translate(cx + (r() - .5) * 24 * k, cy + (r() - .5) * 18 * k); x.rotate((r() - .5) * 1.4); const sc = .75 + r() * .45; x.scale(sc, sc);
+        x.fillStyle = c; x.globalAlpha = .9;
+        [-1, 1].forEach((sd) => {
+          x.beginPath(); x.ellipse(sd * 11 * k, -7 * k, 13 * k, 9 * k, sd * -.55, 0, 7); x.fill();
+          x.globalAlpha = .7; x.beginPath(); x.ellipse(sd * 8 * k, 7 * k, 8 * k, 6 * k, sd * .5, 0, 7); x.fill(); x.globalAlpha = .9;
+        });
+        x.globalAlpha = 1; x.fillStyle = "#6b2b44"; x.fillRect(-1.5 * k, -11 * k, 3 * k, 22 * k);
+        x.strokeStyle = "#6b2b44"; x.lineWidth = 1.4 * k;
+        [-1, 1].forEach((sd) => { x.beginPath(); x.moveTo(0, -10 * k); x.quadraticCurveTo(sd * 3 * k, -18 * k, sd * 7 * k, -20 * k); x.stroke(); });
+        x.restore();
+      });
+    }
+    else if (kind === "deco") {
+      x.lineWidth = 2.4 * k;
+      each(S, 56 * k, 84 * k, (cx, cy) => {
+        [1, .64, .3].forEach((f) => { x.beginPath(); x.moveTo(cx, cy - 38 * k * f); x.lineTo(cx + 24 * k * f, cy); x.lineTo(cx, cy + 38 * k * f); x.lineTo(cx - 24 * k * f, cy); x.closePath(); x.stroke(); });
+      });
+    }
+    else if (kind === "bands") {
+      const seq = [[0, 26], [-1, 14], [1, 26], [-1, 14], [2, 13], [-1, 14], [1, 26], [-1, 14]];
+      for (let yy = 0, j = 0; yy < S; j++) { const [c, hh] = seq[j % seq.length]; if (c >= 0) { x.fillStyle = inks[c]; x.fillRect(0, yy, S, hh * k); } yy += hh * k; }
+    }
+    else if (kind === "streamers") {
+      x.lineWidth = 3.2 * k; x.lineCap = "round";
+      for (let i = 0; i < 115; i++) {
+        const sx = r() * S, sy = r() * S, a = r() * 6.3, ca = Math.cos(a), sa = Math.sin(a);
+        x.strokeStyle = inks[i % inks.length]; x.beginPath();
+        for (let t2 = 0; t2 <= 34; t2 += 2) { const off = Math.sin(t2 / 34 * Math.PI * 3) * 5; x.lineTo(sx + (ca * t2 - sa * off) * k, sy + (sa * t2 + ca * off) * k); }
+        x.stroke();
+      }
+      for (let i = 0; i < 170; i++) { x.save(); x.translate(r() * S, r() * S); x.rotate(r() * 6.3); x.fillStyle = inks[i % inks.length]; if (i % 3) x.fillRect(-3 * k, -1.5 * k, 6 * k, 3 * k); else { x.beginPath(); x.arc(0, 0, 2.2 * k, 0, 7); x.fill(); } x.restore(); }
+    }
+    else if (kind === "canes") {
+      x.fillStyle = inks[0];
+      for (let i = 0; i < 70; i++) { x.globalAlpha = .5; x.beginPath(); x.arc(r() * S, r() * S, 2 * k, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+      each(S, 84 * k, 92 * k, (cx, cy, xx) => {
+        x.save(); x.translate(cx, cy); x.rotate(xx % 2 ? .35 : -.35); if (xx % 2) x.scale(-1, 1);
+        const path = () => { x.beginPath(); x.moveTo(6 * k, 30 * k); x.lineTo(6 * k, -10 * k); x.arc(-4 * k, -10 * k, 10 * k, 0, Math.PI, true); };
+        x.lineWidth = 8 * k; x.lineCap = "round"; x.strokeStyle = inks[0]; path(); x.stroke();
+        x.lineCap = "butt"; x.setLineDash([5 * k, 6 * k]); x.strokeStyle = inks[1]; path(); x.stroke(); x.setLineDash([]);
+        x.restore();
+      });
+    }
+    else if (kind === "baubles") {
+      x.fillStyle = inks[0];
+      for (let i = 0; i < 60; i++) { x.globalAlpha = .55; x.beginPath(); x.arc(r() * S, r() * S, 1.8 * k, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+      each(S, 96 * k, 100 * k, (cx, cy, xx, yy) => {
+        const j = (xx + yy * 2) % 4, oy = (r() - .5) * 16 * k;
+        x.save(); x.translate(cx, cy + oy);
+        x.strokeStyle = inks[1]; x.globalAlpha = .7; x.lineWidth = 1.5 * k; x.beginPath(); x.moveTo(0, -44 * k); x.lineTo(0, -22 * k); x.stroke(); x.globalAlpha = 1;
+        x.fillStyle = "#c79a2a"; x.fillRect(-5 * k, -24 * k, 10 * k, 6 * k);
+        x.fillStyle = inks[j]; x.beginPath(); x.arc(0, 0, 19 * k, 0, 7); x.fill();
+        x.save(); x.clip(); x.fillStyle = inks[(j + 1) % 4]; x.fillRect(-20 * k, -4 * k, 40 * k, 7 * k); x.restore();
+        x.fillStyle = "rgba(255,255,255,.45)"; x.beginPath(); x.arc(-7 * k, -7 * k, 4.5 * k, 0, 7); x.fill();
+        x.restore();
+      });
+    }
+    else if (kind === "crest") {
+      const im = logo();
+      x.fillStyle = inks[0];
+      each(S, 200 * k, 156 * k, (cx, cy) => { spark(x, cx + 100 * k, cy + 4 * k, 8 * k); });
+      if (im) { const cw = 146 * k, ch = cw * im.naturalHeight / im.naturalWidth; each(S, 200 * k, 156 * k, (cx, cy) => x.drawImage(im, cx - cw / 2, cy - ch / 2, cw, ch)); }
+    }
     else if (kind === "kraft") { x.globalAlpha = .16; x.lineWidth = 1.2 * k; for (let i = 0; i < 320; i++) { const px = r() * S, py = r() * S, a = r() * 6.3, l = (6 + r() * 18) * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } x.globalAlpha = 1; }
     const n = kind === "kraft" ? 6000 : 1400;
     for (let i = 0; i < n; i++) { x.globalAlpha = kind === "kraft" ? .1 : .045; x.fillStyle = r() < .5 ? "#000" : "#fff"; x.fillRect(r() * S, r() * S, (1 + r() * 2) * k, (1 + r() * 2) * k); }
     x.globalAlpha = 1;
     return c;
   }
-  const swatches = [];
-  function swatch(i) {
-    if (!swatches[i]) { const p = PAPERS[i]; swatches[i] = paperCanvas(p.pattern, p.paper, p.ink, 128).toDataURL(); }
-    return swatches[i];
+  const invHex = (h) => "#" + (0xffffff ^ parseInt(h.slice(1), 16)).toString(16).padStart(6, "0");
+  function negCanvas(c) {
+    const x = c.getContext("2d");
+    x.globalCompositeOperation = "difference";
+    x.fillStyle = "#ffffff";
+    x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = "source-over";
+    return c;
+  }
+  const swatches = {};
+  function swatch(i, neg) {
+    const key = i + (neg ? "n" : ""), p = PAPERS[i];
+    if (swatches[key]) return swatches[key];
+    const c = paperCanvas(p.pattern, p.paper, p.ink, 128), url = (neg ? negCanvas(c) : c).toDataURL();
+    if (p.pattern !== "crest" || logo()) swatches[key] = url;
+    return url;
   }
 
   let glChecked = null;
@@ -2630,8 +3181,19 @@
   function edge(mesh, t) {
     const p = mesh.geometry.parameters || {}, e = new THREE.Mesh(mesh.geometry, inkBack());
     if (mesh.geometry.type === "BoxGeometry") e.scale.set((p.width + 2 * t) / p.width, (p.height + 2 * t) / p.height, (p.depth + 2 * t) / p.depth);
+    else if (t && mesh.geometry.type === "ConeGeometry") e.scale.set((p.radius + t) / p.radius, (p.height + 2 * t) / p.height, (p.radius + t) / p.radius);
+    else if (t && mesh.geometry.type === "CylinderGeometry") { const r = Math.max(p.radiusTop, p.radiusBottom); e.scale.set((r + t) / r, (p.height + 2 * t) / p.height, (r + t) / r); }
     else e.scale.setScalar(1.12);
     mesh.add(e);
+  }
+  function fitUV(geo, ref) {
+    const p = geo.parameters, uv = geo.attributes.uv;
+    const f = [[p.depth, p.height], [p.depth, p.height], [p.width, p.depth], [p.width, p.depth], [p.width, p.height], [p.width, p.height]];
+    for (let i = 0; i < uv.count; i++) {
+      const [a, b] = f[Math.floor(i / 4)];
+      uv.setXY(i, .5 + (uv.getX(i) - .5) * a / ref, .5 + (uv.getY(i) - .5) * b / ref);
+    }
+    return geo;
   }
   function toyLights(s, size, at) {
     s.add(new THREE.HemisphereLight("#ffffff", "#9fc3e6", .45));
@@ -2675,7 +3237,11 @@
         if (!this.drag) {
           this.yaw += this.v * dt * 60;
           this.v *= Math.pow(.03, dt);
-          if (Math.abs(this.v) < .004) this.yaw += this.auto * dt;
+          if (o.sway != null && Math.abs(this.v) < .02) {
+            this.t = (this.t || 0) + dt;
+            const home = Math.round(this.yaw / (Math.PI * 2)) * Math.PI * 2 + (REDUCED ? 0 : Math.sin(this.t * .5) * o.sway);
+            this.yaw += (home - this.yaw) * (1 - Math.pow(.2, dt));
+          } else if (Math.abs(this.v) < .004) this.yaw += this.auto * dt;
           this.pitch *= Math.pow(.25, dt);
         }
         obj.rotation.y = this.yaw;
@@ -2713,7 +3279,7 @@
     const o = Object.assign({ w: 1, h: .6, d: 1, lid: .2, rw: .13, tube: .04, ol: .022, open: false, pairs: 2 }, opt);
     const { paper, ribbon: rib } = toyMat(ci);
     const hidden = keep("hidden", () => new THREE.MeshBasicMaterial({ visible: false }));
-    const box = (w, h, d) => keep("box" + [w, h, d].map((v) => v.toFixed(3)).join(","), () => new THREE.BoxGeometry(w, h, d));
+    const box = (w, h, d) => keep("box" + [w, h, d].map((v) => v.toFixed(3)).join(","), () => fitUV(new THREE.BoxGeometry(w, h, d), 1.4));
     const g = new THREE.Group();
     const body = new THREE.Mesh(box(o.w, o.h, o.d), o.open ? [paper, paper, hidden, paper, paper, paper] : paper);
     body.position.y = o.h / 2;
@@ -2734,7 +3300,8 @@
     lidM.castShadow = lidM.receiveShadow = true;
     edge(lidM, o.ol);
     lid.add(lidM);
-    const band = (parent, w, h, d, y, x, z) => { const b = new THREE.Mesh(box(w, h, d), rib); b.position.set(x || 0, y, z || 0); parent.add(b); };
+    const ribs = [];
+    const band = (parent, w, h, d, y, x, z) => { const b = new THREE.Mesh(box(w, h, d), rib); ribs.push(b); b.position.set(x || 0, y, z || 0); parent.add(b); };
     if (o.open) {
       [-1, 1].forEach((s) => {
         band(g, o.rw, o.h * .995, .016, o.h / 2, 0, s * (o.d / 2 + .004));
@@ -2751,17 +3318,23 @@
       const pair = new THREE.Group();
       pair.rotation.y = rot;
       pair.scale.setScalar(sc);
-      [-1, 1].forEach((s) => { const l = new THREE.Mesh(loop, rib); l.scale.set(1.35, .8, .55); l.position.set(s * .17, .11, 0); l.rotation.z = s * .5; edge(l); pair.add(l); });
+      [-1, 1].forEach((s) => { const l = new THREE.Mesh(loop, rib); ribs.push(l); l.scale.set(1.35, .8, .55); l.position.set(s * .17, .11, 0); l.rotation.z = s * .5; edge(l); pair.add(l); });
       bow.add(pair);
     });
     const knot = new THREE.Mesh(keep("knot", () => new THREE.SphereGeometry(.07, 14, 10)), rib);
+    ribs.push(knot);
     knot.scale.set(1, .75, 1);
     knot.position.y = .05;
     edge(knot);
     bow.add(knot);
     bow.position.y = o.lid;
     lid.add(bow);
-    return { g, o, lid, ly, bow };
+    const dress = (pm, rm) => {
+      body.material = o.open ? [pm, pm, hidden, pm, pm, pm] : pm;
+      lidM.material = pm;
+      ribs.forEach((m) => { m.material = rm; });
+    };
+    return { g, o, lid, ly, bow, dress };
   }
   function cardTex(name) {
     const cv = document.createElement("canvas");
@@ -2805,87 +3378,123 @@
     const pr = makeToy(0, { w: 1.3, h: .95, d: 1.3, lid: .28, rw: .17, tube: .045, ol: .028, open: true });
     pivot.add(pr.g);
     const spin = spinner(pivot, { auto: .35, yaw: .55, pitch: true });
+    let paper = 1, ribbon = 0, since = 0;
+    const rewrap = () => {
+      since = 0;
+      paper = PAPER_ORDER[(PAPER_ORDER.indexOf(paper) + 1 + Math.floor(Math.random() * (PAPER_ORDER.length - 1))) % PAPER_ORDER.length];
+      let r = ribbon;
+      while (r === ribbon) r = Math.floor(Math.random() * RIBBONS.length);
+      ribbon = r;
+      pr.dress(paperMat(paper), ribbonMat(ribbon));
+      if (!REDUCED) squash(pr.g);
+    };
     st.down = (p) => spin.down(p);
     st.move = (p) => spin.move(p);
     st.up = () => spin.up();
-    st.tap = () => { squash(pr.g); hop(pr.g, .3, .5); };
-    st.update = (dt) => spin.step(dt);
+    st.tap = () => { rewrap(); hop(pr.g, .3, .5); };
+    st.update = (dt) => {
+      spin.step(dt);
+      since += dt;
+      if (since > 2.6) rewrap();
+    };
     return st;
   }
 
-  const PILE = (() => {
-    const sp = 1.04, all = [], r = rng(11);
-    for (let k = 0; k < 5; k++) {
-      const cols = 5 - k, rows = Math.max(1, 3 - k);
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-        all.push({ k, x: (i - (cols - 1) / 2) * sp, z: ((rows - 1) / 2 - j) * sp, y: k * .71 });
-      }
-    }
-    const under = (s) => all.filter((b) => b.k === s.k - 1 && Math.abs(b.x - s.x) < .6 && Math.abs(b.z - s.z) < .6);
-    const out = [], used = new Set();
-    while (out.length < 20) {
-      let best = null, bs = Infinity;
-      all.forEach((s) => {
-        if (used.has(s) || (s.k && !under(s).every((b) => used.has(b)))) return;
-        const sc = Math.abs(s.x) * .55 + (sp - s.z) * .3 + s.k * .85;
-        if (sc < bs) { bs = sc; best = s; }
-      });
-      if (!best) break;
-      used.add(best);
-      out.push(best);
-    }
-    return out.map((s) => ({ x: s.x + (r() - .5) * .1, y: s.y, z: s.z + (r() - .5) * .1, ry: (r() - .5) * .9, w: .8 + Math.floor(r() * 3) * .1, d: .8 + Math.floor(r() * 3) * .1 }));
+  const PILE_MAX = 20;
+  const PILE_LOOK = (() => {
+    const r = rng(11), out = [];
+    for (let i = 0; i < PILE_MAX; i++) out.push({ jx: (r() - .5) * .06, jz: (r() - .5) * .06, ry: (r() - .5) * .22, w: .82 + Math.floor(r() * 3) * .07, d: .82 + Math.floor(r() * 3) * .07 });
+    return out;
   })();
+  function pyramid(n) {
+    let b = 1;
+    while (b * (b + 1) / 2 < n) b++;
+    const out = [];
+    for (let row = 0, left = n; left > 0; row++) {
+      const cap = b - row, m = Math.min(cap, left), s = Math.floor((cap - m) / 2);
+      for (let i = 0; i < m; i++) out.push({ x: (s + i - (cap - 1) / 2) * 1.04, y: row * .71, z: 0 });
+      left -= m;
+    }
+    return out;
+  }
   function stagePile() {
-    const st = stageBase({ target: [0, .55, 0], dir: [0, .5, 1], fitW: 3.4, fitH: 2.2 });
+    const st = stageBase({ target: [0, .55, 0], dir: [0, .34, 1], fitW: 3.4, fitH: 2.2 });
     toyLights(st.scene, 5, 7);
     const pivot = new THREE.Group(), heap = new THREE.Group();
     st.scene.add(pivot);
     pivot.add(heap);
-    const spin = spinner(pivot, { auto: .12, yaw: 0, pitch: false });
+    const spin = spinner(pivot, { auto: 0, yaw: 0, pitch: false, sway: .32 });
     const boxes = [];
     let fits = 0, first = true, shuffling = false;
     const fixBows = () => {
       boxes.forEach((b) => {
-        const p = b.g.position;
-        b.bow.visible = !boxes.some((o) => o !== b && o.g.position.y > p.y + .3 && Math.hypot(o.g.position.x - p.x, o.g.position.z - p.z) < .85);
+        const p = b.slot;
+        b.bow.visible = !boxes.some((o) => o !== b && o.slot.y > p.y + .3 && Math.abs(o.slot.x - p.x) < .85);
       });
     };
     const fit = (now) => {
       if (!boxes.length) return;
-      let cx = 0, cz = 0, top = 0, rad = 0;
-      boxes.forEach((b) => { cx += b.slot.x; cz += b.slot.z; top = Math.max(top, b.slot.y); });
+      let cx = 0, top = 0, rad = 0;
+      boxes.forEach((b) => { cx += b.slot.x; top = Math.max(top, b.slot.y); });
       cx /= boxes.length;
-      cz /= boxes.length;
-      boxes.forEach((b) => { rad = Math.max(rad, Math.hypot(b.slot.x - cx, b.slot.z - cz)); });
-      const goal = [-cx, -cz, Math.max(3.2, 2 * rad + 2.5), Math.max(2.2, top + 1.8), (top + .75) * .5];
+      boxes.forEach((b) => { rad = Math.max(rad, Math.abs(b.slot.x - cx)); });
+      const goal = [-cx, 0, Math.max(3.2, 2 * rad + 2.2), Math.max(2.2, top + 1.8), (top + .75) * .5];
       const from = [heap.position.x, heap.position.z, st.fitW, st.fitH, st.target.y];
       const set = (v) => { heap.position.x = v[0]; heap.position.z = v[1]; st.fitW = v[2]; st.fitH = v[3]; st.target.y = v[4]; };
       if (now) return set(goal);
       const my = ++fits;
       tween(.8, (e) => { if (my === fits) set(from.map((a, i) => a + (goal[i] - a) * e)); }, EASE.inOut);
     };
-    const add = (delay) => {
-      const i = boxes.length, sl = PILE[i];
-      const b = makeToy(i % TOY.length, { w: sl.w, d: sl.d, pairs: 1 });
-      b.slot = sl;
-      b.g.position.set(sl.x, sl.y + 4.6, sl.z);
-      b.g.rotation.y = sl.ry;
+    const settle = (b, to, how, delay) => {
+      const tok = b.tok = (b.tok || 0) + 1;
+      b.slot = to;
+      if (how === "snap") { b.g.position.set(to.x, to.y, to.z); return Promise.resolve(); }
+      if (how === "drop") {
+        b.g.position.set(to.x, to.y + 4.6, to.z);
+        const y0 = b.g.position.y;
+        return tween(.9, (e) => { if (b.tok === tok) b.g.position.y = y0 + (to.y - y0) * e; }, EASE.bounce, delay);
+      }
+      const p0 = b.g.position.clone(), p1 = new THREE.Vector3(to.x, to.y, to.z);
+      if (p0.distanceToSquared(p1) < 1e-6) return Promise.resolve();
+      const arc = Math.max(.35, Math.abs(p1.y - p0.y) * .5 + .35);
+      return tween(.6, (e) => { if (b.tok !== tok) return; b.g.position.lerpVectors(p0, p1, e); b.g.position.y += Math.sin(e * Math.PI) * arc; }, EASE.inOut, delay);
+    };
+    const relayoutNow = (drops) => {
+      const pos = pyramid(boxes.length);
+      const done = boxes.map((b, i) => {
+        const p = pos[i], to = { x: p.x + b.look.jx, y: p.y, z: p.z + b.look.jz };
+        const d = drops && drops.get(b);
+        return d != null ? settle(b, to, "drop", d) : settle(b, to, "glide", 0);
+      });
+      fixBows();
+      return Promise.all(done);
+    };
+    const relayout = (drops) => { relayoutNow(drops).then(fixBows); };
+    const add = () => {
+      const i = boxes.length, look = PILE_LOOK[i];
+      const b = makeToy(i % TOY.length, { w: look.w, d: look.d, pairs: 1 });
+      b.look = look;
+      b.slot = { x: 0, y: 0, z: 0 };
+      b.g.rotation.y = look.ry;
+      b.g.position.y = 99;
       heap.add(b.g);
       boxes.push(b);
-      const y0 = b.g.position.y;
-      tween(.9, (e) => { b.g.position.y = y0 + (sl.y - y0) * e; }, EASE.bounce, delay).then(fixBows);
+      return b;
     };
     const remove = () => {
       const b = boxes.pop();
-      tween(.3, (e) => { b.g.scale.setScalar(Math.max(.001, 1 - e)); }, EASE.inOut).then(() => { heap.remove(b.g); fixBows(); });
+      b.tok = (b.tok || 0) + 1;
+      tween(.3, (e) => { b.g.scale.setScalar(Math.max(.001, 1 - e)); }, EASE.inOut).then(() => { heap.remove(b.g); });
     };
     st.set = (n) => {
       if (shuffling) return;
-      n = Math.min(n, PILE.length);
+      n = Math.min(n, PILE_MAX);
+      if (n === boxes.length && !first) return;
+      const drops = new Map();
       let k = 0;
-      while (boxes.length < n) add(first ? .15 + k++ * .1 : k++ * .12);
       while (boxes.length > n) remove();
+      while (boxes.length < n) drops.set(add(), (first ? .15 : .25) + k++ * .12);
+      relayout(drops);
       fit(first);
       first = false;
     };
@@ -2893,25 +3502,35 @@
       if (shuffling || boxes.length < 2) return;
       shuffling = true;
       spin.v = 0;
+      const h0 = st.fitH, y0 = st.target.y;
+      fits++;
+      tween(.4, (e) => { st.fitH = h0 + 1.3 * e; st.target.y = y0 + .55 * e; }, EASE.inOut);
       for (let k = 0; k < (REDUCED ? 0 : 7); k++) {
-        const a = boxes[Math.floor(Math.random() * boxes.length)];
-        let b = a;
-        while (b === a) b = boxes[Math.floor(Math.random() * boxes.length)];
+        const ia = Math.floor(Math.random() * boxes.length);
+        let ib = ia;
+        while (ib === ia) ib = Math.floor(Math.random() * boxes.length);
+        const a = boxes[ia], b = boxes[ib];
         const pa = a.g.position.clone(), pb = b.g.position.clone();
+        a.tok++; b.tok++;
         await tween(.38, (e) => {
           a.g.position.lerpVectors(pa, pb, e);
-          a.g.position.y += Math.sin(e * Math.PI) * 1.4;
+          a.g.position.y += Math.sin(e * Math.PI) * 1;
           b.g.position.lerpVectors(pb, pa, e);
-          b.g.position.y += Math.sin(e * Math.PI) * .7;
+          b.g.position.y += Math.sin(e * Math.PI) * .5;
           a.g.rotation.y += .09;
           b.g.rotation.y -= .07;
         }, EASE.inOut);
         const s = a.slot;
         a.slot = b.slot;
         b.slot = s;
+        boxes[ia] = b;
+        boxes[ib] = a;
       }
+      const turns = boxes.map((b) => { const r0 = b.g.rotation.y, r1 = b.look.ry + Math.round((r0 - b.look.ry) / (Math.PI * 2)) * Math.PI * 2; return [b, r0, r1]; });
+      await Promise.all([relayoutNow(), tween(.5, (e) => turns.forEach(([b, r0, r1]) => { b.g.rotation.y = r0 + (r1 - r0) * e; }), EASE.inOut)]);
       fixBows();
       await Promise.all(boxes.map((p, i) => hop(p.g, .4, .45, i * .05)));
+      fit(false);
       shuffling = false;
     };
     st.down = (p) => spin.down(p);
@@ -3115,9 +3734,9 @@
       o, lw, ld,
       hidden: new THREE.MeshBasicMaterial({ visible: false }),
       inside: new THREE.MeshToonMaterial({ color: "#fff6cf", side: THREE.BackSide }),
-      body: new THREE.BoxGeometry(o.w, o.h, o.d),
+      body: fitUV(new THREE.BoxGeometry(o.w, o.h, o.d), lw),
       inner: new THREE.BoxGeometry(o.w * .97, o.h * .97, o.d * .97),
-      lid: new THREE.BoxGeometry(lw, o.lid, ld),
+      lid: fitUV(new THREE.BoxGeometry(lw, o.lid, ld), lw),
       bandA: new THREE.BoxGeometry(o.rw, o.h * .995, o.d + .016),
       bandB: new THREE.BoxGeometry(o.w + .016, o.h * .995, o.rw),
       lbandA: new THREE.BoxGeometry(o.rw, o.lid + .012, ld + .016),
@@ -3125,32 +3744,34 @@
       torus: new THREE.TorusGeometry(.15, o.tube, 12, 40),
       knot: new THREE.SphereGeometry(.07, 16, 12),
       tail: new THREE.BoxGeometry(o.rw * .75, .014, .42),
-      paper: [],
-      ribbon: []
+      paper: {},
+      ribbon: {}
     };
     Object.values(kit).forEach((v) => { if (v && (v.isMaterial || v.isBufferGeometry)) KEEP.add(v); });
     return kit;
   }
-  function paperMat(i) {
-    const k = giftKit();
-    if (!k.paper[i]) {
-      const p = PAPERS[i];
-      const tex = new THREE.CanvasTexture(paperCanvas(p.pattern, p.paper, p.ink, 256));
+  function paperMat(i, neg) {
+    const k = giftKit(), key = i + (neg ? "n" : "");
+    if (!k.paper[key]) {
+      const p = PAPERS[i], S = p.pattern === "crest" ? 512 : 256, c = paperCanvas(p.pattern, p.paper, p.ink, S);
+      const tex = new THREE.CanvasTexture(neg ? negCanvas(c) : c);
+      if (p.pattern === "crest" && !logo()) logoWait.push(() => { const c2 = paperCanvas(p.pattern, p.paper, p.ink, S); tex.image = neg ? negCanvas(c2) : c2; tex.needsUpdate = true; });
       tex.anisotropy = 4;
-      k.paper[i] = new THREE.MeshToonMaterial({ map: tex });
+      k.paper[key] = new THREE.MeshToonMaterial({ map: tex });
       KEEP.add(tex);
-      KEEP.add(k.paper[i]);
+      KEEP.add(k.paper[key]);
     }
-    return k.paper[i];
+    return k.paper[key];
   }
-  function ribbonMat(i) {
-    const k = giftKit();
-    if (!k.ribbon[i]) {
-      k.ribbon[i] = new THREE.MeshToonMaterial({ color: RIBBONS[i] });
-      KEEP.add(k.ribbon[i]);
+  function ribbonMat(i, neg) {
+    const k = giftKit(), key = i + (neg ? "n" : "");
+    if (!k.ribbon[key]) {
+      k.ribbon[key] = new THREE.MeshToonMaterial({ color: neg ? invHex(RIBBONS[i]) : RIBBONS[i] });
+      KEEP.add(k.ribbon[key]);
     }
-    return k.ribbon[i];
+    return k.ribbon[key];
   }
+  const sameWrap = (a, b) => a[0] === b[0] && a[1] === b[1] && !a[2] === !b[2];
   function makeGift(w) {
     const k = giftKit(), o = k.o;
     const g = new THREE.Group();
@@ -3198,10 +3819,10 @@
       bowOn(v) { bow.visible = v; },
       set(nw) {
         gift.w = nw.slice();
-        const pm = paperMat(nw[0]);
+        const pm = paperMat(nw[0], nw[2]);
         body.material = [pm, pm, k.hidden, pm, pm, pm];
         lidM.material = pm;
-        const rm = ribbonMat(nw[1]);
+        const rm = ribbonMat(nw[1], nw[2]);
         rib.forEach((m) => { m.material = rm; });
       }
     };
@@ -3421,8 +4042,8 @@
 
   function stageTree(cfg, cb) {
     const cap = cfg.cap;
-    const H = clamp(.9 * Math.sqrt(cap / 40), 1.5, 3.4), Rr = H * .4;
-    const Hf = Math.max(H, 2.1), Rf = Hf * .4, yb = H * .12, yt = H, F = yt - yb;
+    const H = clamp(1.2 * Math.sqrt(cap / 40), 2.1, 4.2), Rr = H * .4;
+    const F = H * .88, yb = Math.max(H * .12, .52), yt = yb + F, Hf = Math.max(yt, 2.1), Rf = Math.max(H, 2.1) * .4;
     const HOME = { yaw: 0, pitch: .2, zoom: 1, target: [0, Hf * .45, 0], fitW: 2 * Rf + .6, fitH: (Hf + .6) / .62, lift: .03 };
     const cam = { yaw: HOME.yaw, pitch: HOME.pitch, zoom: 1, target: new THREE.Vector3(...HOME.target), fitW: HOME.fitW, fitH: HOME.fitH, lift: HOME.lift };
     const st = {
@@ -3437,19 +4058,19 @@
 
     const treeG = new THREE.Group();
     pivot.add(treeG);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(Rr * .08, Rr * .11, yb + .12, 12), new THREE.MeshToonMaterial({ color: TS.trunk }));
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(Rr * .1, Rr * .14, yb + .12, 12), new THREE.MeshToonMaterial({ color: TS.trunk }));
     trunk.position.y = (yb + .12) / 2;
     trunk.castShadow = true;
-    edge(trunk);
+    edge(trunk, .022);
     treeG.add(trunk);
     const step = F * .18, th = F - 4 * step, tiers = [], tierMeshes = [];
     for (let k = 0; k < 5; k++) {
       const base = yb + k * step, Rk = Rr * (1 - k * .19);
-      const m = new THREE.Mesh(new THREE.ConeGeometry(Rk, th, 14, 1), new THREE.MeshToonMaterial({ color: TS.tree[k] }));
+      const m = new THREE.Mesh(new THREE.ConeGeometry(Rk, th, 28, 1), new THREE.MeshToonMaterial({ color: TS.tree[k] }));
       m.position.y = base + th / 2;
       m.rotation.y = k * .37;
       m.castShadow = m.receiveShadow = true;
-      edge(m);
+      edge(m, .028);
       treeG.add(m);
       tiers.push({ base, Rk });
       tierMeshes.push(m);
@@ -3553,15 +4174,6 @@
     };
     updateHalo();
 
-    const nL = Math.round(60 + cap * .22), lp = new Float32Array(nL * 3), lc = new Float32Array(nL * 3), ph = new Float32Array(nL);
-    const baseC = new THREE.Color(TS.lights.base), pal = TS.lights.pal.map((c) => new THREE.Color(c)), tmpC = new THREE.Color();
-    for (let i = 0; i < nL; i++) { const f = i / nL, y = bot + f * span, a = f * Math.PI * 2 * 7.5, r = surfR(y) * .96 + .012; lp[i * 3] = Math.sin(a) * r; lp[i * 3 + 1] = y; lp[i * 3 + 2] = Math.cos(a) * r; ph[i] = Math.random() * 6.28; }
-    const lgeo = new THREE.BufferGeometry();
-    lgeo.setAttribute("position", new THREE.BufferAttribute(lp, 3));
-    lgeo.setAttribute("color", new THREE.BufferAttribute(lc, 3));
-    pivot.add(new THREE.Points(lgeo, new THREE.PointsMaterial({ size: TS.lights.size, map: softDot(), vertexColors: true, transparent: true, depthWrite: false })));
-    let lit = cfg.starred ? 1 : TS.lights.lit0;
-
     const sSize = .09 * H + .05, starY = yt + sSize * .75;
     const starGeo = new THREE.ExtrudeGeometry(starShape(1, .45), { depth: .25, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 2 });
     starGeo.center();
@@ -3581,8 +4193,9 @@
     sl.position.copy(star.position);
     s.add(sl);
 
-    const GS = .28, TOP = 1.063 * GS, NEAR = .3, minR = Rr + .2, maxR = Rr + 1.6;
+    const GS = .28, TOP = 1.063 * GS, NEAR = .3, minR = Rr * .14 + .27, maxR = Rr + 1.6;
     const fitR = (x, z) => { const r = Math.hypot(x, z) || 1e-6, k = clamp(r, minR, maxR) / r; return [x * k, z * k]; };
+    const roomy = (q) => { const r = Math.hypot(q.x, q.z); return r - .2 >= Rr || q.y + TOP * 2.3 < yb + th * (1 - Math.min(r + .2, Rr) / Rr); };
     const defaultSpot = (i) => {
       let left = i, ring = 0, R0 = Rr + .45;
       for (;;) {
@@ -3596,13 +4209,14 @@
     const recOf = (a, i, mineRec) => {
       const k = Number.isFinite(a[5]) ? a[5] : 1e6 + i, has = Number.isFinite(a[2]) && Number.isFinite(a[3]);
       const d = has ? null : defaultSpot(k < 1e6 ? k - 1 : i);
-      return { w: [a[0], a[1]], x: has ? a[2] : d[0], z: has ? a[3] : d[1], ry: Number.isFinite(a[4]) ? a[4] : d ? d[2] : 0, k, mine: mineRec };
+      return { w: [a[0], a[1], a[6] ? 1 : 0], x: has ? a[2] : d[0], z: has ? a[3] : d[1], ry: Number.isFinite(a[4]) ? a[4] : d ? d[2] : 0, k, mine: mineRec };
     };
     const layout = (recs) => {
       const out = new Map(), placed = [];
       recs.slice().sort((a, b) => a.k - b.k).forEach((r) => {
         let [x, z] = fitR(r.x, r.z), y = 0, sup = null;
         placed.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
+        if (sup && !roomy(sup)) sup = null;
         if (sup) { x = sup.x; z = sup.z; y = sup.y + TOP; sup.covered = true; }
         const q = { x, y, z, ry: r.ry, covered: false };
         placed.push(q);
@@ -3611,7 +4225,7 @@
       return out;
     };
     const spot = new THREE.Vector3();
-    let gifts = [], mineG = null, wrapping = false, wrapSpot = null, giftDrag = null, giftTok = 0, recsNow = [];
+    let gifts = [], mineG = null, wrapping = false, editing = null, wrapSpot = null, giftDrag = null, giftTok = 0, recsNow = [];
     const mkGift = (w) => { const gf = makeGift(w); gf.g.scale.setScalar(GS); pivot.add(gf.g); return gf; };
     const place = (gf, q, how) => {
       gf.to = q;
@@ -3638,7 +4252,7 @@
         const q = pos.get(r);
         let bi = -1, bd = Infinity;
         pool.forEach((g, j) => {
-          if (!g || g.w[0] !== r.w[0] || g.w[1] !== r.w[1]) return;
+          if (!g || !sameWrap(g.w, r.w)) return;
           const d = (g.to.x - q.x) ** 2 + (g.to.y - q.y) ** 2 + (g.to.z - q.z) ** 2;
           if (d < bd) { bd = d; bi = j; }
         });
@@ -3654,7 +4268,7 @@
         const q = pos.get(mineRec);
         if (!mineG) { mineG = mkGift(mineRec.w); place(mineG, q, "snap"); }
         else {
-          if (mineG.w[0] !== mineRec.w[0] || mineG.w[1] !== mineRec.w[1]) mineG.set(mineRec.w);
+          if (!editing && !sameWrap(mineG.w, mineRec.w)) mineG.set(mineRec.w);
           if (!giftDrag) place(mineG, q, animate ? "glide" : "snap");
         }
         mineG.bowOn(!q.covered);
@@ -3682,7 +4296,8 @@
       cam.target.y = clamp(cam.target.y, 0, Hf + .6);
     };
     st.zoomBy = (f) => { interacted = true; if (camBusy) return; const z0 = cam.zoom, z1 = clamp(z0 * f, ZMIN, ZMAX); tween(.3, (e) => { cam.zoom = z0 + (z1 - z0) * e; }); };
-    st.resetCam = () => { interacted = true; camTo(HOME, .9); };
+    let wrapView = null;
+    st.resetCam = () => { interacted = true; camTo((wrapping || editing) && wrapView ? wrapView : HOME, .9); };
     st.wheel = (e) => { interacted = true; if (camBusy) return; const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); cam.zoom = clamp(cam.zoom * Math.exp(dy * .0012), ZMIN, ZMAX); };
 
     const freeSpot = () => {
@@ -3694,14 +4309,31 @@
       return defaultSpot(0);
     };
     st.beginWrap = (w) => {
-      if (cfg.readOnly || mineG || wrapping || st.starred) return;
+      if (cfg.readOnly || mineG || wrapping || editing || st.starred) return;
       wrapping = true;
       wrapSpot = freeSpot();
-      camTo({ yaw: Math.atan2(wrapSpot[0], wrapSpot[1]), pitch: .5, zoom: 1, target: [wrapSpot[0], .12, wrapSpot[1]], fitW: .95, fitH: .85, lift: .2 }, 1.1);
+      wrapView = { yaw: Math.atan2(wrapSpot[0], wrapSpot[1]), pitch: .5, zoom: 1, target: [wrapSpot[0], .12, wrapSpot[1]], fitW: .95, fitH: .85, lift: .2 };
+      camTo(wrapView, 1.1);
       mineG = mkGift(w);
       place(mineG, { x: wrapSpot[0], y: 0, z: wrapSpot[1], ry: wrapSpot[2], covered: false }, "drop");
     };
-    st.setWrap = (w) => { if (mineG && wrapping) mineG.set(w); };
+    st.setWrap = (w) => { if (mineG && (wrapping || editing)) mineG.set(w); };
+    st.beginEdit = () => {
+      if (cfg.readOnly || !mineG || wrapping || editing || st.starred) return false;
+      if (giftDrag) giftEnd(true);
+      editing = mineG.w.slice();
+      const q = mineG.to;
+      wrapView = { yaw: Math.atan2(q.x, q.z), pitch: .5, zoom: 1, target: [q.x, q.y + .12, q.z], fitW: .95, fitH: .85, lift: .2 };
+      camTo(wrapView, 1.1);
+      hop(mineG.g, .12, .4);
+      return true;
+    };
+    st.endEdit = (ok) => {
+      if (!editing) return;
+      if (!ok && mineG) mineG.set(editing);
+      editing = null;
+      camTo(HOME, 1.2);
+    };
     st.wrapSpot = () => (wrapSpot ? { x: Math.round(wrapSpot[0] * 1000) / 1000, z: Math.round(wrapSpot[1] * 1000) / 1000, ry: Math.round(wrapSpot[2] * 1000) / 1000 } : null);
     st.endWrap = (ok) => {
       if (!wrapping) return;
@@ -3728,6 +4360,7 @@
       const [x, z] = fitR(gp.x, gp.z);
       let sup = null;
       giftDrag.base.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
+      if (sup && !roomy(sup)) sup = null;
       return sup ? { x: sup.x, y: sup.y + TOP, z: sup.z, ry: giftDrag.ry, covered: false } : { x, y: 0, z, ry: giftDrag.ry, covered: false };
     };
     const giftEnd = (cancel) => {
@@ -3812,7 +4445,7 @@
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; return; }
       if (ptrs.size > 2) return;
       const panBtn = e.button === 1 || e.button === 2 || e.shiftKey;
-      if (!cfg.readOnly && !st.starred && !wrapping && !panBtn && cb.canLift()) {
+      if (!cfg.readOnly && !st.starred && !wrapping && !editing && !panBtn && cb.canLift()) {
         const sl2 = pickOrn(p);
         if (sl2 >= 0 && own.has(sl2)) {
           const k = kindOf[sl2], w = pivot.localToWorld(slots[sl2].clone());
@@ -3861,14 +4494,14 @@
       if (!ptrs.size) mode = null;
     };
     st.tap = (p) => {
-      if (justDragged || st.starred || wrapping) return;
+      if (justDragged || st.starred || wrapping || editing) return;
       if (!cfg.readOnly) {
         const sl2 = pickOrn(p);
         if (sl2 >= 0 && !own.has(sl2)) { cb.hint("treeNotYours"); return; }
       }
     };
     st.beginDrag = (kind, cx, cy) => {
-      if (cfg.readOnly || st.starred || wrapping || camBusy || mode === "drag" || !kinds[kind]) return false;
+      if (cfg.readOnly || st.starred || wrapping || editing || camBusy || mode === "drag" || !kinds[kind]) return false;
       const p = toP(cx, cy);
       ray(p);
       const w = rc.ray.at(st.camera.position.distanceTo(st.target) * .8, new THREE.Vector3());
@@ -3880,7 +4513,7 @@
     };
     st.dragTo = (cx, cy) => { if (mode === "drag" && held.pid === "ext") dragMove(toP(cx, cy)); };
     st.dragDrop = (cx, cy, cancel) => { if (mode === "drag" && held.pid === "ext") { dragMove(toP(cx, cy)); dragEnd(!!cancel); } };
-    st.busy = () => !!held.g || wrapping || !!giftDrag;
+    st.busy = () => !!held.g || wrapping || !!editing || !!giftDrag;
     st.ownCount = () => own.size;
     st.freeCount = () => { let n = 0; for (let i = 0; i < cap; i++) if (!blocked(i)) n++; return n; };
     st.unplace = (slot) => { removeDecor(slot); own.delete(slot); updateHalo(); };
@@ -3958,13 +4591,13 @@
       if (held.g) dragEnd(true);
       if (giftDrag) giftEnd(true);
       if (wrapping) st.endWrap(false);
+      if (editing) st.endEdit(false);
       ghosts.forEach((gh) => dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }));
       camTo({ yaw: 0, pitch: .08, zoom: 1, target: [0, yt - .1, 0], fitW: 1.6, fitH: 1.9, lift: 0 }, 1.6);
       star.visible = true;
       star.position.y = starY + 2.8;
       tween(2.4, (e) => { star.position.y = starY + 2.8 * (1 - e); star.rotation.y = (1 - e) * 9; }, EASE.out, .8).then(() => {
-        const l0 = lit;
-        tween(1.4, (e) => { const pk = (1 - e) * Math.min(1, e * 4); starM.emissiveIntensity = e * .6; glow.material.opacity = glowMax * Math.min(1, e * 3); glow.scale.setScalar(sSize * (7 + 16 * pk)); sl.intensity = 1.2 + 3 * pk; lit = l0 + (1 - l0) * e; }, EASE.out);
+        tween(1.4, (e) => { const pk = (1 - e) * Math.min(1, e * 4); starM.emissiveIntensity = e * .6; glow.material.opacity = glowMax * Math.min(1, e * 3); glow.scale.setScalar(sSize * (7 + 16 * pk)); sl.intensity = 1.2 + 3 * pk; }, EASE.out);
         const bn = 180, bp = new Float32Array(bn * 3), bv = [];
         for (let i = 0; i < bn; i++) { bp[i * 3 + 1] = starY; bv.push(new THREE.Vector3(Math.random() - .5, Math.random() - .4, Math.random() - .5).normalize().multiplyScalar(1 + Math.random() * 2.4)); }
         const bg = new THREE.BufferGeometry();
@@ -3989,12 +4622,6 @@
       st.lift = cam.lift;
       st.fitW = cam.fitW;
       st.fitH = cam.fitH;
-      for (let i = 0; i < nL; i++) {
-        const c = lit > 0 ? tmpC.copy(baseC).lerp(pal[i % pal.length], Math.min(1, lit)) : baseC;
-        const b = .8 + .2 * Math.sin(tm * (1.2 + lit * 2) + ph[i]);
-        lc[i * 3] = c.r * b; lc[i * 3 + 1] = c.g * b; lc[i * 3 + 2] = c.b * b;
-      }
-      lgeo.attributes.color.needsUpdate = true;
       if (hintPts.visible) hintPts.material.opacity = .45 + .35 * Math.sin(tm * 4);
       haloPts.material.opacity = .35 + .3 * Math.sin(tm * 3);
       if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = Math.sin(tm * 6) * .15; }
@@ -4044,7 +4671,7 @@
     const keyArg = org ? { admin_key: o.adminKey } : { person_key: o.personKey };
     const getFn = org ? "get_game_tree" : "get_tree";
     let p = null, st = null, gl = null, seq = 0, applied = 0, off = 0, dead = false, wired = false;
-    let wrapping = false, wrapW = WRAP0.slice(), starRun = false;
+    let wrapping = false, wrapEdit = false, wrapW = WRAP0.slice(), starRun = false;
     let inflight = 0, lane = Promise.resolve(), boxHeld = null, formOpen = false, revErr = "", revBusy = false;
     const fired = new Map();
     const now = () => Date.now() + off;
@@ -4115,7 +4742,8 @@
         img.src = src;
         b.appendChild(img);
       });
-      if (wrapping) st.beginWrap(wrapW);
+      if (wrapping && wrapEdit) { if (st.beginEdit()) st.setWrap(wrapW); }
+      else if (wrapping) st.beginWrap(wrapW);
       paint();
     }
     function nogl() {
@@ -4137,7 +4765,10 @@
       Array.from($("tPips").children).forEach((x, i) => x.classList.toggle("on", i < left));
       $("tGiftCount").textContent = t("treeGifts", p.presents.length + (p.my_present ? 1 : 0), p.people);
       $("treeBought").classList.toggle("hidden", org || !!p.my_present || starred || wrapping);
-      $("tBox").classList.toggle("hidden", org);
+      $("treeEdit").classList.toggle("hidden", org || !p.my_present || starred || wrapping);
+      const wk = wrapEdit ? ["treeRewrapHint", "treeRewrapOk"] : ["treeWrapHint", "treeWrapOk"];
+      [$("tWrapHint"), $("wrapOk")].forEach((el, i) => { el.dataset.i18n = wk[i]; el.textContent = t(wk[i]); });
+      $("tBox").classList.toggle("hidden", org || wrapping);
       $("tBox").classList.toggle("closed", left === 0 || starred);
       $("tSheet").classList.toggle("hidden", wrapping);
       $("tWrap").classList.toggle("hidden", !wrapping);
@@ -4288,17 +4919,14 @@
     };
 
     function renderSwatches() {
-      const mk = (box, n, isPaper) => {
+      const mk = (box, order, isPaper) => {
         if (!box.children.length) {
-          for (let i = 0; i < n; i++) {
+          for (const i of order) {
             const b = document.createElement("button");
             b.type = "button";
             b.className = "t-swp" + (isPaper ? "" : " rb");
             b.dataset.i = String(i);
-            const sw = document.createElement("i");
-            if (isPaper) sw.style.backgroundImage = `url("${swatch(i)}")`;
-            else sw.style.background = RIBBONS[i];
-            b.appendChild(sw);
+            b.appendChild(document.createElement("i"));
             b.addEventListener("click", () => {
               wrapW[isPaper ? 0 : 1] = i;
               renderSwatches();
@@ -4307,13 +4935,27 @@
             box.appendChild(b);
           }
         }
-        Array.from(box.children).forEach((b, i) => {
+        Array.from(box.children).forEach((b) => {
+          const i = Number(b.dataset.i), sw = b.firstChild;
+          if (isPaper) sw.style.backgroundImage = `url("${swatch(i, wrapW[2])}")`;
+          else sw.style.background = wrapW[2] ? invHex(RIBBONS[i]) : RIBBONS[i];
           b.setAttribute("aria-pressed", String(wrapW[isPaper ? 0 : 1] === i));
           b.setAttribute("aria-label", isPaper ? t("treePaperAria", t("paper" + i)) : t("treeRibbonAria", t("ribbon" + i)));
         });
       };
-      mk($("tPapers"), PAPERS.length, true);
-      mk($("tRibbons"), RIBBONS.length, false);
+      mk($("tPapers"), PAPER_ORDER, true);
+      mk($("tRibbons"), RIBBONS.map((_, i) => i), false);
+      $("tNeg").setAttribute("aria-checked", String(!!wrapW[2]));
+      paintArrows();
+    }
+    function paintArrows() {
+      const r = $("tPapers");
+      $("tPapPrev").disabled = r.scrollLeft <= 2;
+      $("tPapNext").disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 2;
+    }
+    function rollPapers(dir) {
+      const r = $("tPapers");
+      r.scrollBy({ left: dir * Math.max(46, r.clientWidth - 46), behavior: REDUCED ? "auto" : "smooth" });
     }
     function openWrap() {
       if (org || !p || p.my_present || isStarred() || wrapping) return;
@@ -4322,23 +4964,40 @@
       renderSwatches();
       if (st) st.beginWrap(wrapW);
       paint();
+      $("tPapers").scrollLeft = 0;
+      paintArrows();
+    }
+    function openEdit() {
+      const m = p && p.my_present;
+      if (org || !m || isStarred() || wrapping) return;
+      wrapping = true;
+      wrapEdit = true;
+      wrapW = [m[0], m[1], m[6] ? 1 : 0];
+      renderSwatches();
+      if (st && st.beginEdit()) st.setWrap(wrapW);
+      paint();
+      const r = $("tPapers"), b = r.querySelector(`[data-i="${wrapW[0]}"]`);
+      if (b) { const rr = r.getBoundingClientRect(), br = b.getBoundingClientRect(); r.scrollLeft += br.left - rr.left - (rr.width - br.width) / 2; }
+      paintArrows();
     }
     function closeWrap(ok) {
       if (!wrapping) return;
       wrapping = false;
-      if (st) st.endWrap(ok);
+      if (st) { if (wrapEdit) st.endEdit(ok); else st.endWrap(ok); }
+      wrapEdit = false;
       paint();
       syncStage();
     }
     async function leavePresent() {
       if (!wrapping) return;
+      const edit = wrapEdit, wrap = { paper: wrapW[0], ribbon: wrapW[1], neg: !!wrapW[2] };
       $("wrapOk").disabled = true;
-      const r = await save("leave_present", Object.assign({ paper: wrapW[0], ribbon: wrapW[1] }, st ? st.wrapSpot() : {}));
+      const r = await save(edit ? "rewrap_present" : "leave_present", edit ? wrap : Object.assign(wrap, st ? st.wrapSpot() : {}));
       $("wrapOk").disabled = false;
       if (!r) return;
       if (!r.error) {
         closeWrap(true);
-        toast(t("treeWrapDone"));
+        toast(t(edit ? "treeRewrapDone" : "treeWrapDone"));
         room.send("present", {});
         return;
       }
@@ -4361,10 +5020,10 @@
       if (!on) { formOpen = false; revErr = ""; return; }
       const rv = p.reveal, tm = fmtTime(rv.time);
       $("tRevText").textContent = s === "scheduled" ? t("revOrgScheduled", fmtDay(rv.date), tm)
-        : s === "due" ? t("revOrgDue", tm) : s === "missed" ? t("revOrgMissed", tm) : t("revOrgConfirmed", tm);
+        : s === "due" ? t("revOrgDue", tm) : s === "missed" ? t("revOrgMissed", tm) : t("revOrgConfirmed", fmtDay(rv.date), tm);
       $("revConfirm").textContent = t("revConfirmBtn", tm);
-      $("revConfirm").classList.toggle("hidden", s !== "due");
-      $("revStart").classList.toggle("hidden", s === "scheduled");
+      $("revConfirm").classList.toggle("hidden", s !== "due" && s !== "scheduled");
+      $("revStart").classList.remove("hidden");
       $("revConfirm").disabled = revBusy;
       $("revStart").disabled = revBusy;
       $("revChange").disabled = revBusy || (s === "confirmed" && Date.parse(rv.star_at) - now() < 60000);
@@ -4381,7 +5040,7 @@
       revBusy = false;
       if (dead) return null;
       if (r && !r.error) room.send("reveal", {});
-      else if (r) { if (r.error === "not_due") toast(t("revNotDue")); refresh(); }
+      else if (r) refresh();
       paint();
       return r;
     }
@@ -4447,7 +5106,18 @@
       box.addEventListener("pointerup", (e) => drop(e, false));
       box.addEventListener("pointercancel", (e) => drop(e, true));
       $("treeBought").addEventListener("click", openWrap);
+      $("treeEdit").addEventListener("click", openEdit);
       $("wrapCancel").addEventListener("click", () => closeWrap(false));
+      if (!logo()) logoWait.push(() => { if (!dead) renderSwatches(); });
+      $("tPapPrev").addEventListener("click", () => rollPapers(-1));
+      $("tPapNext").addEventListener("click", () => rollPapers(1));
+      $("tPapers").addEventListener("scroll", paintArrows, { passive: true });
+      window.addEventListener("resize", () => { if (wrapping) paintArrows(); });
+      $("tNeg").addEventListener("click", () => {
+        wrapW[2] = wrapW[2] ? 0 : 1;
+        renderSwatches();
+        if (st) st.setWrap(wrapW);
+      });
       $("wrapOk").addEventListener("click", leavePresent);
       $("revConfirm").addEventListener("click", confirmRev);
       $("revStart").addEventListener("click", startRev);
@@ -4488,6 +5158,150 @@
       loadThree().then(mount, nogl);
     }
     load();
+  }
+
+  function showDemo() {
+    showView("demoView");
+    const NAMES = ["Ana", "Beto", "Caro", "Dani", "Eli", "Fran", "Gabi"];
+    const AVS = ["#ffd23f", "#ff8fb1", "#7be3a7", "#8fd0ff", "#ff9f7a", "#b9a4f2", "#5fd3cb"];
+    const el = $("dmStage"), pips = Array.from($("dmMeter").children);
+    let i = 0, gl = null, kind = null, st = null, timers = [], shown = 0, drawn = false, opened = false, starred = false;
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const treeCfg = () => {
+      const r = rng(5), cap = 63, used = new Set(), decor = [];
+      while (decor.length < 26) {
+        const sl = Math.floor(r() * cap);
+        if (used.has(sl)) continue;
+        used.add(sl);
+        decor.push([ORN_IDS[Math.floor(r() * ORN_IDS.length)], sl]);
+      }
+      return { cap, people: NAMES.length, decor, own: [], presents: [[7, 4, .3, .25, .4, 1], [9, 0, -.32, .22, 2.1, 2], [12, 5], [1, 6], [16, 3], [20, 1]], mine: null, starred: false, readOnly: true };
+    };
+    const makers = {
+      pile: stagePile,
+      shake: () => stageShake(NAMES[2], { shake: (n) => pips.forEach((p, k) => p.classList.toggle("on", k < n)), open: () => { opened = true; paint(); } }),
+      home: stageHome,
+      tree: () => stageTree(treeCfg(), {})
+    };
+    const use = (k) => {
+      if (!gl) return;
+      if (kind === k && st) return;
+      kind = k;
+      st = makers[k]();
+      mountStage(el, st);
+    };
+    const chip = (n) => {
+      const c = document.createElement("span");
+      c.style.setProperty("--n", AVS[n % AVS.length]);
+      c.textContent = NAMES[n];
+      return c;
+    };
+    const names = (ex) => {
+      const box = document.createElement("div");
+      box.className = "dm-names";
+      for (let n = 0; n < shown; n++) box.appendChild(chip(n));
+      ex.appendChild(box);
+    };
+    const drop = () => {
+      shown++;
+      if (st && kind === "pile") st.set(shown);
+      const box = $("dmExtra").querySelector(".dm-names");
+      if (box) box.appendChild(chip(shown - 1));
+    };
+    const wishlist = (ex) => {
+      const d = document.createElement("div"), k = document.createElement("div"), v = document.createElement("div"), ul = document.createElement("ul");
+      d.className = "detail";
+      k.className = "k";
+      k.textContent = t("demo4Of");
+      v.className = "v";
+      ul.className = "their";
+      ["demoWish1", "demoWish2", "demoWish3"].forEach((w) => {
+        const li = document.createElement("li"), sp = document.createElement("span");
+        sp.textContent = t(w);
+        li.appendChild(sp);
+        ul.appendChild(li);
+      });
+      v.appendChild(ul);
+      d.append(k, v);
+      ex.appendChild(d);
+    };
+    const steps = [
+      {
+        t: "demo1T", x: "demo1", stage: "pile", extra: names,
+        after() {
+          if (st && kind === "pile") st.set(shown);
+          for (let n = shown, k = 0; n < NAMES.length; n++, k++) timers.push(setTimeout(drop, 500 + k * 550));
+        }
+      },
+      {
+        t: "demo2T", x: "demo2", stage: "pile", extra: names,
+        after() { shown = NAMES.length; if (st && kind === "pile") st.set(shown); },
+        act: () => (drawn ? null : "draw"),
+        async run() {
+          $("dmAct").disabled = true;
+          if (st && kind === "pile") await st.shuffle();
+          drawn = true;
+          paint();
+        },
+        note: () => (drawn ? t("demo2Done") : "")
+      },
+      {
+        t: "demo3T", x: "demo3", stage: "shake", tall: true, meter: true,
+        enter() { opened = false; pips.forEach((p) => p.classList.remove("on")); },
+        act: () => (!gl && !opened ? "openGift" : null),
+        run() { opened = true; paint(); },
+        note: () => (opened ? t("demo3Done", NAMES[2]) : gl ? t("shakeHint") : "")
+      },
+      { t: "demo4T", x: "demo4", stage: "home", extra: wishlist },
+      {
+        t: "demo5T", x: "demo5", stage: "tree", tall: true,
+        enter() { starred = false; },
+        act: () => (starred || !gl ? null : "demo5Btn"),
+        run() { starred = true; if (st && kind === "tree") st.starMoment(); paint(); },
+        note: () => (starred || !gl ? t("demo5Star") : "")
+      },
+      { t: "demo6T", x: "demo6", stage: "home", act: () => "create", run: () => createGame($("dmAct")) }
+    ];
+    function paint() {
+      const s = steps[i];
+      $("dmStep").textContent = t("demoStep", i + 1, steps.length);
+      $("dmTitle").textContent = t(s.t);
+      $("dmText").textContent = t(s.x);
+      const ex = $("dmExtra");
+      ex.textContent = "";
+      if (s.extra) s.extra(ex);
+      const note = s.note ? s.note() : "";
+      if (note) {
+        const p = document.createElement("p");
+        p.className = "dm-note";
+        p.textContent = note;
+        ex.appendChild(p);
+      }
+      const a = s.act ? s.act() : null;
+      $("dmAct").classList.toggle("hidden", !a);
+      if (a) $("dmAct").textContent = t(a);
+      $("dmMeter").classList.toggle("hidden", !(s.meter && gl && !opened));
+      $("dmPrev").disabled = i === 0;
+      $("dmNext").textContent = t(i === steps.length - 1 ? "demoDone" : "demoNext");
+    }
+    function go(n) {
+      clear();
+      i = n;
+      const s = steps[i];
+      el.classList.toggle("tall", !!s.tall);
+      $("dmAct").disabled = false;
+      if (s.enter) s.enter();
+      use(s.stage);
+      if (s.after) s.after();
+      paint();
+      window.scrollTo(0, 0);
+    }
+    $("dmAct").onclick = () => { const s = steps[i]; if (s.run) s.run(); };
+    $("dmPrev").onclick = () => { if (i > 0) go(i - 1); };
+    $("dmNext").onclick = () => { if (i < steps.length - 1) go(i + 1); else location.hash = ""; };
+    rerender = paint;
+    paint();
+    loadThree().then(() => { gl = true; el.classList.add("live"); }).catch(() => { gl = false; el.classList.add("nogl"); }).then(() => go(i));
   }
 
   function makeRoom() {
@@ -4629,6 +5443,7 @@
   else if (hash.has("u")) showPersonal(hash.get("u"));
   else if (hash.has("j")) showJoin(hash.get("j"));
   else if (hash.has("o")) showOrganizer(hash.get("o"));
+  else if (hash.has("demo")) showDemo();
   else showHome();
 })();
 </script>

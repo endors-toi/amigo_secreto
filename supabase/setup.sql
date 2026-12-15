@@ -113,8 +113,8 @@ alter table public.decorations add constraint decorations_kind_check check (kind
 create table if not exists public.presents (
   person_id uuid primary key references public.people on delete cascade,
   game_id uuid not null references public.games on delete cascade,
-  paper smallint not null check (paper between 0 and 5),
-  ribbon smallint not null check (ribbon between 0 and 4),
+  paper smallint not null check (paper between 0 and 25),
+  ribbon smallint not null check (ribbon between 0 and 6),
   created_at timestamptz not null default now()
 );
 
@@ -122,6 +122,10 @@ alter table public.presents add column if not exists x real;
 alter table public.presents add column if not exists z real;
 alter table public.presents add column if not exists ry real;
 alter table public.presents add column if not exists moved_at timestamptz;
+alter table public.presents drop constraint if exists presents_paper_check;
+alter table public.presents add constraint presents_paper_check check (paper between 0 and 25);
+alter table public.presents drop constraint if exists presents_ribbon_check;
+alter table public.presents add constraint presents_ribbon_check check (ribbon between 0 and 6);
 
 alter table public.decorations enable row level security;
 alter table public.presents enable row level security;
@@ -1008,8 +1012,8 @@ declare
   gid uuid;
   gm public.games;
 begin
-  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 5
-    or leave_present.ribbon is null or leave_present.ribbon < 0 or leave_present.ribbon > 4 then
+  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 25
+    or leave_present.ribbon is null or leave_present.ribbon < 0 or leave_present.ribbon > 6 then
     raise exception 'invalid wrap';
   end if;
   if (leave_present.x is null) <> (leave_present.z is null)
@@ -1113,7 +1117,7 @@ begin
   if (mo at time zone gm.tz)::date > (nw at time zone gm.tz)::date + 60 then
     return jsonb_build_object('error', 'too_far');
   end if;
-  update public.games g set reveal_at = mo, star_at = null where g.id = gid;
+  update public.games g set reveal_at = mo, star_at = mo where g.id = gid;
   perform public.size_tree(gid, null);
   return public.tree_payload(gid, null);
 end;
@@ -1143,9 +1147,6 @@ begin
   end if;
   if gm.star_at is not null and nw >= gm.star_at then
     return jsonb_build_object('error', 'star');
-  end if;
-  if (nw at time zone gm.tz)::date < ((gm.reveal_at - interval '1 second') at time zone gm.tz)::date then
-    return jsonb_build_object('error', 'not_due');
   end if;
   if nw >= gm.reveal_at then
     return jsonb_build_object('error', 'past');
@@ -1181,9 +1182,6 @@ begin
   end if;
   if gm.star_at is not null and nw >= gm.star_at then
     return jsonb_build_object('error', 'star');
-  end if;
-  if (nw at time zone gm.tz)::date < ((gm.reveal_at - interval '1 second') at time zone gm.tz)::date then
-    return jsonb_build_object('error', 'not_due');
   end if;
   if gm.star_at is null or gm.star_at - nw > interval '10 seconds' then
     update public.games g set star_at = nw + interval '10 seconds' where g.id = gid;
