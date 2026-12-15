@@ -915,7 +915,7 @@
       treeRibbonAria: (n) => `Cinta ${n}`,
       treeWrapCancel: "Cancelar",
       treeWrapOk: "Dejarlo bajo el árbol",
-      treeWrapDone: "Tu regalo quedó bajo el árbol",
+      treeWrapDone: "Tu regalo quedó bajo el árbol. Arrástralo para moverlo.",
       treeMerry: "Feliz Navidad",
       treeOpenGifts: "Ya pueden abrir los regalos",
       treeNoGL: "Este navegador no puede mostrar el árbol en 3D. Igual puedes dejar tu regalo.",
@@ -1170,7 +1170,7 @@
       treeRibbonAria: (n) => `${n} ribbon`,
       treeWrapCancel: "Cancel",
       treeWrapOk: "Leave it under the tree",
-      treeWrapDone: "Your present is under the tree",
+      treeWrapDone: "Your present is under the tree. Drag it to move it.",
       treeMerry: "Merry Christmas",
       treeOpenGifts: "Time to open the presents",
       treeNoGL: "This browser can't show the tree in 3D. You can still leave your present.",
@@ -3195,6 +3195,7 @@
     g.traverse((m) => { if (m.isMesh && m.material !== inkBack()) { m.castShadow = true; m.receiveShadow = m === body || m === lidM; } });
     const gift = {
       g, w: w.slice(),
+      bowOn(v) { bow.visible = v; },
       set(nw) {
         gift.w = nw.slice();
         const pm = paperMat(nw[0]);
@@ -3580,35 +3581,84 @@
     sl.position.copy(star.position);
     s.add(sl);
 
-    const pslots = [];
-    const np = Math.max(1, cfg.people);
-    for (let i = 0; i < np; i++) { const a = i === 0 ? 0 : i * 2 * Math.PI / np + (i % 2 ? .18 : -.12), r = Rr * .72 + (i % 3) * Rr * .14 + .1; pslots.push({ a, r }); }
-    const mkGift = (w, i, drop) => {
-      const gf = makeGift(w);
-      gf.g.scale.setScalar(.25 + ((i * 37) % 7) * .012);
-      const ps = pslots[i];
-      gf.g.position.set(Math.sin(ps.a) * ps.r, 0, Math.cos(ps.a) * ps.r);
-      gf.g.rotation.y = ps.a + (i ? ((i * 1.7) % 1 - .5) : -.35);
-      pivot.add(gf.g);
-      if (drop) { gf.g.position.y = 1.6; tween(.8, (e) => { gf.g.position.y = 1.6 * (1 - e); }, EASE.bounce); }
-      return gf;
-    };
-    const base0 = cfg.readOnly ? 0 : 1;
-    let gifts = [];
-    let mine = null, wrapping = false;
-    const syncGifts = (list, mineW, animate) => {
-      const next = [];
-      for (let i = 0; i < Math.max(list.length, gifts.length); i++) {
-        const w = list[i], g = gifts[i];
-        if (g && w && g.w[0] === w[0] && g.w[1] === w[1]) { next[i] = g; continue; }
-        if (g) pivot.remove(g.g);
-        if (w && i + base0 < pslots.length) next[i] = mkGift(w, i + base0, animate && !g);
+    const GS = .28, TOP = 1.063 * GS, NEAR = .3, minR = Rr + .2, maxR = Rr + 1.6;
+    const fitR = (x, z) => { const r = Math.hypot(x, z) || 1e-6, k = clamp(r, minR, maxR) / r; return [x * k, z * k]; };
+    const defaultSpot = (i) => {
+      let left = i, ring = 0, R0 = Rr + .45;
+      for (;;) {
+        const n = Math.max(6, Math.floor(2 * Math.PI * R0 / .44));
+        if (left < n) { const a = (left % 2 ? 1 : -1) * Math.ceil(left / 2) / n * Math.PI * 2 + ring * .37; return [Math.sin(a) * R0, Math.cos(a) * R0, a + (((i * 1.7) % 1) - .5) * .8]; }
+        left -= n;
+        ring++;
+        R0 += .44;
       }
-      gifts = next.slice(0, list.length);
+    };
+    const recOf = (a, i, mineRec) => {
+      const k = Number.isFinite(a[5]) ? a[5] : 1e6 + i, has = Number.isFinite(a[2]) && Number.isFinite(a[3]);
+      const d = has ? null : defaultSpot(k < 1e6 ? k - 1 : i);
+      return { w: [a[0], a[1]], x: has ? a[2] : d[0], z: has ? a[3] : d[1], ry: Number.isFinite(a[4]) ? a[4] : d ? d[2] : 0, k, mine: mineRec };
+    };
+    const layout = (recs) => {
+      const out = new Map(), placed = [];
+      recs.slice().sort((a, b) => a.k - b.k).forEach((r) => {
+        let [x, z] = fitR(r.x, r.z), y = 0, sup = null;
+        placed.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
+        if (sup) { x = sup.x; z = sup.z; y = sup.y + TOP; sup.covered = true; }
+        const q = { x, y, z, ry: r.ry, covered: false };
+        placed.push(q);
+        out.set(r, q);
+      });
+      return out;
+    };
+    const spot = new THREE.Vector3();
+    let gifts = [], mineG = null, wrapping = false, wrapSpot = null, giftDrag = null, giftTok = 0, recsNow = [];
+    const mkGift = (w) => { const gf = makeGift(w); gf.g.scale.setScalar(GS); pivot.add(gf.g); return gf; };
+    const place = (gf, q, how) => {
+      gf.to = q;
+      const tok = gf.tok = ++giftTok;
+      if (how === "drop") {
+        gf.g.position.set(q.x, q.y + 1.6, q.z);
+        gf.g.rotation.y = q.ry;
+        tween(.8, (e) => { if (gf.tok === tok) gf.g.position.y = q.y + 1.6 * (1 - e); }, EASE.bounce);
+        return;
+      }
+      spot.set(q.x, q.y, q.z);
+      if (how !== "glide" || REDUCED) { gf.g.position.copy(spot); gf.g.rotation.y = q.ry; return; }
+      if (gf.g.position.distanceToSquared(spot) < 1e-8 && Math.abs(gf.g.rotation.y - q.ry) < 1e-4) return;
+      const p0 = gf.g.position.clone(), p1 = spot.clone(), r0 = gf.g.rotation.y;
+      tween(.5, (e) => { if (gf.tok !== tok) return; gf.g.position.lerpVectors(p0, p1, e); gf.g.rotation.y = r0 + (q.ry - r0) * e; }, EASE.inOut);
+    };
+    const syncGifts = (list, mineA, animate) => {
+      const recs = list.map((a, i) => recOf(a, i, false));
+      const mineRec = !cfg.readOnly && !wrapping && mineA ? recOf(mineA, list.length, true) : null;
+      recsNow = recs;
+      const pos = layout(mineRec ? recs.concat([mineRec]) : recs);
+      const pool = gifts.slice();
+      gifts = recs.map((r) => {
+        const q = pos.get(r);
+        let bi = -1, bd = Infinity;
+        pool.forEach((g, j) => {
+          if (!g || g.w[0] !== r.w[0] || g.w[1] !== r.w[1]) return;
+          const d = (g.to.x - q.x) ** 2 + (g.to.y - q.y) ** 2 + (g.to.z - q.z) ** 2;
+          if (d < bd) { bd = d; bi = j; }
+        });
+        let gf;
+        if (bi >= 0) { gf = pool[bi]; pool[bi] = null; place(gf, q, animate ? "glide" : "snap"); }
+        else { gf = mkGift(r.w); place(gf, q, animate ? "drop" : "snap"); }
+        gf.bowOn(!q.covered);
+        return gf;
+      });
+      pool.forEach((g) => { if (g) pivot.remove(g.g); });
       if (cfg.readOnly || wrapping) return;
-      if (mineW && !mine) mine = mkGift(mineW, 0, false);
-      else if (mineW && mine && (mine.w[0] !== mineW[0] || mine.w[1] !== mineW[1])) mine.set(mineW);
-      else if (!mineW && mine) { pivot.remove(mine.g); mine = null; }
+      if (mineRec) {
+        const q = pos.get(mineRec);
+        if (!mineG) { mineG = mkGift(mineRec.w); place(mineG, q, "snap"); }
+        else {
+          if (mineG.w[0] !== mineRec.w[0] || mineG.w[1] !== mineRec.w[1]) mineG.set(mineRec.w);
+          if (!giftDrag) place(mineG, q, animate ? "glide" : "snap");
+        }
+        mineG.bowOn(!q.covered);
+      } else if (mineG) { pivot.remove(mineG.g); mineG = null; }
     };
     syncGifts(cfg.presents || [], cfg.mine, false);
 
@@ -3635,13 +3685,28 @@
     st.resetCam = () => { interacted = true; camTo(HOME, .9); };
     st.wheel = (e) => { interacted = true; if (camBusy) return; const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); cam.zoom = clamp(cam.zoom * Math.exp(dy * .0012), ZMIN, ZMAX); };
 
-    const GIFT = { yaw: 0, pitch: .5, zoom: 1, target: [0, .12, pslots[0].r], fitW: .95, fitH: .85, lift: .2 };
-    st.beginWrap = (w) => { if (cfg.readOnly || mine || wrapping || st.starred) return; wrapping = true; camTo(GIFT, 1.1); mine = mkGift(w, 0, true); };
-    st.setWrap = (w) => { if (mine && wrapping) mine.set(w); };
+    const freeSpot = () => {
+      const near = gifts.map((gf) => gf.to);
+      for (let i = 0; i < 600; i++) {
+        const d = defaultSpot(i);
+        if (!near.some((q) => Math.hypot(q.x - d[0], q.z - d[1]) < .42)) return d;
+      }
+      return defaultSpot(0);
+    };
+    st.beginWrap = (w) => {
+      if (cfg.readOnly || mineG || wrapping || st.starred) return;
+      wrapping = true;
+      wrapSpot = freeSpot();
+      camTo({ yaw: Math.atan2(wrapSpot[0], wrapSpot[1]), pitch: .5, zoom: 1, target: [wrapSpot[0], .12, wrapSpot[1]], fitW: .95, fitH: .85, lift: .2 }, 1.1);
+      mineG = mkGift(w);
+      place(mineG, { x: wrapSpot[0], y: 0, z: wrapSpot[1], ry: wrapSpot[2], covered: false }, "drop");
+    };
+    st.setWrap = (w) => { if (mineG && wrapping) mineG.set(w); };
+    st.wrapSpot = () => (wrapSpot ? { x: Math.round(wrapSpot[0] * 1000) / 1000, z: Math.round(wrapSpot[1] * 1000) / 1000, ry: Math.round(wrapSpot[2] * 1000) / 1000 } : null);
     st.endWrap = (ok) => {
       if (!wrapping) return;
       wrapping = false;
-      if (!ok && mine) { const g = mine.g, s0 = g.scale.x; mine = null; tween(.3, (e) => g.scale.setScalar(Math.max(.001, s0 * (1 - e)))).then(() => pivot.remove(g)); }
+      if (!ok && mineG) { const g = mineG.g, s0 = g.scale.x; mineG = null; tween(.3, (e) => g.scale.setScalar(Math.max(.001, s0 * (1 - e)))).then(() => pivot.remove(g)); }
       camTo(HOME, 1.2);
     };
 
@@ -3656,6 +3721,27 @@
       return -1;
     };
     const setState = (x) => { if (held.state !== x) { held.state = x; cb.drag(x); } };
+    const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp = new THREE.Vector3();
+    const pickMine = (p) => !!mineG && ray(p).intersectObject(mineG.g, true).length > 0;
+    const giftAt = (p) => {
+      if (!ray(p).ray.intersectPlane(ground, gp)) return null;
+      const [x, z] = fitR(gp.x, gp.z);
+      let sup = null;
+      giftDrag.base.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
+      return sup ? { x: sup.x, y: sup.y + TOP, z: sup.z, ry: giftDrag.ry, covered: false } : { x, y: 0, z, ry: giftDrag.ry, covered: false };
+    };
+    const giftEnd = (cancel) => {
+      const d = giftDrag;
+      giftDrag = null;
+      mode = null;
+      justDragged = true;
+      cb.drag(null);
+      if (!mineG) return;
+      if (cancel || !d.pos || Math.hypot(d.pos.x - mineG.to.x, d.pos.z - mineG.to.z) < .04) { place(mineG, mineG.to, "glide"); return; }
+      place(mineG, d.pos, "glide");
+      const r3 = (v) => Math.round(v * 1000) / 1000;
+      cb.giftMoved(r3(d.pos.x), r3(d.pos.z), r3(d.pos.ry));
+    };
     const carry = () => { cb.carry({ k: held.kind, from: held.from, s: held.slot, p: [held.goal.x, held.goal.y, held.goal.z] }); };
     const dragMove = (p) => {
       ray(p);
@@ -3722,7 +3808,7 @@
       ptrs.set(e.pointerId, { x: p.x, y: p.y });
       interacted = true;
       justDragged = false;
-      if (camBusy || mode === "drag") return;
+      if (camBusy || mode === "drag" || mode === "gift") return;
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; return; }
       if (ptrs.size > 2) return;
       const panBtn = e.button === 1 || e.button === 2 || e.shiftKey;
@@ -3737,6 +3823,12 @@
           dragMove(p);
           return;
         }
+        if (pickMine(p)) {
+          giftDrag = { pid: e.pointerId, ry: mineG.to.ry, pos: null, base: Array.from(layout(recsNow).values()) };
+          mode = "gift";
+          cb.drag("gift");
+          return;
+        }
       }
       mode = panBtn ? "pan" : "orbit";
       last = { x: p.x, y: p.y };
@@ -3746,6 +3838,7 @@
       if (!ptrs.has(e.pointerId)) return;
       ptrs.set(e.pointerId, { x: p.x, y: p.y });
       if (mode === "drag") { if (e.pointerId === held.pid) dragMove(p); return; }
+      if (mode === "gift") { if (e.pointerId === giftDrag.pid) giftDrag.pos = giftAt(p) || giftDrag.pos; return; }
       if (camBusy) return;
       if (mode === "pinch" && ptrs.size >= 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -3763,6 +3856,7 @@
     st.up = (p, e) => {
       ptrs.delete(e.pointerId);
       if (mode === "drag") { if (e.pointerId === held.pid) dragEnd(e.type === "pointercancel"); return; }
+      if (mode === "gift") { if (e.pointerId === giftDrag.pid) giftEnd(e.type === "pointercancel"); return; }
       if (mode === "pinch") { if (ptrs.size === 1) { const v = [...ptrs.values()][0]; last = { x: v.x, y: v.y }; mode = "orbit"; vel = 0; } else if (!ptrs.size) mode = null; return; }
       if (!ptrs.size) mode = null;
     };
@@ -3786,7 +3880,7 @@
     };
     st.dragTo = (cx, cy) => { if (mode === "drag" && held.pid === "ext") dragMove(toP(cx, cy)); };
     st.dragDrop = (cx, cy, cancel) => { if (mode === "drag" && held.pid === "ext") { dragMove(toP(cx, cy)); dragEnd(!!cancel); } };
-    st.busy = () => !!held.g || wrapping;
+    st.busy = () => !!held.g || wrapping || !!giftDrag;
     st.ownCount = () => own.size;
     st.freeCount = () => { let n = 0; for (let i = 0; i < cap; i++) if (!blocked(i)) n++; return n; };
     st.unplace = (slot) => { removeDecor(slot); own.delete(slot); updateHalo(); };
@@ -3862,6 +3956,7 @@
       if (st.starred) return;
       st.starred = true;
       if (held.g) dragEnd(true);
+      if (giftDrag) giftEnd(true);
       if (wrapping) st.endWrap(false);
       ghosts.forEach((gh) => dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }));
       camTo({ yaw: 0, pitch: .08, zoom: 1, target: [0, yt - .1, 0], fitW: 1.6, fitH: 1.9, lift: 0 }, 1.6);
@@ -3903,6 +3998,7 @@
       if (hintPts.visible) hintPts.material.opacity = .45 + .35 * Math.sin(tm * 4);
       haloPts.material.opacity = .35 + .3 * Math.sin(tm * 3);
       if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = Math.sin(tm * 6) * .15; }
+      if (giftDrag && giftDrag.pos && mineG) { spot.set(giftDrag.pos.x, giftDrag.pos.y + .06, giftDrag.pos.z); mineG.g.position.lerp(spot, 1 - Math.pow(.0005, dt)); }
       const nowMs = performance.now();
       ghosts.forEach((gh) => {
         if (nowMs - gh.last > 30000) { dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }); return; }
@@ -4155,6 +4251,12 @@
       release: () => { carried = room.release(); },
       dropped: () => { room.handEnd("cancel", -1, carried); syncStage(); paint(); },
       settled: () => syncStage(),
+      giftMoved: async (x, z, ry) => {
+        const r = await save("move_present", { x, z, ry });
+        if (r && !r.error) { room.send("present", {}); return; }
+        if (r && r.error === "star") runStar();
+        if (r) refresh();
+      },
       placed: async (k, slot) => {
         const had = carried;
         paint();
@@ -4231,7 +4333,7 @@
     async function leavePresent() {
       if (!wrapping) return;
       $("wrapOk").disabled = true;
-      const r = await save("leave_present", { paper: wrapW[0], ribbon: wrapW[1] });
+      const r = await save("leave_present", Object.assign({ paper: wrapW[0], ribbon: wrapW[1] }, st ? st.wrapSpot() : {}));
       $("wrapOk").disabled = false;
       if (!r) return;
       if (!r.error) {
