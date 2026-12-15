@@ -198,44 +198,34 @@ as $$
   select valid_tz.tz is not null and exists (select 1 from pg_timezone_names z where z.name = valid_tz.tz);
 $$;
 
-create or replace function public.reveal_info(gid uuid)
+drop function if exists public.reveal_info(uuid);
+
+create or replace function public.star_info(gid uuid)
 returns jsonb
-language plpgsql
+language sql
 stable
 as $$
-declare
-  gm public.games;
-  nw timestamptz := public.tree_now();
-  today date;
-  eve date;
-  ph text;
-begin
-  select g.* into gm from public.games g where g.id = reveal_info.gid;
-  if gm.id is null or gm.tree_cap is null or gm.reveal_at is null then
-    return null;
-  end if;
-  today := (nw at time zone gm.tz)::date;
-  eve := ((gm.reveal_at - interval '1 second') at time zone gm.tz)::date;
-  if gm.star_at is not null and nw >= gm.star_at then
-    ph := 'starred';
-  elsif gm.star_at is not null then
-    ph := 'set';
-  elsif today >= eve then
-    ph := 'due';
-  else
-    ph := 'scheduled';
-  end if;
-  return jsonb_build_object(
-    'at', gm.reveal_at,
-    'date', to_char(gm.reveal_at at time zone gm.tz, 'YYYY-MM-DD'),
-    'time', to_char(gm.reveal_at at time zone gm.tz, 'HH24:MI'),
-    'eve', to_char(eve, 'YYYY-MM-DD'),
-    'phase', ph,
-    'missed', ph = 'due' and nw >= gm.reveal_at,
-    'how', case when ph = 'set' then case when gm.star_at = gm.reveal_at then 'confirmed' else 'started' end end,
-    'star_at', gm.star_at
-  );
-end;
+  select jsonb_build_object(
+    'starred', g.star_at is not null and public.tree_now() >= g.star_at,
+    'star_at', g.star_at,
+    'presents', (select count(*) from public.presents pr where pr.game_id = g.id),
+    'people', (select count(*) from public.people p where p.game_id = g.id)
+  )
+  from public.games g where g.id = star_info.gid and g.drawn_at is not null;
+$$;
+
+create or replace function public.maybe_star(gid uuid)
+returns void
+language sql
+volatile
+as $$
+  update public.games g set star_at = public.tree_now() + interval '5 seconds'
+  where g.id = maybe_star.gid and g.star_at is null and g.drawn_at is not null and g.tree_cap is not null
+    and exists (select 1 from public.people p where p.game_id = g.id)
+    and not exists (
+      select 1 from public.people p
+      where p.game_id = g.id and not exists (select 1 from public.presents pr where pr.person_id = p.id)
+    );
 $$;
 
 create or replace function public.clear_draw(gid uuid)
@@ -245,7 +235,7 @@ volatile
 as $$
   update public.people p set recipient_id = null, opened_at = null where p.game_id = clear_draw.gid;
   update public.games g set drawn_at = null where g.id = clear_draw.gid;
-  update public.games g set star_at = null where g.id = clear_draw.gid and g.star_at > public.tree_now() + interval '60 seconds';
+  update public.games g set star_at = null where g.id = clear_draw.gid and g.star_at > public.tree_now();
 $$;
 
 create or replace function public.is_drawn(gid uuid)
@@ -280,7 +270,7 @@ as $$
       join public.people pa on pa.id = r.a
       join public.people pb on pb.id = r.b
       where r.game_id = g.id), '[]'::jsonb),
-    'reveal', public.reveal_info(g.id)
+    'star', public.star_info(g.id)
   )
   from public.games g
   where g.id = game_payload.gid;
@@ -768,14 +758,12 @@ declare
   gm public.games;
   nw timestamptz := public.tree_now();
   today date;
-  rv jsonb;
   starred boolean;
   mine jsonb;
 begin
   select g.* into gm from public.games g where g.id = tree_payload.gid;
   today := (nw at time zone gm.tz)::date;
-  rv := public.reveal_info(gm.id);
-  starred := coalesce(rv->>'phase' = 'starred', false);
+  starred := gm.star_at is not null and nw >= gm.star_at;
   select coalesce(jsonb_agg(d.spot order by d.spot), '[]'::jsonb) into mine
   from public.decorations d
   where d.game_id = gm.id and tree_payload.pid is not null and d.person_id = tree_payload.pid and d.day = today;
@@ -787,17 +775,16 @@ begin
     'people', (select count(*) from public.people p where p.game_id = gm.id),
     'cap', gm.tree_cap,
     'day', today - gm.tree_from + 1,
-    'days', greatest(1, ceil(extract(epoch from gm.reveal_at - (gm.tree_from::timestamp at time zone gm.tz)) / 86400)::int),
     'now', nw,
     'today', to_char(today, 'YYYY-MM-DD'),
     'day_end', (today + 1)::timestamp at time zone gm.tz,
-    'reveal', rv,
+    'star_at', gm.star_at,
     'starred', starred,
     'decor', coalesce((
       select jsonb_agg(jsonb_build_array(d.kind, d.spot) order by d.spot)
       from public.decorations d where d.game_id = gm.id), '[]'::jsonb),
     'mine', mine,
-    'left', case when starred or tree_payload.pid is null then 0 else greatest(0, 3 - jsonb_array_length(mine)) end,
+    'left', case when tree_payload.pid is null then 0 else greatest(0, 3 - jsonb_array_length(mine)) end,
     'presents', coalesce((
       select jsonb_agg(jsonb_build_array(o.paper, o.ribbon, o.x, o.z, o.ry, o.rk, o.neg) order by o.rk)
       from (
@@ -911,9 +898,6 @@ begin
     perform public.size_tree(gid, null);
     select g.* into gm from public.games g where g.id = gid;
   end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
   today := (public.tree_now() at time zone gm.tz)::date;
   if (select count(*) from public.decorations d where d.game_id = gid and d.person_id = pid and d.day = today) >= 3 then
     return jsonb_build_object('error', 'limit');
@@ -947,9 +931,6 @@ begin
   select g.* into gm from public.games g where g.id = gid for update;
   if gm.drawn_at is null or gm.tree_cap is null then
     return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
   end if;
   today := (public.tree_now() at time zone gm.tz)::date;
   if not exists (
@@ -986,9 +967,6 @@ begin
   select g.* into gm from public.games g where g.id = gid for update;
   if gm.drawn_at is null or gm.tree_cap is null then
     return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
   end if;
   today := (public.tree_now() at time zone gm.tz)::date;
   delete from public.decorations d
@@ -1030,14 +1008,12 @@ begin
   if gm.drawn_at is null or gm.tree_cap is null then
     return jsonb_build_object('error', 'not_drawn');
   end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
   if exists (select 1 from public.presents pr where pr.person_id = pid) then
     return jsonb_build_object('error', 'exists');
   end if;
   insert into public.presents (person_id, game_id, paper, ribbon, x, z, ry, neg)
   values (pid, gid, leave_present.paper, leave_present.ribbon, leave_present.x, leave_present.z, leave_present.ry, coalesce(leave_present.neg, false));
+  perform public.maybe_star(gid);
   return public.tree_payload(gid, pid);
 end;
 $$;
@@ -1064,9 +1040,6 @@ begin
   select g.* into gm from public.games g where g.id = gid for update;
   if gm.drawn_at is null or gm.tree_cap is null then
     return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
   end if;
   update public.presents pr
   set x = move_present.x, z = move_present.z, ry = move_present.ry, moved_at = now()
@@ -1101,9 +1074,6 @@ begin
   if gm.drawn_at is null or gm.tree_cap is null then
     return jsonb_build_object('error', 'not_drawn');
   end if;
-  if gm.star_at is not null and public.tree_now() >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
   update public.presents pr
   set paper = rewrap_present.paper, ribbon = rewrap_present.ribbon, neg = coalesce(rewrap_present.neg, false)
   where pr.person_id = pid;
@@ -1114,119 +1084,9 @@ begin
 end;
 $$;
 
-create or replace function public.schedule_reveal(admin_key text, date text, "time" text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  gid uuid;
-  gm public.games;
-  nw timestamptz := public.tree_now();
-  mo timestamptz;
-begin
-  if schedule_reveal.date is null or schedule_reveal.date !~ '^\d{4}-\d{2}-\d{2}$'
-    or schedule_reveal.time is null or schedule_reveal.time !~ '^\d{2}:\d{2}$' then
-    raise exception 'invalid moment';
-  end if;
-  gid := public.lock_game(schedule_reveal.admin_key);
-  if gid is null then
-    return jsonb_build_object('error', 'not_found');
-  end if;
-  select g.* into gm from public.games g where g.id = gid;
-  if gm.drawn_at is null then
-    return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.tree_cap is null then
-    perform public.size_tree(gid, null);
-    select g.* into gm from public.games g where g.id = gid;
-  end if;
-  if gm.star_at is not null and nw >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
-  if gm.star_at is not null and gm.star_at - nw < interval '60 seconds' then
-    return jsonb_build_object('error', 'locked');
-  end if;
-  mo := (schedule_reveal.date || ' ' || schedule_reveal.time)::timestamp at time zone gm.tz;
-  if mo <= nw then
-    return jsonb_build_object('error', 'past');
-  end if;
-  if (mo at time zone gm.tz)::date > (nw at time zone gm.tz)::date + 60 then
-    return jsonb_build_object('error', 'too_far');
-  end if;
-  update public.games g set reveal_at = mo, star_at = mo where g.id = gid;
-  perform public.size_tree(gid, null);
-  return public.tree_payload(gid, null);
-end;
-$$;
-
-create or replace function public.confirm_reveal(admin_key text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  gid uuid := public.lock_game(confirm_reveal.admin_key);
-  gm public.games;
-  nw timestamptz := public.tree_now();
-begin
-  if gid is null then
-    return jsonb_build_object('error', 'not_found');
-  end if;
-  select g.* into gm from public.games g where g.id = gid;
-  if gm.drawn_at is null then
-    return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.tree_cap is null then
-    perform public.size_tree(gid, null);
-    select g.* into gm from public.games g where g.id = gid;
-  end if;
-  if gm.star_at is not null and nw >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
-  if nw >= gm.reveal_at then
-    return jsonb_build_object('error', 'past');
-  end if;
-  if gm.star_at is null then
-    update public.games g set star_at = g.reveal_at where g.id = gid;
-  end if;
-  return public.tree_payload(gid, null);
-end;
-$$;
-
-create or replace function public.start_reveal(admin_key text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  gid uuid := public.lock_game(start_reveal.admin_key);
-  gm public.games;
-  nw timestamptz := public.tree_now();
-begin
-  if gid is null then
-    return jsonb_build_object('error', 'not_found');
-  end if;
-  select g.* into gm from public.games g where g.id = gid;
-  if gm.drawn_at is null then
-    return jsonb_build_object('error', 'not_drawn');
-  end if;
-  if gm.tree_cap is null then
-    perform public.size_tree(gid, null);
-    select g.* into gm from public.games g where g.id = gid;
-  end if;
-  if gm.star_at is not null and nw >= gm.star_at then
-    return jsonb_build_object('error', 'star');
-  end if;
-  if gm.star_at is null or gm.star_at - nw > interval '10 seconds' then
-    update public.games g set star_at = nw + interval '10 seconds' where g.id = gid;
-  end if;
-  return public.tree_payload(gid, null);
-end;
-$$;
+drop function if exists public.schedule_reveal(text, text, text);
+drop function if exists public.confirm_reveal(text);
+drop function if exists public.start_reveal(text);
 
 revoke execute on function public.new_key() from public, anon, authenticated;
 revoke execute on function public.trim_name(text) from public, anon, authenticated;
@@ -1237,7 +1097,8 @@ revoke execute on function public.is_drawn(uuid) from public, anon, authenticate
 revoke execute on function public.game_payload(uuid) from public, anon, authenticated;
 revoke execute on function public.tree_now() from public, anon, authenticated;
 revoke execute on function public.valid_tz(text) from public, anon, authenticated;
-revoke execute on function public.reveal_info(uuid) from public, anon, authenticated;
+revoke execute on function public.star_info(uuid) from public, anon, authenticated;
+revoke execute on function public.maybe_star(uuid) from public, anon, authenticated;
 revoke execute on function public.size_tree(uuid, text) from public, anon, authenticated;
 revoke execute on function public.tree_payload(uuid, uuid) from public, anon, authenticated;
 
@@ -1264,9 +1125,6 @@ revoke execute on function public.remove_decoration(text, int) from public;
 revoke execute on function public.leave_present(text, int, int, real, real, real, boolean) from public;
 revoke execute on function public.move_present(text, real, real, real) from public;
 revoke execute on function public.rewrap_present(text, int, int, boolean) from public;
-revoke execute on function public.schedule_reveal(text, text, text) from public;
-revoke execute on function public.confirm_reveal(text) from public;
-revoke execute on function public.start_reveal(text) from public;
 
 grant execute on function public.create_game(text, jsonb, text) to anon, authenticated;
 grant execute on function public.get_game(text) to anon, authenticated;
@@ -1291,9 +1149,6 @@ grant execute on function public.remove_decoration(text, int) to anon, authentic
 grant execute on function public.leave_present(text, int, int, real, real, real, boolean) to anon, authenticated;
 grant execute on function public.move_present(text, real, real, real) to anon, authenticated;
 grant execute on function public.rewrap_present(text, int, int, boolean) to anon, authenticated;
-grant execute on function public.schedule_reveal(text, text, text) to anon, authenticated;
-grant execute on function public.confirm_reveal(text) to anon, authenticated;
-grant execute on function public.start_reveal(text) to anon, authenticated;
 
 drop function if exists public.draw_names(text);
 
@@ -1427,6 +1282,7 @@ begin
   where p.id = ids[m.i];
   perform public.size_tree(gid, draw_names.tz);
   update public.games g2 set drawn_at = now() where g2.id = gid;
+  perform public.maybe_star(gid);
   return public.game_payload(gid);
 end;
 $$;

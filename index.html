@@ -199,6 +199,7 @@
   [data-ico="chat"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 11.6a8.5 8.5 0 0 1-12.4 7.6L3 21l1.8-4.9A8.5 8.5 0 1 1 20.5 11.6z'/%3E%3Cpath d='M9 9.5c0 3 2.5 5.5 5.5 5.5'/%3E%3C/svg%3E"); }
   [data-ico="copy"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5'/%3E%3C/svg%3E"); }
   [data-ico="link"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+  [data-ico="edit"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5l4 4L8 20H4v-4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E"); }
   [data-ico="dice"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4.5'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='8.2' cy='8.2' r='1.7'/%3E%3Ccircle cx='12' cy='12' r='1.7'/%3E%3Ccircle cx='15.8' cy='15.8' r='1.7'/%3E%3C/g%3E%3C/svg%3E"); }
   [data-ico="send"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.5 2.5L10.5 13.5M21.5 2.5l-7 19-4-8-8-4z'/%3E%3C/svg%3E"); }
   [data-ico="tree"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l4.5 6h-2.5l4 5.5h-2.5l4 5.5H4.5l4-5.5H6l4-5.5H7.5z'/%3E%3Cpath d='M12 19.5v2.5'/%3E%3C/svg%3E"); }
@@ -429,7 +430,7 @@
     background: linear-gradient(rgba(var(--t-sheet),0), rgba(var(--t-sheet),.94) 30%);
     display: grid; gap: 10px; transition: opacity .5s, transform .5s;
   }
-  #treeView .t-root.star #tSheet { opacity: 0; transform: translateY(30px); pointer-events: none; }
+  #treeView .t-root.starring #tSheet { opacity: 0; transform: translateY(30px); pointer-events: none; }
   #treeView .t-row { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
   #treeView .t-day, #treeView .t-sublabel { font: 800 11px/1.3 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--t-mute); }
   #treeView .t-sublabel { margin: 0; padding: 0 4px; }
@@ -502,14 +503,6 @@
   }
   #treeView .t-box.closed .t-box-lid { display: block; }
   #treeView .t-root.nogl-mode .t-cam, #treeView .t-root.nogl-mode .t-box { display: none; }
-  #treeView .t-rev { display: grid; gap: 10px; border-top: 2px dashed var(--t-line); padding: 12px 4px 0; }
-  #treeView .t-rev p { margin: 0; font: 700 13.5px/1.4 var(--body); }
-  #treeView .t-rev-btns { display: grid; gap: 8px; }
-  #treeView .t-rev form { display: grid; gap: 10px; }
-  #treeView .t-rev label { margin: 0; color: var(--t-mute); font: 800 11px/1.3 var(--body); letter-spacing: .14em; text-transform: uppercase; display: grid; gap: 6px; }
-  #treeView .t-rev input { border-width: 2.5px; border-radius: 12px; padding: 8px 10px; font-size: 16px; color-scheme: light; }
-  #treeView .t-err { color: #a3170b; }
-  #treeView .t-note { color: var(--t-mute); font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -537,10 +530,11 @@
 
   <section id="setupView" class="hidden">
     <div class="orgtop">
-      <a class="back" href="./" data-i18n-aria="homeBackAria">←</a>
-      <div><p class="kicker" data-i18n="orgKicker"></p><h2 class="h" id="orgTitle"></h2></div>
+      <a class="back" id="orgBack" href="./" data-i18n-aria="homeBackAria">←</a>
+      <div><p class="kicker" id="orgKicker" data-i18n="orgKicker"></p><h2 class="h" id="orgTitle"></h2></div>
     </div>
     <div class="stage pile" id="pileStage"><span class="pill" id="pileCount"></span></div>
+    <div class="notice hidden" id="editNote" data-i18n="editNote"></div>
 
     <div class="card" id="orgCard">
       <h2 data-ico="key" data-i18n="orgLinkTitle"></h2>
@@ -552,7 +546,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="evCard">
       <h2><span class="step">1</span> <span data-i18n="evTitle"></span></h2>
       <p class="hint" data-i18n="evHint"></p>
       <label for="evName" data-i18n="evName"></label>
@@ -589,7 +583,7 @@
       <p class="count" id="joinCount"></p>
     </div>
 
-    <div class="card">
+    <div class="card" id="peopleCard">
       <h2><span class="step s3">3</span> <span data-i18n="peopleTitle"></span></h2>
       <p class="hint" data-i18n="peopleHint"></p>
       <form class="row" id="addForm" autocomplete="off">
@@ -607,10 +601,11 @@
       <div class="error hidden" id="drawError"></div>
       <button type="button" class="big tree-btn hidden" id="treeBtn" data-ico="tree" data-i18n="treeOrgOpen"></button>
       <p class="hidden" id="revealLine"></p>
+      <button type="button" class="big ghost hidden" id="editBtn" data-ico="edit" data-i18n="editBtn"></button>
     </div>
     <button type="button" class="reset hidden" id="cancelBtn" data-i18n="cancelDraw"></button>
     <button type="button" class="reset" id="deleteBtn" data-i18n="deleteGame"></button>
-    <a class="home-link" href="./" data-i18n="homeBack"></a>
+    <a class="home-link" id="orgHome" href="./" data-i18n="homeBack"></a>
   </section>
 
   <section id="resultsView" class="hidden">
@@ -621,7 +616,6 @@
       <ul class="links" id="linkList"></ul>
       <div class="actions-bottom">
         <button type="button" class="ghost" id="backBtn" data-i18n="back"></button>
-        <button type="button" class="hidden" id="redrawBtn" data-ico="dice" data-i18n="redraw"></button>
       </div>
     </div>
   </section>
@@ -745,26 +739,6 @@
         <div class="t-sheet" id="tSheet">
           <div class="t-row"><span class="t-day" id="tDay"></span><span class="t-pips" id="tPips" role="img" data-i18n-aria="treePipsAria"><i></i><i></i><i></i></span></div>
           <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button><button type="button" class="t-mini hidden" id="treeEdit" data-i18n="treeEdit"></button></div>
-          <div class="t-rev hidden" id="tRev">
-            <p id="tRevText"></p>
-            <div class="t-rev-btns" id="tRevBtns">
-              <button type="button" class="t-btn" id="revConfirm"></button>
-              <button type="button" class="t-btn ghost" id="revStart" data-i18n="revStartBtn"></button>
-              <button type="button" class="t-btn ghost" id="revChange" data-i18n="revChangeBtn"></button>
-            </div>
-            <form id="revForm" class="hidden" autocomplete="off" novalidate>
-              <div class="t-row2">
-                <label><span data-i18n="revDate"></span><input type="date" id="revDate" required></label>
-                <label><span data-i18n="revTime"></span><input type="time" id="revTime" required></label>
-              </div>
-              <p class="t-note hidden" id="revTz"></p>
-              <p class="t-err hidden" id="revErr" role="alert"></p>
-              <div class="t-row2">
-                <button type="button" class="t-btn ghost" id="revCancel" data-i18n="revCancel"></button>
-                <button type="submit" class="t-btn" id="revSave" data-i18n="revSave"></button>
-              </div>
-            </form>
-          </div>
         </div>
         <div class="t-sheet hidden" id="tWrap">
           <p class="t-hint" id="tWrapHint" data-i18n="treeWrapHint"></p>
@@ -805,6 +779,7 @@
   const $ = (id) => document.getElementById(id);
   const LANG_KEY = "secret-santa-lang";
   const GAMES_KEY = "secret-santa-games-v1";
+  const STARS_KEY = "secret-santa-stars-v1";
   const MINE_KEY = "secret-santa-mine-v1";
   const OBF_KEY = "ho-ho-ho-merry-xmas";
   const API_URL = "https://fonjfgmtmyqekczyhnkp.supabase.co";
@@ -916,8 +891,8 @@
       demoWish3: "Una planta pequeña para el escritorio",
       demo5T: "El árbol compartido",
       demo5: "Después del sorteo, todos decoran el mismo árbol: tres adornos al día, viendo las manos de los demás en vivo. Cada uno deja un regalo anónimo debajo.",
-      demo5Btn: "Subir la estrella",
-      demo5Star: "Quien organiza programa la gran revelación o la empieza cuando quiera, y la estrella sube para todos a la vez.",
+      demo5Btn: "Dejar el último regalo",
+      demo5Star: "Cuando todos dejaron su regalo, la estrella sube para todos a la vez. Y se puede seguir decorando.",
       demo6T: "Te toca a ti",
       demo6: "Sin cuentas ni apps: todo pasa en el navegador, desde un link.",
       createFailed: "No se pudo crear. Revisa tu conexión e intenta de nuevo.",
@@ -927,6 +902,11 @@
       forget: (n) => `Quitar ${n} de esta lista`,
       confirmForget: (n) => `¿Quitar "${n}" de esta lista? No se borra: puedes volver a abrirlo con su link de organizador.`,
       orgKicker: "Organizas",
+      editBtn: "Editar personas o volver a sortear",
+      editKicker: "Editar el grupo",
+      editNote: "Agregar o quitar personas anula el sorteo, y habrá que sortear de nuevo. Las pistas de regalo se pueden cambiar sin anularlo.",
+      editDone: "Listo, volver al grupo",
+      editBackAria: "Volver al grupo",
       pileCount: (n) => (n === 1 ? "1 regalo en la pila" : `${n} regalos en la pila`),
       orgLinkTitle: "Tu link de organizador",
       orgNoShare: "No compartas este link",
@@ -948,6 +928,8 @@
       homeBack: "← Tus grupos",
       homeBackAria: "Volver al inicio",
       confirmDelete: "Esto borra el amigo secreto para todos: participantes, reglas, sorteo y listas de deseos. Los links dejarán de funcionar. ¿Borrar?",
+      confirmRemove: (n) => `¿Quitar a ${n}? Su link personal dejará de funcionar. Esto no se puede deshacer.`,
+      confirmRemoveWish: (n) => `¿Quitar a ${n}? Su lista de deseos se borrará para siempre y su link personal dejará de funcionar. Aunque vuelvas a agregarle, tendrá que escribir su lista de nuevo. Esto no se puede deshacer.`,
       confirmChangeDrawn: "Esto anula el sorteo y tendrás que volver a sortear. Los links personales siguen siendo los mismos. ¿Continuar?",
       confirmChangeOpened: (list) => `Ya abrieron su link: ${list}. Esto anula el sorteo y perderán a quién les tocó; tendrás que volver a sortear. ¿Continuar?`,
       confirmRedrawOpened: (list) => `Ya abrieron su link: ${list}. Si vuelves a sortear, verán a otra persona. ¿Sortear de nuevo?`,
@@ -963,7 +945,8 @@
       retry: "Reintentar",
       notFoundOrgTitle: "No encontramos este amigo secreto",
       notFoundOrgHint: "Puede que el link esté incompleto o que el amigo secreto se haya borrado.",
-      notDrawnSame: "Todavía no se revuelve la pila. Vuelve a este mismo link después del sorteo para ver a quién le regalas.",
+      notDrawnSame: "Todavía no se revuelve la pila. Cuando se sortee, tu caja aparecerá aquí mismo: puedes dejar esta página abierta o volver más tarde a este link.",
+      drawnLive: "¡Ya se sorteó! Agita tu caja para ver a quién le regalas.",
       notFoundMeTitle: "Este link ya no funciona",
       notFoundMeHint: "Puede que te hayan quitado del amigo secreto, o que se haya borrado. Pregúntale a quien organiza.",
       notFoundJoinTitle: "Este link de grupo no funciona",
@@ -991,10 +974,7 @@
       treeBackOrg: "← Organizar",
       treeKicker: (e) => `El árbol · ${e}`,
       treeKickerGeneric: "El árbol",
-      treeUntil: "para que suba la estrella",
-      treeDay: (d, D) => `Día ${d} de ${D}`,
-      treeDayLate: (d) => `Día ${d}`,
-      treeXmas: "Navidad",
+      treeDay: (d) => `Día ${d}`,
       treePipsAria: "Adornos que te quedan hoy",
       treeSameSpot: "Arrástralo a otro lugar del árbol, o a la caja para quitarlo.",
       treeToBox: "Para quitarlo, suéltalo en la caja.",
@@ -1007,7 +987,11 @@
       treeZoomIn: "Acercar",
       treeZoomOut: "Alejar",
       treeRecenter: "Recentrar la vista",
-      treeGifts: (n, m) => `${n} de ${m} regalos bajo el árbol`,
+      treeGoalLabel: "regalos bajo el árbol",
+      treeGoalHint: "Cuando todos dejen su regalo, sube la estrella.",
+      treeStarSoon: "¡Están todos! Ahí viene la estrella…",
+      treeMineIn: "Tu regalo ya está bajo el árbol.",
+      treeMineMissing: "Todavía no dejas tu regalo.",
       treeBought: "Ya compré mi regalo",
       treeWrapHint: "Envuelve tu regalo y déjalo bajo el árbol. Nadie sabrá cuál es el tuyo.",
       treePaper: "Papel",
@@ -1025,34 +1009,13 @@
       treeRewrapOk: "Guardar el envoltorio",
       treeRewrapDone: "Listo, tu regalo tiene envoltorio nuevo.",
       treeMerry: "Feliz Navidad",
-      treeOpenGifts: "Ya pueden abrir los regalos",
+      treeOpenGifts: "Todos dejaron su regalo",
+      starSetupProgress: (n, m) => `El árbol: ${n} de ${m} regalos. La estrella sube cuando estén todos.`,
+      starSetupDone: "El árbol: la estrella ya subió.",
       treeNoGL: "Este navegador no puede mostrar el árbol en 3D. Igual puedes dejar tu regalo.",
       treeNoGLOrg: "Este navegador no puede mostrar el árbol en 3D.",
       treeGoneTitle: "El árbol no está disponible",
       treeGoneHint: "Se anuló el sorteo. El árbol vuelve, con todo lo colgado, cuando se sortee de nuevo.",
-      revAt: (d, tm) => `${d}, ${tm}`,
-      revWaiting: "La estrella espera a quien organiza.",
-      revStarting: "¡La estrella está subiendo!",
-      revOrgScheduled: (d, tm) => `Fecha propuesta: el ${d} a las ${tm}. Confírmala para que la estrella suba sola, o empieza cuando quieras.`,
-      revOrgDue: (tm) => `Hoy a las ${tm}. Confírmala para que la estrella suba sola, o empieza cuando quieras.`,
-      revOrgMissed: (tm) => `Eran las ${tm} y no se confirmó. La estrella espera.`,
-      revOrgConfirmed: (d, tm) => `Programada: la estrella sube sola el ${d} a las ${tm} para todos los que tengan el árbol abierto.`,
-      revConfirmBtn: (tm) => `Confirmar las ${tm}`,
-      revStartBtn: "Empezar ahora",
-      revChangeBtn: "Cambiar fecha y hora",
-      revDate: "Fecha",
-      revTime: "Hora",
-      revSave: "Guardar",
-      revCancel: "Cancelar",
-      revTzNote: (z) => `Hora de ${z}`,
-      revConfirmStart: "¿Empezar ahora? La estrella sube en 10 segundos para todos los que tengan el árbol abierto.",
-      revPast: "Esa hora ya pasó. Elige una más adelante o empieza ahora.",
-      revTooFar: "Elige una fecha dentro de los próximos 60 días.",
-      revLocked: "Ya está por empezar; no se puede cambiar.",
-      revSetupLine: (d, tm) => `El árbol: fecha propuesta el ${d} a las ${tm}. Ábrelo para confirmarla, cambiarla o empezar ya.`,
-      revSetupDue: (tm) => `Hoy es la gran revelación, programada para las ${tm}. Abre el árbol para confirmar la hora.`,
-      revSetupConfirmed: (d, tm) => `El árbol: la estrella sube sola el ${d} a las ${tm}.`,
-      revSetupStarred: "El árbol: la estrella ya subió.",
       ornRed: "Bola roja",
       ornGold: "Bola amarilla",
       ornBlue: "Bola azul",
@@ -1245,8 +1208,8 @@
       demoWish3: "A small desk plant",
       demo5T: "The shared tree",
       demo5: "After the draw, everyone decorates the same tree: three decorations a day, seeing each other's hands live. Each person leaves an anonymous present under it.",
-      demo5Btn: "Raise the star",
-      demo5Star: "The organizer schedules the big reveal or starts it whenever they like, and the star goes up for everyone at once.",
+      demo5Btn: "Leave the last present",
+      demo5Star: "Once everyone has left their present, the star goes up for everyone at once. And decorating can go on.",
       demo6T: "Your turn",
       demo6: "No accounts, no apps: everything happens in the browser, from a link.",
       createFailed: "Couldn't create it. Check your connection and try again.",
@@ -1256,6 +1219,11 @@
       forget: (n) => `Remove ${n} from this list`,
       confirmForget: (n) => `Remove "${n}" from this list? It isn't deleted: you can still open it with its organizer link.`,
       orgKicker: "You're organizing",
+      editBtn: "Edit people or redraw",
+      editKicker: "Editing the group",
+      editNote: "Adding or removing people cancels the draw, and you'll need to draw again. Gift hints can change without cancelling it.",
+      editDone: "Done, back to the group",
+      editBackAria: "Back to the group",
       pileCount: (n) => (n === 1 ? "1 present in the pile" : `${n} presents in the pile`),
       orgLinkTitle: "Your organizer link",
       orgNoShare: "Do not share this link",
@@ -1277,6 +1245,8 @@
       homeBack: "← Your groups",
       homeBackAria: "Back to home",
       confirmDelete: "This deletes the Secret Santa for everyone: people, rules, draw and wishlists. Every link will stop working. Delete it?",
+      confirmRemove: (n) => `Remove ${n}? Their personal link will stop working. This can't be undone.`,
+      confirmRemoveWish: (n) => `Remove ${n}? Their wishlist will be deleted for good and their personal link will stop working. Even if you add them back, they'll have to write their list again. This can't be undone.`,
       confirmChangeDrawn: "This cancels the draw, so you'll need to draw again. Personal links stay the same. Continue?",
       confirmChangeOpened: (list) => `Already opened their link: ${list}. This cancels the draw and they'll lose who they got; you'll need to draw again. Continue?`,
       confirmRedrawOpened: (list) => `Already opened their link: ${list}. If you redraw, they'll see someone new. Redraw?`,
@@ -1292,7 +1262,8 @@
       retry: "Retry",
       notFoundOrgTitle: "We couldn't find this Secret Santa",
       notFoundOrgHint: "The link may be incomplete, or the Secret Santa was deleted.",
-      notDrawnSame: "The pile hasn't been shuffled yet. Come back to this same link after the draw to see who you're gifting.",
+      notDrawnSame: "The pile hasn't been shuffled yet. When it is, your box will show up right here: keep this page open or come back to this link later.",
+      drawnLive: "The draw just happened! Shake your box to see who you're gifting.",
       notFoundMeTitle: "This link doesn't work anymore",
       notFoundMeHint: "You may have been removed, or the Secret Santa was deleted. Ask the organizer.",
       notFoundJoinTitle: "This group link doesn't work",
@@ -1320,10 +1291,7 @@
       treeBackOrg: "← Organizer",
       treeKicker: (e) => `The tree · ${e}`,
       treeKickerGeneric: "The tree",
-      treeUntil: "until the star goes up",
-      treeDay: (d, D) => `Day ${d} of ${D}`,
-      treeDayLate: (d) => `Day ${d}`,
-      treeXmas: "Christmas",
+      treeDay: (d) => `Day ${d}`,
       treePipsAria: "Decorations you have left today",
       treeSameSpot: "Drag it to another spot on the tree, or to the box to take it down.",
       treeToBox: "To take it down, drop it in the box.",
@@ -1336,7 +1304,11 @@
       treeZoomIn: "Zoom in",
       treeZoomOut: "Zoom out",
       treeRecenter: "Recenter the view",
-      treeGifts: (n, m) => `${n} of ${m} presents under the tree`,
+      treeGoalLabel: "presents under the tree",
+      treeGoalHint: "When everyone has left their present, the star goes up.",
+      treeStarSoon: "Everyone's in! Here comes the star…",
+      treeMineIn: "Your present is under the tree.",
+      treeMineMissing: "You haven't left your present yet.",
       treeBought: "I've bought my present",
       treeWrapHint: "Wrap your present and leave it under the tree. Nobody will know which one is yours.",
       treePaper: "Paper",
@@ -1354,34 +1326,13 @@
       treeRewrapOk: "Save the wrapping",
       treeRewrapDone: "Done, your present has new wrapping.",
       treeMerry: "Merry Christmas",
-      treeOpenGifts: "Time to open the presents",
+      treeOpenGifts: "Everyone left their present",
+      starSetupProgress: (n, m) => `The tree: ${n} of ${m} presents. The star goes up when they're all in.`,
+      starSetupDone: "The tree: the star is up.",
       treeNoGL: "This browser can't show the tree in 3D. You can still leave your present.",
       treeNoGLOrg: "This browser can't show the tree in 3D.",
       treeGoneTitle: "The tree isn't available",
       treeGoneHint: "The draw was cancelled. The tree comes back, with everything on it, once names are drawn again.",
-      revAt: (d, tm) => `${d}, ${tm}`,
-      revWaiting: "The star is waiting for the organizer.",
-      revStarting: "The star is going up!",
-      revOrgScheduled: (d, tm) => `Proposed for ${d} at ${tm}. Confirm it so the star goes up by itself, or start whenever you like.`,
-      revOrgDue: (tm) => `Today at ${tm}. Confirm it so the star goes up by itself, or start whenever you like.`,
-      revOrgMissed: (tm) => `It was set for ${tm} and wasn't confirmed. The star is waiting.`,
-      revOrgConfirmed: (d, tm) => `Scheduled: the star goes up by itself on ${d} at ${tm} for everyone with the tree open.`,
-      revConfirmBtn: (tm) => `Confirm ${tm}`,
-      revStartBtn: "Start now",
-      revChangeBtn: "Change date and time",
-      revDate: "Date",
-      revTime: "Time",
-      revSave: "Save",
-      revCancel: "Cancel",
-      revTzNote: (z) => `Time in ${z}`,
-      revConfirmStart: "Start now? The star goes up in 10 seconds for everyone with the tree open.",
-      revPast: "That time has already passed. Pick a later one, or start now.",
-      revTooFar: "Pick a date within the next 60 days.",
-      revLocked: "It's about to start; it can't be changed.",
-      revSetupLine: (d, tm) => `The tree: proposed for ${d} at ${tm}. Open it to confirm, change it or start now.`,
-      revSetupDue: (tm) => `Today is the big reveal, scheduled for ${tm}. Open the tree to confirm the time.`,
-      revSetupConfirmed: (d, tm) => `The tree: the star goes up by itself on ${d} at ${tm}.`,
-      revSetupStarred: "The tree: the star is up.",
       ornRed: "Red bauble",
       ornGold: "Yellow bauble",
       ornBlue: "Blue bauble",
@@ -1775,12 +1726,32 @@
       render();
     });
 
+    let pollT = 0;
+    const poll = () => {
+      clearTimeout(pollT);
+      pollT = setTimeout(() => {
+        pollT = 0;
+        if (!me || me.drawn || document.visibilityState !== "visible") return;
+        load().finally(() => { if (!pollT && me && !me.drawn) poll(); });
+      }, 4000);
+    };
+
     const accept = (r) => {
       const changed = !me || me.drawn !== r.drawn || recipientId(me) !== recipientId(r);
+      const justDrawn = !!me && !me.drawn && r.drawn;
+      const pin = justDrawn && mine.busy() ? ($("myWish").contains(document.activeElement) ? document.activeElement : $("myWish")) : null;
+      const pinTop = pin ? pin.getBoundingClientRect().top : 0;
       me = r;
       $("rvTreeBtn").classList.toggle("hidden", !me.drawn);
       if (changed) reset();
       else render();
+      if (justDrawn) {
+        toast(t("drawnLive"));
+        if (pin) window.scrollBy(0, pin.getBoundingClientRect().top - pinTop);
+        else window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+      }
+      if (!me.drawn) poll();
+      else { clearTimeout(pollT); pollT = 0; }
     };
 
     const load = async () => {
@@ -2005,6 +1976,9 @@
         $("myWish").classList.remove("hidden");
         load();
       },
+      busy() {
+        return status === "wishDirty" || status === "wishSaving" || $("myWish").contains(document.activeElement);
+      },
       render() {
         $("myWishBudget").classList.toggle("hidden", !budget);
         if (budget) $("myWishBudget").textContent = t("myWishBudget", fmtBudget(budget));
@@ -2020,6 +1994,12 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
   }
 
+  const starSeen = (room) => (readJson(STARS_KEY) || []).includes(room);
+  function markStar(room) {
+    const list = (readJson(STARS_KEY) || []).filter((r) => r !== room);
+    list.push(room);
+    writeJson(STARS_KEY, list.slice(-50));
+  }
   function myGames() {
     const v = readJson(GAMES_KEY);
     return Array.isArray(v) ? v.filter((g) => g && typeof g.k === "string" && g.k) : [];
@@ -2178,8 +2158,9 @@
     render();
   }
 
-  function showOrganizer(adminKey) {
+  function showOrganizer(adminKey, opt) {
     document.querySelector("footer").classList.add("hidden");
+    const editMode = !!(opt && opt.edit);
     let game = null, pile = null;
     let seq = 0, applied = 0, gone = false, wired = false;
     let detailsTimer = 0, errorKey = "";
@@ -2340,7 +2321,12 @@
       left.append(name, badges);
       const del = document.createElement("button");
       del.className = "icon"; del.type = "button"; del.textContent = "✕";
-      del.onclick = () => guarded("remove_person", { person_id: id });
+      del.onclick = () => {
+        const p = game && game.people.find((x) => x.id === id);
+        if (!p) return;
+        if (!window.confirm(t(p.wish ? "confirmRemoveWish" : "confirmRemove", p.name))) return;
+        guarded("remove_person", { person_id: id });
+      };
       const note = document.createElement("div");
       note.className = "note";
       const inp = document.createElement("input");
@@ -2390,25 +2376,32 @@
     }
 
     function renderActions() {
+      const locked = game.drawn && !editMode, ed = game.drawn && editMode;
       $("drawBtn").textContent = t(busy ? "drawing" : game.drawn ? "redraw" : "draw");
       const few = game.people.length < 3;
       if (!busy) $("drawBtn").disabled = few;
-      $("drawHint").classList.toggle("hidden", !few || errorKey === "needThree");
+      $("drawBtn").classList.toggle("hidden", locked);
+      $("drawHint").classList.toggle("hidden", locked || !few || errorKey === "needThree");
       $("linksBtn").classList.toggle("hidden", !game.people.length);
-      $("cancelBtn").classList.toggle("hidden", !game.drawn);
-      $("redrawBtn").classList.toggle("hidden", !game.drawn);
-      $("treeBtn").classList.toggle("hidden", !game.drawn);
-      const rv = game.drawn ? game.reveal : null, line = $("revealLine");
-      let s = "", warn = false;
-      if (rv) {
-        const tm = fmtTime(rv.time);
-        if (rv.phase === "starred") s = t("revSetupStarred");
-        else if (rv.phase === "set") s = rv.how === "confirmed" ? t("revSetupConfirmed", fmtDay(rv.date), tm) : t("revStarting");
-        else if (rv.phase === "due") { s = rv.missed ? t("revOrgMissed", tm) : t("revSetupDue", tm); warn = true; }
-        else s = t("revSetupLine", fmtDay(rv.date), tm);
-      }
+      $("cancelBtn").classList.toggle("hidden", !ed);
+      $("deleteBtn").classList.toggle("hidden", locked);
+      $("editBtn").classList.toggle("hidden", !locked);
+      $("treeBtn").classList.toggle("hidden", !locked);
+      ["groupCard", "peopleCard"].forEach((id) => $(id).classList.toggle("hidden", locked));
+      ["orgCard", "evCard"].forEach((id) => $(id).classList.toggle("hidden", ed));
+      $("editNote").classList.toggle("hidden", !ed);
+      $("orgBack").href = ed ? "#o=" + adminKey : "./";
+      $("orgBack").dataset.i18nAria = ed ? "editBackAria" : "homeBackAria";
+      $("orgBack").setAttribute("aria-label", t($("orgBack").dataset.i18nAria));
+      $("orgKicker").dataset.i18n = ed ? "editKicker" : "orgKicker";
+      $("orgKicker").textContent = t($("orgKicker").dataset.i18n);
+      $("orgHome").href = ed ? "#o=" + adminKey : "./";
+      $("orgHome").dataset.i18n = ed ? "editDone" : "homeBack";
+      $("orgHome").textContent = t($("orgHome").dataset.i18n);
+      const sr = game.drawn ? game.star : null, line = $("revealLine");
+      const s = !sr ? "" : sr.starred ? t("starSetupDone") : t("starSetupProgress", sr.presents, sr.people), warn = false;
       line.textContent = s;
-      line.className = (warn ? "notice reveal-line" : "reveal-line") + (s ? "" : " hidden");
+      line.className = (warn ? "notice reveal-line" : "reveal-line") + (s && !ed ? "" : " hidden");
     }
 
     function renderLinks() {
@@ -2473,7 +2466,7 @@
     async function drawGame() {
       if (busy) return;
       busy = true;
-      $("drawBtn").disabled = $("redrawBtn").disabled = true;
+      $("drawBtn").disabled = true;
       try {
         showError("");
         await refresh();
@@ -2496,7 +2489,6 @@
         showResults();
       } finally {
         busy = false;
-        $("redrawBtn").disabled = false;
         $("drawBtn").disabled = !!game && game.people.length < 3;
         if (game) renderActions();
       }
@@ -2566,7 +2558,7 @@
         if (game) toast((await copy(groupUrl(game.join_key))) ? t("copiedGroupLink") : t("copyFailed"));
       });
       $("drawBtn").addEventListener("click", drawGame);
-      $("redrawBtn").addEventListener("click", drawGame);
+      $("editBtn").addEventListener("click", () => { location.hash = "o=" + adminKey + "&v=edit"; });
       $("cancelBtn").addEventListener("click", cancelDraw);
       $("treeBtn").addEventListener("click", () => { location.hash = "o=" + adminKey + "&v=tree"; });
       $("deleteBtn").addEventListener("click", deleteGame);
@@ -4309,7 +4301,7 @@
       return defaultSpot(0);
     };
     st.beginWrap = (w) => {
-      if (cfg.readOnly || mineG || wrapping || editing || st.starred) return;
+      if (cfg.readOnly || mineG || wrapping || editing) return;
       wrapping = true;
       wrapSpot = freeSpot();
       wrapView = { yaw: Math.atan2(wrapSpot[0], wrapSpot[1]), pitch: .5, zoom: 1, target: [wrapSpot[0], .12, wrapSpot[1]], fitW: .95, fitH: .85, lift: .2 };
@@ -4319,7 +4311,7 @@
     };
     st.setWrap = (w) => { if (mineG && (wrapping || editing)) mineG.set(w); };
     st.beginEdit = () => {
-      if (cfg.readOnly || !mineG || wrapping || editing || st.starred) return false;
+      if (cfg.readOnly || !mineG || wrapping || editing) return false;
       if (giftDrag) giftEnd(true);
       editing = mineG.w.slice();
       const q = mineG.to;
@@ -4445,7 +4437,7 @@
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; return; }
       if (ptrs.size > 2) return;
       const panBtn = e.button === 1 || e.button === 2 || e.shiftKey;
-      if (!cfg.readOnly && !st.starred && !wrapping && !editing && !panBtn && cb.canLift()) {
+      if (!cfg.readOnly && !wrapping && !editing && !panBtn && cb.canLift()) {
         const sl2 = pickOrn(p);
         if (sl2 >= 0 && own.has(sl2)) {
           const k = kindOf[sl2], w = pivot.localToWorld(slots[sl2].clone());
@@ -4494,14 +4486,14 @@
       if (!ptrs.size) mode = null;
     };
     st.tap = (p) => {
-      if (justDragged || st.starred || wrapping || editing) return;
+      if (justDragged || wrapping || editing) return;
       if (!cfg.readOnly) {
         const sl2 = pickOrn(p);
         if (sl2 >= 0 && !own.has(sl2)) { cb.hint("treeNotYours"); return; }
       }
     };
     st.beginDrag = (kind, cx, cy) => {
-      if (cfg.readOnly || st.starred || wrapping || editing || camBusy || mode === "drag" || !kinds[kind]) return false;
+      if (cfg.readOnly || wrapping || editing || camBusy || mode === "drag" || !kinds[kind]) return false;
       const p = toP(cx, cy);
       ray(p);
       const w = rc.ray.at(st.camera.position.distanceTo(st.target) * .8, new THREE.Vector3());
@@ -4541,7 +4533,7 @@
       shrinkAway(gh.g, () => { gh.g.traverse((m) => { if (m.material) m.material.dispose(); }); if (after) after(); });
     };
     st.ghost = (h, f) => {
-      if (st.starred || typeof h !== "string" || !f || !kinds[f.k]) return;
+      if (typeof h !== "string" || !f || !kinds[f.k]) return;
       let gh = ghosts.get(h);
       if (gh && gh.k !== f.k) { dropGhost(gh); gh = null; }
       if (!gh) {
@@ -4647,32 +4639,13 @@
   function browserTz() {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; }
   }
-  function fmtDay(ymd) {
-    try { return new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.parse(ymd + "T00:00:00Z"))); }
-    catch (e) { return ymd; }
-  }
-  function fmtTime(hm) {
-    if (lang !== "en") return hm;
-    try { return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.parse("2000-01-01T" + hm + ":00Z"))); }
-    catch (e) { return hm; }
-  }
-  function fmtCount(ms) {
-    const pad = (n) => String(n).padStart(2, "0");
-    const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sc = s % 60;
-    return d ? `${d} d ${pad(h)}:${pad(m)}:${pad(sc)}` : `${pad(h)}:${pad(m)}:${pad(sc)}`;
-  }
-  function addDays(ymd, n) {
-    const d = new Date(Date.parse(ymd + "T00:00:00Z") + n * 86400000);
-    return d.toISOString().slice(0, 10);
-  }
-
   function showTree(o) {
     const org = !!o.adminKey;
     const keyArg = org ? { admin_key: o.adminKey } : { person_key: o.personKey };
     const getFn = org ? "get_game_tree" : "get_tree";
     let p = null, st = null, gl = null, seq = 0, applied = 0, off = 0, dead = false, wired = false;
     let wrapping = false, wrapEdit = false, wrapW = WRAP0.slice(), starRun = false;
-    let inflight = 0, lane = Promise.resolve(), boxHeld = null, formOpen = false, revErr = "", revBusy = false;
+    let inflight = 0, lane = Promise.resolve(), boxHeld = null;
     const fired = new Map();
     const now = () => Date.now() + off;
     const room = makeRoom();
@@ -4697,7 +4670,7 @@
       else showStatus("notFoundMeTitle", "notFoundMeHint", null, false);
     }
     const isStarred = () => !!(p && (p.starred || starRun));
-    const leftNow = () => (org || isStarred() || !p ? 0 : st ? Math.max(0, 3 - st.ownCount()) : p.left);
+    const leftNow = () => (org || !p ? 0 : st ? Math.max(0, 3 - st.ownCount()) : p.left);
     const stageData = (r) => ({ decor: r.decor, own: r.mine, presents: r.presents, mine: r.my_present });
 
     function accept(r, my) {
@@ -4726,7 +4699,8 @@
     function mount() {
       if (dead) return;
       try {
-        st = stageTree({ cap: p.cap, people: p.people, decor: p.decor, own: p.mine, presents: p.presents, mine: p.my_present, starred: isStarred(), readOnly: org }, stageCb);
+        const play = p.starred && !starRun && !starSeen(p.room);
+        st = stageTree({ cap: p.cap, people: p.people, decor: p.decor, own: p.mine, presents: p.presents, mine: p.my_present, starred: isStarred() && !play, readOnly: org }, stageCb);
         mountStage($("tStage"), st);
       } catch (e) {
         st = null;
@@ -4745,6 +4719,7 @@
       if (wrapping && wrapEdit) { if (st.beginEdit()) st.setWrap(wrapW); }
       else if (wrapping) st.beginWrap(wrapW);
       paint();
+      if (p.starred && !st.starred) runStar();
     }
     function nogl() {
       if (dead) return;
@@ -4760,49 +4735,33 @@
       const starred = isStarred(), left = leftNow();
       $("tRoot").classList.toggle("star", starred);
       $("tKicker").textContent = p.name ? t("treeKicker", p.name) : t("treeKickerGeneric");
-      $("tDay").textContent = starred ? t("treeXmas") : p.day > p.days ? t("treeDayLate", p.day) : t("treeDay", p.day, p.days);
+      $("tDay").textContent = t("treeDay", p.day);
       $("tPips").classList.toggle("hidden", org);
       Array.from($("tPips").children).forEach((x, i) => x.classList.toggle("on", i < left));
-      $("tGiftCount").textContent = t("treeGifts", p.presents.length + (p.my_present ? 1 : 0), p.people);
-      $("treeBought").classList.toggle("hidden", org || !!p.my_present || starred || wrapping);
-      $("treeEdit").classList.toggle("hidden", org || !p.my_present || starred || wrapping);
+      $("tGift").classList.toggle("hidden", org);
+      $("tGiftCount").textContent = t(p.my_present ? "treeMineIn" : "treeMineMissing");
+      $("treeBought").classList.toggle("hidden", org || !!p.my_present || wrapping);
+      $("treeEdit").classList.toggle("hidden", org || !p.my_present || wrapping);
       const wk = wrapEdit ? ["treeRewrapHint", "treeRewrapOk"] : ["treeWrapHint", "treeWrapOk"];
       [$("tWrapHint"), $("wrapOk")].forEach((el, i) => { el.dataset.i18n = wk[i]; el.textContent = t(wk[i]); });
       $("tBox").classList.toggle("hidden", org || wrapping);
-      $("tBox").classList.toggle("closed", left === 0 || starred);
+      $("tBox").classList.toggle("closed", left === 0);
       $("tSheet").classList.toggle("hidden", wrapping);
       $("tWrap").classList.toggle("hidden", !wrapping);
       if (gl === false) $("tNoGL").textContent = t(org ? "treeNoGLOrg" : "treeNoGL");
-      paintRev();
     }
     const show = (id, text) => { $(id).textContent = text; $(id).classList.toggle("hidden", !text); };
     function tick() {
       if (!p || dead) return;
-      const rv = p.reveal, nw = now(), at0 = rv ? t("revAt", fmtDay(rv.date), fmtTime(rv.time)) : "";
-      let count = "", label = "", when = "", soon = false;
-      if (isStarred()) { count = t("treeMerry"); label = t("treeOpenGifts"); }
-      else if (!rv) { when = ""; }
-      else if (rv.phase === "set") {
-        const at = Date.parse(rv.star_at);
-        if (nw >= at) { runStar(); count = t("treeMerry"); label = t("treeOpenGifts"); }
-        else { count = fmtCount(at - nw); label = t("treeUntil"); when = rv.how === "confirmed" ? at0 : t("revStarting"); soon = at - nw < 10000; }
-      } else if (rv.phase === "due") {
-        const at = Date.parse(rv.at);
-        if (rv.missed || nw >= at) when = t("revWaiting");
-        else { count = fmtCount(at - nw); label = t("treeUntil"); when = at0; }
-      } else {
-        count = fmtCount(Date.parse(rv.at) - nw);
-        label = t("treeUntil");
-        when = at0;
-      }
-      show("tCount", count);
-      show("tCountL", label);
-      show("tWhen", when);
-      $("tCount").classList.toggle("soon", soon);
+      const nw = now(), at = p.star_at ? Date.parse(p.star_at) : 0, up = isStarred() || (at && nw >= at);
+      if (at && nw >= at && gl !== null && !starRun && !(st && st.starred)) runStar();
+      const n = p.presents.length + (p.my_present ? 1 : 0);
+      show("tCount", up ? t("treeMerry") : `${Math.min(n, p.people)}/${p.people}`);
+      show("tCountL", up ? t("treeOpenGifts") : t("treeGoalLabel"));
+      show("tWhen", up ? "" : at ? t("treeStarSoon") : t("treeGoalHint"));
+      $("tCount").classList.toggle("soon", !up && !!at);
       if (nw >= Date.parse(p.day_end)) fire("day:" + p.day_end);
-      if (rv && rv.phase === "due" && !rv.missed && nw >= Date.parse(rv.at)) fire("at:" + rv.at);
-      if (rv && rv.phase === "set" && nw >= Date.parse(rv.star_at)) fire("star:" + rv.star_at);
-      if (org) paintRev();
+      if (at && nw >= at && !p.starred) fire("star:" + p.star_at);
     }
     function fire(k) {
       const last = fired.get(k);
@@ -4813,8 +4772,13 @@
     function runStar() {
       if (starRun) return;
       starRun = true;
+      if (p && p.room) markStar(p.room);
       if (wrapping) closeWrap(false);
-      if (st && !st.starred) st.starMoment();
+      if (st && !st.starred) {
+        st.starMoment();
+        $("tRoot").classList.add("starring");
+        setTimeout(() => $("tRoot").classList.remove("starring"), 7000);
+      }
       paint();
     }
 
@@ -4958,7 +4922,7 @@
       r.scrollBy({ left: dir * Math.max(46, r.clientWidth - 46), behavior: REDUCED ? "auto" : "smooth" });
     }
     function openWrap() {
-      if (org || !p || p.my_present || isStarred() || wrapping) return;
+      if (org || !p || p.my_present || wrapping) return;
       wrapping = true;
       wrapW = WRAP0.slice();
       renderSwatches();
@@ -4969,7 +4933,7 @@
     }
     function openEdit() {
       const m = p && p.my_present;
-      if (org || !m || isStarred() || wrapping) return;
+      if (org || !m || wrapping) return;
       wrapping = true;
       wrapEdit = true;
       wrapW = [m[0], m[1], m[6] ? 1 : 0];
@@ -5006,73 +4970,6 @@
       refresh();
     }
 
-    function revState() {
-      const rv = p && p.reveal;
-      if (!org || !rv || isStarred()) return null;
-      if (rv.phase === "set") return rv.how === "confirmed" ? "confirmed" : "started";
-      if (rv.phase === "due") return rv.missed || now() >= Date.parse(rv.at) ? "missed" : "due";
-      return "scheduled";
-    }
-    function paintRev() {
-      $("tGift").classList.toggle("hidden", org);
-      const s = revState(), on = !!s && s !== "started";
-      $("tRev").classList.toggle("hidden", !on);
-      if (!on) { formOpen = false; revErr = ""; return; }
-      const rv = p.reveal, tm = fmtTime(rv.time);
-      $("tRevText").textContent = s === "scheduled" ? t("revOrgScheduled", fmtDay(rv.date), tm)
-        : s === "due" ? t("revOrgDue", tm) : s === "missed" ? t("revOrgMissed", tm) : t("revOrgConfirmed", fmtDay(rv.date), tm);
-      $("revConfirm").textContent = t("revConfirmBtn", tm);
-      $("revConfirm").classList.toggle("hidden", s !== "due" && s !== "scheduled");
-      $("revStart").classList.remove("hidden");
-      $("revConfirm").disabled = revBusy;
-      $("revStart").disabled = revBusy;
-      $("revChange").disabled = revBusy || (s === "confirmed" && Date.parse(rv.star_at) - now() < 60000);
-      $("tRevBtns").classList.toggle("hidden", formOpen);
-      $("revForm").classList.toggle("hidden", !formOpen);
-      $("revSave").disabled = revBusy;
-      show("revTz", browserTz() !== p.tz ? t("revTzNote", p.tz) : "");
-      show("revErr", revErr ? t(revErr) : "");
-    }
-    async function revCall(fn, body) {
-      revBusy = true;
-      paintRev();
-      const r = await save(fn, body);
-      revBusy = false;
-      if (dead) return null;
-      if (r && !r.error) room.send("reveal", {});
-      else if (r) refresh();
-      paint();
-      return r;
-    }
-    function openRevForm() {
-      if (!p || !p.reveal || $("revChange").disabled) return;
-      formOpen = true;
-      revErr = "";
-      $("revDate").value = p.reveal.date;
-      $("revTime").value = p.reveal.time;
-      $("revDate").min = p.today;
-      $("revDate").max = addDays(p.today, 60);
-      paintRev();
-    }
-    async function saveRev(e) {
-      e.preventDefault();
-      if (revBusy) return;
-      const d = $("revDate").value, tm = $("revTime").value.slice(0, 5);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(tm)) return;
-      const r = await revCall("schedule_reveal", { date: d, time: tm });
-      if (!r) return;
-      if (!r.error) formOpen = false;
-      revErr = r.error ? { past: "revPast", too_far: "revTooFar", locked: "revLocked" }[r.error] || "" : "";
-      paintRev();
-    }
-    async function confirmRev() {
-      if (!revBusy) await revCall("confirm_reveal", {});
-    }
-    async function startRev() {
-      if (revBusy || !window.confirm(t("revConfirmStart"))) return;
-      await revCall("start_reveal", {});
-    }
-
     function wire() {
       if (wired) return;
       wired = true;
@@ -5087,7 +4984,7 @@
       const box = $("tBox");
       box.addEventListener("pointerdown", (e) => {
         const b = e.target.closest("[data-item]");
-        if (!b || !st || org || !p || isStarred() || wrapping) return;
+        if (!b || !st || org || !p || wrapping) return;
         if (leftNow() === 0) { say("treeLimit"); return; }
         if (st.freeCount() === 0) { say("treeFull"); return; }
         if (!st.beginDrag(b.dataset.item, e.clientX, e.clientY)) return;
@@ -5119,11 +5016,6 @@
         if (st) st.setWrap(wrapW);
       });
       $("wrapOk").addEventListener("click", leavePresent);
-      $("revConfirm").addEventListener("click", confirmRev);
-      $("revStart").addEventListener("click", startRev);
-      $("revChange").addEventListener("click", openRevForm);
-      $("revCancel").addEventListener("click", () => { formOpen = false; revErr = ""; paintRev(); });
-      $("revForm").addEventListener("submit", saveRev);
       document.addEventListener("visibilitychange", () => {
         if (dead) return;
         if (document.visibilityState === "visible") { refresh(); room.open(); }
@@ -5134,7 +5026,6 @@
       room.on("hand", (f, h) => { if (st && !dead) st.ghost(h, f); });
       room.on("hand_end", (f, h) => { if (st && !dead) st.ghostEnd(h, f); hinted(false); });
       room.on("present", () => hinted(false));
-      room.on("reveal", () => hinted(true));
       room.onReconnect = () => refresh();
     }
 
@@ -5442,7 +5333,7 @@
   else if (hash.get("v") === "tree" && hash.has("o")) showTree({ adminKey: hash.get("o") });
   else if (hash.has("u")) showPersonal(hash.get("u"));
   else if (hash.has("j")) showJoin(hash.get("j"));
-  else if (hash.has("o")) showOrganizer(hash.get("o"));
+  else if (hash.has("o")) showOrganizer(hash.get("o"), { edit: hash.get("v") === "edit" });
   else if (hash.has("demo")) showDemo();
   else showHome();
 })();
