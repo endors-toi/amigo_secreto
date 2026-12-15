@@ -41,7 +41,15 @@
   h1, h2, h3 { margin: 0; }
 
   main { max-width: 560px; margin: 0 auto; padding: 14px 16px 56px; overflow-x: hidden; }
-  .bar { display: flex; justify-content: flex-end; margin-bottom: 6px; position: relative; z-index: 3; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; position: relative; z-index: 3; }
+  .bar .lang { margin-left: auto; }
+  .bar-mark { display: block; margin: -6px 0 -6px -8px; border-radius: 12px; }
+  .bar-mark canvas { display: block; width: 104px; }
+  body.home-on .bar-mark { visibility: hidden; }
+  canvas.mark { aspect-ratio: 9 / 5; height: auto; }
+  .home-mark { margin: 0 0 10px -12px; }
+  .home-mark canvas { display: block; width: min(330px, 100%); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lang, #treeView .t-lang {
     display: flex; gap: 2px; padding: 3px; background: #fff;
     border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink);
@@ -204,6 +212,7 @@
   [data-ico="dice"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4.5'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='8.2' cy='8.2' r='1.7'/%3E%3Ccircle cx='12' cy='12' r='1.7'/%3E%3Ccircle cx='15.8' cy='15.8' r='1.7'/%3E%3C/g%3E%3C/svg%3E"); }
   [data-ico="send"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.5 2.5L10.5 13.5M21.5 2.5l-7 19-4-8-8-4z'/%3E%3C/svg%3E"); }
   [data-ico="tree"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l4.5 6h-2.5l4 5.5h-2.5l4 5.5H4.5l4-5.5H6l4-5.5H7.5z'/%3E%3Cpath d='M12 19.5v2.5'/%3E%3C/svg%3E"); }
+  [data-ico="download"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M5 20.5h14'/%3E%3C/svg%3E"); }
   [data-ico="card"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='2.5' width='15' height='19' rx='2.5'/%3E%3Cpath d='M12 7.5l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z'/%3E%3C/svg%3E"); }
   [data-ico="plus"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
   [data-ico="check"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E"); }
@@ -417,6 +426,21 @@
   .cd-seg button:hover { filter: none; }
   .cd-seg button:active { transform: none; box-shadow: none; }
   .cd-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .cd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 10px; }
+  .cd-maker .cd-row .label { margin: 0; }
+  .cd-switch { flex: none; padding: 0; background: none; border: 0; box-shadow: none; }
+  .cd-switch:hover { filter: none; }
+  .cd-switch:active { transform: none; box-shadow: none; }
+  .cd-switch i {
+    position: relative; display: block; width: 50px; height: 28px; border-radius: 999px;
+    background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: background .2s;
+  }
+  .cd-switch i::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--ink); transition: transform .2s, background .2s;
+  }
+  .cd-switch[aria-checked="true"] i { background: var(--teal); }
+  .cd-switch[aria-checked="true"] i::after { transform: translateX(22px); background: #fff; box-shadow: 0 0 0 2.5px var(--ink); }
   .cd-papers { display: flex; align-items: center; gap: 8px; }
   .cd-roll { display: flex; gap: 8px; overflow-x: auto; padding: 7px 5px 9px; flex: 1; min-width: 0; scrollbar-width: none; }
   .cd-roll::-webkit-scrollbar { display: none; }
@@ -572,6 +596,7 @@
 
 <main>
   <header class="bar">
+    <a class="bar-mark" href="./" data-i18n-aria="appName"><canvas class="mark" aria-hidden="true"></canvas></a>
     <div class="lang" role="group" id="langToggle" data-i18n-aria="langLabel">
       <button type="button" data-lang="es">ES</button>
       <button type="button" data-lang="en">EN</button>
@@ -580,7 +605,7 @@
 
   <section id="homeView" class="hidden">
     <div class="stage hero" id="homeStage"><div class="still" aria-hidden="true"><span><svg viewBox="0 0 100 100" width="116" height="116"><g stroke="#141414" stroke-width="4" stroke-linejoin="round"><rect x="15" y="42" width="70" height="50" rx="3" fill="#ff5a3c"/><rect x="9" y="30" width="82" height="16" rx="3" fill="#ff5a3c"/><rect x="44" y="30" width="12" height="62" fill="#00b2a9"/><path d="M50 30C44 16 26 14 28 25c1 6 14 6 22 5zM50 30c6-14 24-16 22-5-1 6-14 6-22 5z" fill="#00b2a9"/></g></svg></span></div></div>
-    <h1 class="title" data-i18n="homeTitle"></h1>
+    <h1 class="home-mark"><span class="sr" data-i18n="appName"></span><canvas class="mark" aria-hidden="true"></canvas></h1>
     <p class="lede" data-i18n="homeHint"></p>
     <button type="button" class="big" id="createBtn" data-i18n="create"></button>
     <button type="button" class="big ghost demo-btn" id="demoBtn" data-i18n="demoBtn"></button>
@@ -777,11 +802,10 @@
   <section id="cardView" class="hidden">
     <div class="orgtop"><a class="back" id="cdBack" href="./" data-i18n-aria="cardBack">←</a><p class="kicker" id="cdEvent"></p></div>
     <h2 class="title sm" data-i18n="cardTitle"></h2>
-    <p class="lede" data-i18n="cardLede"></p>
     <div class="cd-preview"><canvas id="cdCanvas" width="810" height="1440" role="img" data-i18n-aria="cardAlt"></canvas></div>
     <div class="cd-actions">
-      <button type="button" class="big" id="cdStory" data-ico="share" data-i18n="cardStory"></button>
-      <button type="button" class="ghost" id="cdShare" data-i18n="cardElsewhere"></button>
+      <button type="button" class="big" id="cdShare" data-ico="share" data-i18n="cardSocials"></button>
+      <button type="button" class="ghost" id="cdSave" data-ico="download" data-i18n="cardDownload"></button>
     </div>
     <div class="card cd-maker">
       <h3 class="label" data-i18n="cardPick"></h3>
@@ -790,6 +814,10 @@
       <div class="cd-chips" id="cdHeads"></div>
       <h3 class="label" data-i18n="cardSign"></h3>
       <div class="cd-seg" role="group" id="cdSign"></div>
+      <div class="cd-row" id="cdGroupRow">
+        <h3 class="label" data-i18n="cardGroupName"></h3>
+        <button type="button" class="cd-switch" id="cdGroup" role="switch" aria-checked="true" data-i18n-aria="cardGroupName"><i aria-hidden="true"></i></button>
+      </div>
       <h3 class="label" data-i18n="cardPaper"></h3>
       <div class="cd-papers">
         <button type="button" class="cd-arrow" id="cdPapPrev" data-i18n-aria="treePapersPrev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -964,7 +992,8 @@
       wishBadLink: "Un link no parece válido. Revísalo o déjalo en blanco.",
       wishFull: "Máximo 10 ideas",
       removeIdea: "Quitar idea",
-      homeTitle: "¡Amigo secreto!",
+      markA: "amigo",
+      markB: "secreto",
       homeHint: "Arma el grupo, revuelve la pila de regalos y que cada uno abra el suyo desde el celular. Sin cuentas ni apps.",
       create: "Armar un grupo nuevo",
       demoBtn: "Ver una demo",
@@ -1070,10 +1099,9 @@
       cardOpen: "Haz una tarjeta para tus historias",
       cardBack: "Volver a mi página",
       cardTitle: "Tu tarjeta",
-      cardLede: "Elige una y súbela a tu historia. Nunca dice a quién le regalas.",
       cardAlt: "Vista previa de tu tarjeta",
-      cardStory: "Compartir en historia de Instagram",
-      cardElsewhere: "Compartir en otra app",
+      cardSocials: "Compartir en redes",
+      cardDownload: "Descargar",
       cardPick: "Tarjeta",
       cardHead: "Título",
       cardSign: "Firma",
@@ -1086,15 +1114,13 @@
       cardAnonSign: "un amigo secreto",
       cardFrom: (s) => `De: ${s}`,
       cardTo: "Para: todos",
-      cardGroup: "Amigo secreto",
-      cardMark: "amigo secreto",
+      cardGroupName: "Nombre del grupo",
       cardCount: (n) => (n === 0 ? ["", "¡HOY!", ""] : [n === 1 ? "FALTA" : "FALTAN", String(n), n === 1 ? "DÍA" : "DÍAS"]),
       cardTplWrap: "Envuelto",
       cardTplPila: "La pila",
       cardTplTree: "Arbolito",
       cardTplJojo: "Jo jo jo",
       cardTplStamp: "Matasellos",
-      cardShareText: "Este año soy amigo secreto.",
       cardOutTitle: "Tu tarjeta está lista",
       cardOutHint: "Guárdala y súbela a tu historia. En el teléfono también puedes mantener presionada la imagen.",
       cardSave: "Guardar imagen",
@@ -1314,7 +1340,8 @@
       wishBadLink: "A link doesn't look right. Fix it or leave it blank.",
       wishFull: "Up to 10 ideas",
       removeIdea: "Remove idea",
-      homeTitle: "Secret Santa!",
+      markA: "secret",
+      markB: "santa",
       homeHint: "Build the group, shuffle the pile of presents, and everyone opens theirs on their phone. No accounts, no apps.",
       create: "Start a new group",
       demoBtn: "See a demo",
@@ -1420,10 +1447,9 @@
       cardOpen: "Make a card for your stories",
       cardBack: "Back to my page",
       cardTitle: "Your card",
-      cardLede: "Pick one and post it to your story. It never says who you're gifting.",
       cardAlt: "Preview of your card",
-      cardStory: "Share to Instagram story",
-      cardElsewhere: "Share to another app",
+      cardSocials: "Share to socials",
+      cardDownload: "Download",
       cardPick: "Card",
       cardHead: "Title",
       cardSign: "Signature",
@@ -1436,15 +1462,13 @@
       cardAnonSign: "a Secret Santa",
       cardFrom: (s) => `From: ${s}`,
       cardTo: "To: everyone",
-      cardGroup: "Secret Santa",
-      cardMark: "secret santa",
+      cardGroupName: "Group name",
       cardCount: (n) => (n === 0 ? ["", "TODAY!", ""] : ["ONLY", String(n), n === 1 ? "DAY" : "DAYS"]),
       cardTplWrap: "Wrapped",
       cardTplPila: "The pile",
       cardTplTree: "Little tree",
       cardTplJojo: "Ho ho ho",
       cardTplStamp: "Postmark",
-      cardShareText: "This year I'm a Secret Santa.",
       cardOutTitle: "Your card is ready",
       cardOutHint: "Save it and post it to your story. On a phone you can also press and hold the image.",
       cardSave: "Save image",
@@ -1618,6 +1642,7 @@
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     document.querySelectorAll("button[data-lang]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
     document.title = t("appName");
+    paintMarks();
   }
 
   function setLang(l) {
@@ -2188,6 +2213,8 @@
   function showView(id) {
     for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView", "demoView", "cardView"]) $(v).classList.toggle("hidden", v !== id);
     document.body.classList.toggle("tree-on", id === "treeView");
+    document.body.classList.toggle("home-on", id === "homeView");
+    paintMarks();
   }
 
   function showStatus(titleKey, hintKey, retry, home) {
@@ -5493,6 +5520,42 @@
   const CARD_TPLS = ["wrap", "pila", "tree", "jojo", "stamp"];
   const CARD_PAPERS = PAPER_ORDER;
   const CARD_PAPER0 = 26;
+  function drawSticker(x, a, b) {
+    const font = (s) => `800 ${s}px "Bricolage Grotesque", "Arial Black", sans-serif`;
+    x.save(); x.rotate(-.07);
+    x.textAlign = "left"; x.textBaseline = "alphabetic"; x.lineJoin = "round"; x.miterLimit = 2;
+    let s = 72;
+    const widest = () => { x.font = font(s); return Math.max(x.measureText(a).width, x.measureText(b).width); };
+    while (s > 30 && widest() > 250) s--;
+    x.font = font(s);
+    const wa = x.measureText(a).width, wb = x.measureText(b).width;
+    const lines = [[a, -wa / 2 - 22, -s * .12, "#ff5a3c"], [b, -wb / 2 + 22, s * .78, "#00b2a9"]];
+    const each = (fn) => lines.forEach(([str, X, Y, c]) => fn(str, X, Y, c));
+    const fat = s * .52;
+    x.strokeStyle = "#141414"; x.lineWidth = fat + 8;
+    each((str, X, Y) => x.strokeText(str, X, Y + 8));
+    each((str, X, Y) => x.strokeText(str, X, Y));
+    x.strokeStyle = "#ffffff"; x.lineWidth = fat;
+    each((str, X, Y) => x.strokeText(str, X, Y));
+    x.strokeStyle = "#141414"; x.lineWidth = Math.max(6, s * .14);
+    each((str, X, Y) => x.strokeText(str, X, Y));
+    each((str, X, Y, c) => { x.fillStyle = c; x.fillText(str, X, Y); });
+    x.restore();
+  }
+  function paintMarks() {
+    document.querySelectorAll("canvas.mark").forEach((c) => {
+      const w = c.clientWidth;
+      if (!w) return;
+      const dpr = Math.min(3, window.devicePixelRatio || 1), k = w / 360 * dpr;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(w * 200 / 360 * dpr);
+      const x = c.getContext("2d");
+      x.setTransform(k, 0, 0, k, 0, 0);
+      x.clearRect(0, 0, 360, 200);
+      x.translate(180, 100);
+      drawSticker(x, t("markA"), t("markB"));
+    });
+  }
   function cardKit(onAsset) {
     const C = {
       ink: "#141414", sky: "#8fd0ff", tom: "#ff5a3c", sun: "#ffd23f", teal: "#00b2a9", cream: "#fff6cf",
@@ -5681,10 +5744,6 @@
         const f = fit(x, T.head.toUpperCase(), F.d, 430, 480, 4, 176, 44, .88);
         x.font = F.d(f.s);
         drawLines(x, f.L, 250, 310 - blockH(f, .88) / 2, f.s, .88, (l, X, Y) => inkText(x, l, X, Y, C.cream, Math.max(8, f.s * .12), Math.max(6, f.s * .09)));
-        x.fillStyle = C.ink; spaced(x, 3);
-        const k = fit(x, (T.event || T.group).toUpperCase(), F.b, 420, 26, 1, 19, 13, 1);
-        x.font = F.b(k.s); x.fillText(k.L[0] || "", 250, 640);
-        spaced(x, 0);
       },
       stamp(x, T, paper) {
         airmail(x);
@@ -5719,9 +5778,6 @@
         } else star(x, pcx, pcy, 22, C.ink, 0);
         x.restore();
         x.textAlign = "left"; x.fillStyle = C.ink;
-        x.font = F.b(15); spaced(x, 2.5); x.fillText(T.group.toUpperCase(), 50, 72); spaced(x, 0);
-        const ev = fit(x, T.event, F.d, 240, 64, 2, 28, 18, 1);
-        x.font = F.d(ev.s); drawLines(x, ev.L, 50, 84, ev.s, 1, (l, X, Y) => x.fillText(l, X, Y));
         const f = fit(x, T.head, F.d, 400, 240, 3, 82, 32, .95);
         x.font = F.d(f.s);
         drawLines(x, f.L, 50, 318 + (240 - blockH(f, .95)) / 2, f.s, .95, (l, X, Y) => x.fillText(l, X, Y));
@@ -5747,14 +5803,23 @@
       }
       x.restore();
     }
-    function pill(x, text, cx, cy, size, bg, fg, maxW) {
-      const f = fit(x, text, F.b, maxW - size * 1.6, size * 1.3, 1, size, Math.round(size * .7), 1);
-      x.font = F.b(f.s);
-      const w = x.measureText(f.L[0] || "").width + size * 1.6, h = size * 2;
-      x.fillStyle = C.ink; x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2 + 5, w, h, h / 2); x.fill();
-      x.fillStyle = bg; x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); x.fill();
-      x.lineWidth = 4; x.strokeStyle = C.ink; x.stroke();
-      x.fillStyle = fg; x.textAlign = "center"; x.fillText(f.L[0] || "", cx, cy + f.s * .35);
+    function banner(x, name, cx, cy) {
+      const f = fit(x, name, F.d, 680, 104, 2, 50, 26, 1.02);
+      x.save(); x.translate(cx, cy); x.font = F.d(f.s);
+      const tw = Math.max(...f.L.map((l) => x.measureText(l).width)), bw = tw + 90, h = blockH(f, 1.02) + f.s * .9;
+      x.lineJoin = "round";
+      for (const d of [-1, 1]) {
+        const inner = d * (bw / 2 - 24), outer = d * (bw / 2 + 76), notch = d * (bw / 2 + 52), y0 = -h / 2 + 22, y1 = h / 2 + 22;
+        x.beginPath(); x.moveTo(inner, y0); x.lineTo(outer, y0); x.lineTo(notch, (y0 + y1) / 2); x.lineTo(outer, y1); x.lineTo(inner, y1); x.closePath();
+        x.fillStyle = C.teal; x.fill(); x.lineWidth = 5; x.strokeStyle = C.ink; x.stroke();
+        x.beginPath(); x.moveTo(d * bw / 2, h / 2); x.lineTo(d * (bw / 2 - 24), h / 2 + 22); x.lineTo(d * (bw / 2 - 24), h / 2); x.closePath();
+        x.fillStyle = C.ink; x.fill();
+      }
+      x.fillStyle = C.ink; x.beginPath(); x.roundRect(-bw / 2, -h / 2 + 7, bw, h, 6); x.fill();
+      x.fillStyle = C.tom; x.beginPath(); x.roundRect(-bw / 2, -h / 2, bw, h, 6); x.fill(); x.lineWidth = 5; x.strokeStyle = C.ink; x.stroke();
+      x.textAlign = "center";
+      drawLines(x, f.L, 0, -blockH(f, 1.02) / 2 - f.s * .04, f.s, 1.02, (l, X, Y) => inkText(x, l, X, Y, C.white, Math.max(6, f.s * .16), 0));
+      x.restore();
     }
     function signLabel(x, text, cx, cy) {
       x.save(); x.translate(cx, cy); x.rotate(-.05);
@@ -5775,9 +5840,8 @@
     function render(x, k, T, pick) {
       reset(x, k);
       x.drawImage(sheet(pick.paper), 0, 0);
-      pill(x, T.event ? `${T.group} · ${T.event}` : T.group, W / 2, 300, 30, C.white, C.ink, W - 120);
-      pill(x, T.mark, W / 2, 1600, 22, C.ink, C.white, 400);
-      const top = 370, bottom = 1500, s = Math.min((W * .74) / 500, ((bottom - top) * .84) / 700);
+      if (T.banner) banner(x, T.banner, W / 2, 316);
+      const top = T.banner ? 440 : 370, bottom = 1500, s = Math.min((W * .74) / 500, ((bottom - top) * .84) / 700);
       x.save();
       x.translate(W / 2, (top + bottom) / 2 - 20); x.rotate(-.04); x.scale(s, s); x.translate(-250, -350);
       x.fillStyle = C.ink; x.beginPath(); x.roundRect(9, 16, 500, 700, 14); x.fill();
@@ -5789,6 +5853,7 @@
       if (T.count) seal(x, 478, 14, 82, T.count);
       signLabel(x, T.sign, 330, 728);
       x.restore();
+      x.save(); x.translate(250, 1576); x.scale(1.05, 1.05); drawSticker(x, T.markA, T.markB); x.restore();
     }
     function thumb(c, id, T, paper) {
       const x = c.getContext("2d");
@@ -5805,7 +5870,7 @@
     $("footerOwn").classList.remove("hidden");
     $("cdBack").href = "#u=" + key;
     let me = null, raf = 0, thumbT = 0, opener = null, outUrl = null;
-    const pick = { tpl: "wrap", head: 0, anon: false, paper: CARD_PAPER0, chosen: false };
+    const pick = { tpl: "wrap", head: 0, anon: false, group: true, paper: CARD_PAPER0, chosen: false };
     const thumbs = {};
     const kit = cardKit(() => update());
     const cv = $("cdCanvas"), cx = cv.getContext("2d");
@@ -5826,11 +5891,12 @@
         year = String(y);
         try { mon = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, dd))).replace(".", "").toUpperCase(); } catch (e) { mon = ""; }
       }
+      const event = typeof d.name === "string" ? d.name.trim() : "";
       return {
         head: t("cardHead" + Math.min(pick.head, headCount() - 1)),
         sign: t("cardFrom", pick.anon ? t("cardAnonSign") : me.name),
-        event: typeof d.name === "string" ? d.name.trim() : "",
-        group: t("cardGroup"), mark: t("cardMark"), to: t("cardTo"),
+        banner: pick.group ? event : "",
+        markA: t("markA"), markB: t("markB"), to: t("cardTo"),
         count, day, mon, year
       };
     }
@@ -5909,6 +5975,7 @@
     function labels() {
       document.title = t("cardTitle");
       $("cdEvent").textContent = me.details.name || t("partOfGeneric");
+      $("cdGroupRow").classList.toggle("hidden", !(typeof me.details.name === "string" && me.details.name.trim()));
       buildTpls(); buildHeads(); buildSign();
       $("cdPapers").querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-label", `${t("cardPaper")} ${n + 1}`));
       update();
@@ -5922,10 +5989,9 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new File([bytes], t("cardFile") + ".png", { type: "image/png" });
     }
-    function share(story, btn) {
+    function share(btn) {
       if (!me) return;
-      const file = pngFile();
-      const data = story ? { files: [file] } : { files: [file], text: t("cardShareText") };
+      const file = pngFile(), data = { files: [file] };
       let can = false;
       try { can = !!(navigator.canShare && navigator.canShare(data)); } catch (e) { can = false; }
       if (can) {
@@ -5945,13 +6011,28 @@
       $("cdOut").classList.remove("hidden");
       $("cdOutClose").focus();
     }
+    function download() {
+      if (!me) return;
+      const file = pngFile(), url = URL.createObjectURL(file), a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
     function closeOut() {
       $("cdOut").classList.add("hidden");
       if (opener) opener.focus();
     }
 
-    $("cdStory").addEventListener("click", () => share(true, $("cdStory")));
-    $("cdShare").addEventListener("click", () => share(false, $("cdShare")));
+    $("cdGroup").addEventListener("click", () => {
+      pick.group = !pick.group;
+      $("cdGroup").setAttribute("aria-checked", String(pick.group));
+      update();
+    });
+    $("cdShare").addEventListener("click", () => share($("cdShare")));
+    $("cdSave").addEventListener("click", download);
     $("cdOutClose").addEventListener("click", closeOut);
     $("cdOut").addEventListener("click", (e) => { if (e.target === $("cdOut")) closeOut(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cdOut").classList.contains("hidden")) closeOut(); });
@@ -5996,6 +6077,7 @@
     load();
   }
 
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", paintMarks);
   const hash = new URLSearchParams(location.hash.slice(1));
   lang = pickLang(null);
   applyStatic();
