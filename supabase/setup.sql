@@ -100,13 +100,15 @@ alter table public.games add column if not exists star_at timestamptz;
 create table if not exists public.decorations (
   game_id uuid not null references public.games on delete cascade,
   spot int not null,
-  kind text not null check (kind in ('red', 'gold', 'blue', 'light', 'bell', 'cane', 'flake', 'star')),
+  kind text not null,
   person_id uuid references public.people on delete set null,
   day date not null,
   created_at timestamptz not null default now(),
   primary key (game_id, spot)
 );
 create index if not exists decorations_person_day on public.decorations (person_id, day);
+alter table public.decorations drop constraint if exists decorations_kind_check;
+alter table public.decorations add constraint decorations_kind_check check (kind ~ '^[a-z]{2,16}$');
 
 create table if not exists public.presents (
   person_id uuid primary key references public.people on delete cascade,
@@ -871,7 +873,12 @@ declare
   gm public.games;
   today date;
 begin
-  if hang_decoration.kind is null or hang_decoration.kind not in ('red', 'gold', 'blue', 'light', 'bell', 'cane', 'flake', 'star') then
+  if hang_decoration.kind is null or hang_decoration.kind not in (
+    'red', 'gold', 'blue', 'green', 'pink', 'purple', 'stripe', 'dots', 'light',
+    'star', 'bell', 'cane', 'flake', 'heart', 'gift', 'candy', 'lollipop', 'gem',
+    'drop', 'icicle', 'snowman', 'ginger', 'cookie', 'donut', 'stocking', 'mitten', 'bow',
+    'holly', 'pinecone', 'acorn', 'mushroom', 'moon', 'pickle', 'fir', 'bird'
+  ) then
     raise exception 'invalid kind';
   end if;
   select p.id, p.game_id into pid, gid from public.people p where p.key = hang_decoration.person_key;
