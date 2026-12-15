@@ -417,11 +417,11 @@
   .cd-chips button[aria-pressed="true"] { background: var(--sun); }
   .cd-seg {
     display: flex; gap: 3px; padding: 4px; background: #fff;
-    border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink);
+    border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 4px 0 var(--ink);
   }
   .cd-seg button {
-    flex: 1; min-width: 0; background: transparent; color: var(--ink); border: 0; box-shadow: none; border-radius: 999px;
-    padding: 6px 12px; font: 400 21px/1.2 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 1; min-width: 0; background: transparent; color: var(--ink); border: 0; box-shadow: none; border-radius: 20px;
+    padding: 6px 12px; font: 400 21px/1.2 var(--hand); overflow-wrap: anywhere;
   }
   .cd-seg button:hover { filter: none; }
   .cd-seg button:active { transform: none; box-shadow: none; }
@@ -5614,7 +5614,7 @@
     const W = 1080, H = 1920, SHEET = 1920, SHEET_K = .62, KRAFT = 4, LOOP = 8000, FPS = 30, TRAVEL = 1200, SLANT = .6, TILT = .02;
     const tiles = {}, sheets = {};
     const bgPats = new WeakMap();
-    let bg = null, memo = null;
+    let bg = null;
     const waitLogo = (p) => { if (p.pattern === "crest" && !logo()) { logoWait.push(onAsset); return true; } return false; };
     function tile(i) {
       if (tiles[i]) return tiles[i];
@@ -5655,10 +5655,20 @@
       for (let yy = 0, row = 0; yy < h + gap; yy += gap, row++) for (let xx = row % 2 ? gap / 2 : 0; xx < w + gap; xx += gap) { x.moveTo(xx + r, yy); x.arc(xx, yy, r, 0, 7); }
       x.fill();
     }
-    function wrapLines(x, text, maxW) {
+    function wrapLines(x, text, maxW, split) {
       const words = text.split(/\s+/).filter(Boolean), out = [];
       let cur = "";
-      for (const w of words) { const n = cur ? cur + " " + w : w; if (!cur || x.measureText(n).width <= maxW) cur = n; else { out.push(cur); cur = w; } }
+      for (const w of words) {
+        const n = cur ? cur + " " + w : w;
+        if (!cur || x.measureText(n).width <= maxW || (split && x.measureText(w).width > maxW)) cur = n; else { out.push(cur); cur = w; }
+        while (split && x.measureText(cur).width > maxW) {
+          const ch = Array.from(cur);
+          let k = ch.length - 1;
+          while (k > 1 && x.measureText(ch.slice(0, k).join("")).width > maxW) k--;
+          out.push(ch.slice(0, k).join("").trimEnd());
+          cur = ch.slice(k).join("").trimStart();
+        }
+      }
       if (cur) out.push(cur);
       return out;
     }
@@ -5668,24 +5678,19 @@
       while (s.length > 1 && x.measureText(s + "…").width > maxW) s = s.slice(0, -1);
       return s.trimEnd() + "…";
     }
-    function fit(x, text, font, maxW, maxH, maxLines, hi, lo, lh) {
-      if (!memo) return fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh);
-      const key = [text, font(10), maxW, maxH, maxLines, hi, lo, lh].join("|");
-      if (!memo.has(key)) memo.set(key, fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh));
-      return memo.get(key);
-    }
-    function fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh) {
-      const lay = () => wrapLines(x, String(text || ""), maxW);
+    function fit(x, text, font, maxW, maxH, maxLines, hi, lo, lh, split) {
+      const fits = (L, s) => L.length <= maxLines && L.length * s * lh <= maxH && L.every((l) => x.measureText(l).width <= maxW);
       for (let s = hi; s >= lo; s -= 2) {
         x.font = font(s);
-        const L = lay();
-        if (L.length <= maxLines && L.length * s * lh <= maxH && L.every((l) => x.measureText(l).width <= maxW)) return { s, L };
+        const L = wrapLines(x, String(text || ""), maxW, split);
+        if (fits(L, s)) return { s, L };
       }
       x.font = font(lo);
-      let L = lay();
+      let L = wrapLines(x, String(text || ""), maxW, true);
+      if (fits(L, lo)) return { s: lo, L };
       const n = Math.max(1, Math.min(maxLines, Math.floor(maxH / (lo * lh))));
       if (L.length > n) { L = L.slice(0, n); L[n - 1] = ell(x, L[n - 1], maxW); }
-      return { s: lo, L: L.map((l) => (x.measureText(l).width > maxW ? ell(x, l, maxW) : l)) };
+      return { s: lo, L: L.map((l) => (x.measureText(l).width > maxW ? ell(x, l, maxW) : l)), cut: true };
     }
     function drawLines(x, L, X, top, s, lh, fn) { L.forEach((l, i) => fn(l, X, top + s * (i * lh + .8))); }
     const blockH = (f, lh) => f.s * ((f.L.length - 1) * lh + 1);
@@ -5870,7 +5875,8 @@
       x.restore();
     }
     function banner(x, name, cx, cy) {
-      const f = fit(x, name, F.d, 680, 104, 2, 50, 26, 1.02);
+      let f = fit(x, name, F.d, 680, 104, 2, 50, 26, 1.02);
+      if (f.cut) f = fit(x, name, F.d, 680, 110, 3, 34, 22, 1.02, true);
       x.save(); x.translate(cx, cy); x.font = F.d(f.s);
       const tw = Math.max(...f.L.map((l) => x.measureText(l).width)), bw = tw + 90, h = blockH(f, 1.02) + f.s * .9;
       x.lineJoin = "round";
@@ -5889,14 +5895,17 @@
     }
     function signLabel(x, text, cx, cy) {
       x.save(); x.translate(cx, cy); x.rotate(-.05);
-      const f = fit(x, text, F.h, 360, 50, 1, 46, 26, 1);
+      let f = fit(x, text, F.h, 360, 50, 1, 46, 32, 1);
+      if (f.cut) f = fit(x, text, F.h, 380, 130, 4, 40, 24, 1, true);
       x.font = F.h(f.s);
-      const w = Math.max(200, x.measureText(f.L[0]).width + 56), h = 84;
+      const w = Math.max(200, ...f.L.map((l) => x.measureText(l).width + 56)), h = Math.max(84, blockH(f, 1) + 38);
+      x.translate(0, 42 - h / 2);
       x.fillStyle = C.ink; x.beginPath(); x.roundRect(-w / 2, -h / 2 + 7, w, h, 14); x.fill();
       x.fillStyle = C.page; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 14); x.fill();
       x.lineWidth = 5; x.strokeStyle = C.ink; x.lineJoin = "round"; x.stroke();
       x.fillStyle = "rgba(255,210,63,.75)"; x.save(); x.translate(-w / 2 + 10, -h / 2 + 2); x.rotate(-.6); x.fillRect(-26, -11, 52, 22); x.restore();
-      x.fillStyle = C.pen; x.textAlign = "center"; x.fillText(f.L[0], 0, f.s * .32);
+      x.fillStyle = C.pen; x.textAlign = "center";
+      drawLines(x, f.L, 0, -blockH(f, 1) / 2 + f.s * .02, f.s, 1, (l, X, Y) => x.fillText(l, X, Y));
       x.restore();
     }
     function reset(x, k) {
@@ -5918,7 +5927,7 @@
     }
     function layers(w, h) {
       const mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-      return { under: mk(), over: mk(), T: null, pick: null, memo: null };
+      return { under: mk(), over: mk(), card: document.createElement("canvas"), cx: 0, cy: 0, T: null };
     }
     function layer(set, k, T, pick) {
       for (const part of ["under", "over"]) {
@@ -5927,26 +5936,32 @@
         x.clearRect(0, 0, c.width, c.height);
         front(x, k, T, pick, part);
       }
-      set.T = T;
-      set.pick = Object.assign({}, pick);
-      set.memo = new Map();
+      const m = new DOMMatrix().translate(W / 2, cardY(T)).rotate(-.04 * 180 / Math.PI).scale(cardS(T)).translate(-250, -350);
+      const pts = [[-20, -100], [600, -100], [-20, 820], [600, 820]].map(([a, b]) => m.transformPoint(new DOMPoint(a, b)));
+      const x0 = Math.floor(Math.min(...pts.map((p) => p.x)) * k), y0 = Math.floor(Math.min(...pts.map((p) => p.y)) * k);
+      const c = set.card;
+      c.width = Math.ceil(Math.max(...pts.map((p) => p.x)) * k) - x0;
+      c.height = Math.ceil(Math.max(...pts.map((p) => p.y)) * k) - y0;
+      const x = c.getContext("2d");
+      reset(x, k);
+      x.translate(-x0 / k, -y0 / k);
+      cardBody(x, T, pick);
+      set.cx = x0; set.cy = y0; set.T = T;
       return set;
     }
     function frame(x, k, paper, set, phase) {
       back(x, k, paper, phase);
       x.setTransform(1, 0, 0, 1, 0, 0);
-      x.drawImage(set.under, 0, 0);
-      reset(x, k);
-      const cy = cardY(set.T);
-      x.translate(W / 2, cy); x.rotate(TILT * Math.sin(phase * Math.PI * 2)); x.translate(-W / 2, -cy);
-      memo = set.memo;
-      cardBody(x, set.T, set.pick);
-      memo = null;
+      if (set.T.banner) x.drawImage(set.under, 0, 0);
+      const px = W / 2 * k, py = cardY(set.T) * k;
+      x.translate(px, py); x.rotate(TILT * Math.sin(phase * Math.PI * 2)); x.translate(-px, -py);
+      x.drawImage(set.card, set.cx, set.cy);
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.drawImage(set.over, 0, 0);
     }
     const cardTop = (T) => (T.banner ? 440 : 370);
     const cardY = (T) => (cardTop(T) + 1500) / 2 - 20;
+    const cardS = (T) => Math.min((W * .74) / 500, ((1500 - cardTop(T)) * .84) / 700);
     function front(x, k, T, pick, part) {
       reset(x, k);
       if (T.banner && part !== "card" && part !== "over") banner(x, T.banner, W / 2, 316);
@@ -5954,7 +5969,7 @@
       if (part !== "under" && part !== "card") { x.save(); x.translate(250, 1576); x.scale(1.05, 1.05); drawSticker(x, T.markA, T.markB); x.restore(); }
     }
     function cardBody(x, T, pick) {
-      const top = cardTop(T), bottom = 1500, s = Math.min((W * .74) / 500, ((bottom - top) * .84) / 700);
+      const s = cardS(T);
       x.save();
       x.translate(W / 2, cardY(T)); x.rotate(-.04); x.scale(s, s); x.translate(-250, -350);
       x.fillStyle = C.ink; x.beginPath(); x.roundRect(9, 16, 500, 700, 14); x.fill();
@@ -5999,7 +6014,7 @@
     const scale = fps * 1000, n = samples.length, ms = Math.round(n * 1000 / fps);
     const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32);
     const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
-    const mdat = box("mdat", samples.map((s) => s.data));
+    const mdat = bytes([u32(samples.reduce((s, a) => s + a.data.length, 8)), str("mdat")]);
     const keys = samples.map((s, i) => (s.key ? i + 1 : 0)).filter(Boolean);
     const stbl = box("stbl",
       box("stsd", u32(0), u32(1), box("avc1", zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xffff), box("avcC", avcc))),
@@ -6015,7 +6030,7 @@
         box("hdlr", u32(0), u32(0), str("vide"), zeros(12), str("VideoHandler"), [0]),
         box("minf", box("vmhd", u32(1), zeros(8)), box("dinf", box("dref", u32(0), u32(1), box("url ", u32(1)))), stbl)));
     const moov = box("moov", box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)), trak);
-    return bytes([ftyp, mdat, moov]);
+    return [ftyp, mdat, ...samples.map((s) => s.data), moov];
   }
 
   function showCard(key) {
@@ -6079,7 +6094,7 @@
     }
     function spin(now) {
       anim = 0;
-      if (!me || !pick.animated) return;
+      if (!me || !pick.animated || busy) return;
       kit.frame(cx, scale, pick.paper, fg, (now % kit.LOOP) / kit.LOOP);
       anim = requestAnimationFrame(spin);
     }
@@ -6211,7 +6226,7 @@
         if (enc.state !== "closed") enc.close();
       }
       if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
-      return new File([mp4File(samples, avcc, kit.W, kit.H, kit.FPS)], t("cardFile") + ".mp4", { type: "video/mp4" });
+      return new File(mp4File(samples, avcc, kit.W, kit.H, kit.FPS), t("cardFile") + ".mp4", { type: "video/mp4" });
     }
     function live({ btn, c, x, top, paper, n }) {
       return new Promise((res, rej) => {
@@ -6251,6 +6266,8 @@
       if (vid && vidVer === ver) return then(vid, btn);
       const at = ver;
       busy = true;
+      cancelAnimationFrame(anim);
+      anim = 0;
       $("cdShare").disabled = $("cdSave").disabled = true;
       record(btn).then((file) => {
         if (at === ver) { vid = file; vidVer = at; }
@@ -6259,6 +6276,7 @@
         busy = false;
         $("cdShare").disabled = $("cdSave").disabled = false;
         btn.textContent = t(btn.dataset.i18n);
+        if (pick.animated && !anim) anim = requestAnimationFrame(spin);
       });
     }
     function canShare(file) {
