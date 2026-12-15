@@ -387,9 +387,9 @@
   #rvTreeBtn, #rvCardBtn { margin-top: 12px; }
   #myWish { margin-top: 16px; }
 
-  .cd-preview { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin: 6px 0 16px; }
+  .cd-preview { display: grid; grid-template-columns: minmax(0, max-content) 62px; justify-content: center; align-items: start; gap: 8px; margin: 6px 0 16px; }
   #cdCanvas {
-    display: block; max-width: 100%; max-height: 64vh; width: auto; height: auto;
+    display: block; justify-self: end; max-width: 100%; max-height: 64vh; width: auto; height: auto;
     border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); background: #fff;
   }
   .cd-actions { display: grid; gap: 10px; margin-bottom: 18px; }
@@ -441,11 +441,11 @@
   }
   .cd-switch[aria-checked="true"] i { background: var(--teal); }
   .cd-switch[aria-checked="true"] i::after { transform: translateX(22px); background: #fff; box-shadow: 0 0 0 2.5px var(--ink); }
-  .cd-papers { display: flex; align-items: center; gap: 8px; }
-  .cd-roll { display: flex; gap: 8px; overflow-x: auto; padding: 7px 5px 9px; flex: 1; min-width: 0; scrollbar-width: none; }
+  .cd-papers { align-self: stretch; contain: size; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cd-roll { display: flex; flex-direction: column; align-items: center; gap: 8px; overflow-y: auto; padding: 8px 0 10px; flex: 1; min-height: 0; width: 100%; scrollbar-width: none; }
   .cd-roll::-webkit-scrollbar { display: none; }
   .cd-roll button {
-    flex: none; width: 50px; height: 50px; padding: 0; border-radius: 12px; border-width: 2.5px;
+    flex: none; width: 46px; height: 46px; padding: 0; border-radius: 12px; border-width: 2.5px;
     background-size: 100px; box-shadow: 0 3px 0 var(--ink);
   }
   .cd-roll button[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--sun), 0 0 0 6.5px var(--ink); }
@@ -456,7 +456,7 @@
   .cd-arrow:disabled { opacity: .4; }
   .cd-out { position: fixed; inset: 0; z-index: 20; background: rgba(20,20,20,.62); display: grid; place-items: center; padding: 16px; }
   .cd-out .card { width: min(100%, 440px); max-height: calc(100% - 8px); overflow: auto; margin: 0; display: grid; gap: 12px; }
-  .cd-out img { justify-self: center; max-height: 52vh; width: auto; max-width: 100%; border: 3px solid var(--ink); border-radius: 14px; }
+  .cd-out img, .cd-out video { justify-self: center; max-height: 52vh; width: auto; max-width: 100%; border: 3px solid var(--ink); border-radius: 14px; }
   .cd-out p { margin: 0; text-align: center; font: 700 14.5px/1.45 var(--body); }
   .cd-out a.big {
     display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; background: var(--tom);
@@ -802,7 +802,14 @@
   <section id="cardView" class="hidden">
     <div class="orgtop"><a class="back" id="cdBack" href="./" data-i18n-aria="cardBack">←</a><p class="kicker" id="cdEvent"></p></div>
     <h2 class="title sm" data-i18n="cardTitle"></h2>
-    <div class="cd-preview"><canvas id="cdCanvas" width="810" height="1440" role="img" data-i18n-aria="cardAlt"></canvas></div>
+    <div class="cd-preview">
+      <canvas id="cdCanvas" width="810" height="1440" role="img" data-i18n-aria="cardAlt"></canvas>
+      <div class="cd-papers" role="group" data-i18n-aria="cardPaper">
+        <button type="button" class="cd-arrow" id="cdPapPrev" data-i18n-aria="treePapersPrev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
+        <div class="cd-roll" id="cdPapers"></div>
+        <button type="button" class="cd-arrow" id="cdPapNext" data-i18n-aria="treePapersNext"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>
+    </div>
     <div class="cd-actions">
       <button type="button" class="big" id="cdShare" data-ico="share" data-i18n="cardSocials"></button>
       <button type="button" class="ghost" id="cdSave" data-ico="download" data-i18n="cardDownload"></button>
@@ -818,18 +825,18 @@
         <h3 class="label" data-i18n="cardGroupName"></h3>
         <button type="button" class="cd-switch" id="cdGroup" role="switch" aria-checked="true" data-i18n-aria="cardGroupName"><i aria-hidden="true"></i></button>
       </div>
-      <h3 class="label" data-i18n="cardPaper"></h3>
-      <div class="cd-papers">
-        <button type="button" class="cd-arrow" id="cdPapPrev" data-i18n-aria="treePapersPrev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="cd-roll" id="cdPapers"></div>
-        <button type="button" class="cd-arrow" id="cdPapNext" data-i18n-aria="treePapersNext"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="cd-row hidden" id="cdAnimRow">
+        <h3 class="label" data-i18n="cardAnimated"></h3>
+        <button type="button" class="cd-switch" id="cdAnim" role="switch" aria-checked="false" data-i18n-aria="cardAnimated"><i aria-hidden="true"></i></button>
       </div>
     </div>
     <div class="cd-out hidden" id="cdOut">
       <div class="card" role="dialog" aria-modal="true" aria-labelledby="cdOutTitle">
         <h2 id="cdOutTitle" data-i18n="cardOutTitle"></h2>
         <img id="cdOutImg" alt="">
-        <p data-i18n="cardOutHint"></p>
+        <video id="cdOutVid" class="hidden" muted loop playsinline></video>
+        <p id="cdOutHint" data-i18n="cardOutHint"></p>
+        <button type="button" class="big hidden" id="cdOutShare" data-ico="share" data-i18n="cardSocials"></button>
         <a class="big" id="cdOutSave" data-i18n="cardSave"></a>
         <button type="button" class="big ghost" id="cdOutClose" data-i18n="cardClose"></button>
       </div>
@@ -1115,6 +1122,12 @@
       cardFrom: (s) => `De: ${s}`,
       cardTo: "Para: todos",
       cardGroupName: "Nombre del grupo",
+      cardAnimated: "Animada",
+      cardRecording: (p) => `Grabando… ${p}%`,
+      cardRecFail: "No se pudo grabar el video",
+      cardOutTitleVid: "Tu video está listo",
+      cardOutHintVid: "Guárdalo y súbelo a tu historia. Vuelve a empezar sin cortes, así que también sirve en bucle.",
+      cardSaveVid: "Guardar video",
       cardCount: (n) => (n === 0 ? ["", "¡HOY!", ""] : [n === 1 ? "FALTA" : "FALTAN", String(n), n === 1 ? "DÍA" : "DÍAS"]),
       cardTplWrap: "Envuelto",
       cardTplPila: "La pila",
@@ -1463,6 +1476,12 @@
       cardFrom: (s) => `From: ${s}`,
       cardTo: "To: everyone",
       cardGroupName: "Group name",
+      cardAnimated: "Animated",
+      cardRecording: (p) => `Recording… ${p}%`,
+      cardRecFail: "Couldn't record the video",
+      cardOutTitleVid: "Your video is ready",
+      cardOutHintVid: "Save it and post it to your story. It starts over without a cut, so it works on loop too.",
+      cardSaveVid: "Save video",
       cardCount: (n) => (n === 0 ? ["", "TODAY!", ""] : ["ONLY", String(n), n === 1 ? "DAY" : "DAYS"]),
       cardTplWrap: "Wrapped",
       cardTplPila: "The pile",
@@ -2924,23 +2943,43 @@
     x.quadraticCurveTo(cx, cy, cx, cy - rad);
     x.fill();
   }
-  function each(S, gx, gy, fn) {
-    for (let yy = -1, row = 0; yy * gy < S + gy; yy++, row++) for (let xx = -1; xx * gx < S + gx; xx++) fn(xx * gx + (row % 2 ? gx / 2 : 0), yy * gy + gy / 2, xx + 1, row);
-  }
-  function paperCanvas(kind, base, ink, S, k) {
+  const PAPER_PERIOD = {
+    stripes: [96, 96], dots: [64, 128], stars: [128, 256], check: [128, 128], plaid: [160, 160], candy: [128, 128],
+    hearts: [112, 224], flakes: [128, 256], trees: [112, 224], chevron: [128, 80], big: [150, 300], waves: [80 * Math.PI, 64],
+    argyle: [256, 360], pin: [48, 0], grid: [40, 40], rings: [96, 192], tri: [192, 192], plus: [96, 192], scallop: [64, 76.8],
+    gifts: [576, 496], bows: [276, 504], cupcakes: [672, 576], flowers: [116, 204], cubes: [36 * 1.732, 108], tiles: [96, 96],
+    apples: [112, 200], clouds: [360, 240], butterflies: [276, 480], deco: [56, 168], bands: [0, 147], canes: [168, 184],
+    baubles: [384, 200], crest: [200, 312], confetti: [0, 0], streamers: [0, 0], kraft: [0, 0]
+  };
+  function paperCanvas(kind, base, ink, S, k, tile) {
     S = S || 512;
     k = k || S / 512;
-    const c = document.createElement("canvas");
-    c.width = c.height = S;
+    const c = document.createElement("canvas"), pad = tile ? Math.ceil(120 * k) : 0;
+    c.width = tile ? tile.w + 2 * pad : S;
+    c.height = tile ? tile.h + 2 * pad : S;
+    if (tile) S = Math.max(c.width, c.height);
     const x = c.getContext("2d"), r = rng(7), R = S / (512 * k), R2 = R * R;
     const inks = Array.isArray(ink) ? ink : [ink];
-    x.fillStyle = base; x.fillRect(0, 0, S, S);
+    const wrap = (n, m) => ((n % m) + m) % m;
+    const cell = tile ? (a, b, gx, gy) => rng(wrap(a, Math.round(tile.W / gx)) * 7919 + wrap(b, Math.round(tile.H / gy)) * 104729 + 1) : () => r;
+    function each(S, gx, gy, fn) {
+      for (let yy = -1, row = 0; yy * gy < S + gy; yy++, row++) for (let xx = -1; xx * gx < S + gx; xx++) fn(xx * gx + (row % 2 ? gx / 2 : 0), yy * gy + gy / 2, xx + 1, row, cell(xx + 1, row, gx, gy));
+    }
+    function scatter(n, fn) {
+      if (!tile) { for (let i = 0; i < Math.ceil(n * R2); i++) fn(r() * S, r() * S, r, i); return; }
+      for (let i = 0; i < Math.ceil(n * tile.W * tile.H / (512 * k) ** 2); i++) {
+        const ex = r() * tile.W, ey = r() * tile.H, seed = (r() * 4294967296) >>> 0;
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) fn(ex + a * tile.W, ey + b * tile.H, rng(seed), i);
+      }
+    }
+    x.fillStyle = base; x.fillRect(0, 0, c.width, c.height);
+    if (tile) x.scale(tile.w / tile.W, tile.h / tile.H);
     x.fillStyle = inks[0]; x.strokeStyle = inks[0];
     if (kind === "stripes") { x.lineWidth = 30 * k; for (let i = -S; i < 2 * S; i += 96 * k) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); } }
     else if (kind === "dots") { const g = 64 * k; for (let yy = 0; yy < Math.ceil(8 * R); yy++) for (let xx = 0; xx < Math.ceil(9 * R); xx++) { x.beginPath(); x.arc(xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 11 * k, 0, 7); x.fill(); } }
-    else if (kind === "stars") { const g = 128 * k; for (let yy = 0; yy < Math.ceil(4 * R); yy++) for (let xx = 0; xx < Math.ceil(5 * R); xx++) starPath(x, xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 24 * k); for (let i = 0; i < Math.ceil(46 * R2); i++) { x.beginPath(); x.arc(r() * S, r() * S, 3.2 * k, 0, 7); x.fill(); } }
+    else if (kind === "stars") { const g = 128 * k; for (let yy = 0; yy < Math.ceil(4 * R); yy++) for (let xx = 0; xx < Math.ceil(5 * R); xx++) starPath(x, xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 24 * k); scatter(46, (px, py) => { x.beginPath(); x.arc(px, py, 3.2 * k, 0, 7); x.fill(); }); }
     else if (kind === "check") { x.globalAlpha = .5; const g = 64 * k; for (let i = 0; i < S; i += g * 2) { x.fillRect(i, 0, g, S); x.fillRect(0, i, S, g); } x.globalAlpha = 1; }
-    else if (kind === "confetti") { for (let i = 0; i < Math.ceil(150 * R2); i++) { x.save(); x.translate(r() * S, r() * S); x.rotate(r() * 6.3); x.fillStyle = inks[i % inks.length]; x.fillRect(-10 * k, -4 * k, 20 * k, 8 * k); x.restore(); } }
+    else if (kind === "confetti") { scatter(150, (px, py, rr, i) => { x.save(); x.translate(px, py); x.rotate(rr() * 6.3); x.fillStyle = inks[i % inks.length]; x.fillRect(-10 * k, -4 * k, 20 * k, 8 * k); x.restore(); }); }
     else if (kind === "plaid") {
       x.globalAlpha = .4;
       for (let i = 0; i < S; i += 160 * k) { x.fillRect(i, 0, 80 * k, S); x.fillRect(0, i, S, 80 * k); }
@@ -2964,7 +3003,7 @@
         const cx = xx * g + (yy % 2 ? g / 2 : 0), cy = yy * g + g / 2;
         for (let a = 0; a < 3; a++) { const an = a * Math.PI / 3, dx = Math.cos(an) * 26 * k, dy = Math.sin(an) * 26 * k; x.beginPath(); x.moveTo(cx - dx, cy - dy); x.lineTo(cx + dx, cy + dy); x.stroke(); }
       }
-      for (let i = 0; i < Math.ceil(60 * R2); i++) { x.beginPath(); x.arc(r() * S, r() * S, 3.5 * k, 0, 7); x.fill(); }
+      scatter(60, (px, py) => { x.beginPath(); x.arc(px, py, 3.5 * k, 0, 7); x.fill(); });
     }
     else if (kind === "trees") {
       const g = 112 * k;
@@ -2990,8 +3029,10 @@
         const cx = xx * gw, cy = yy * gh;
         x.beginPath(); x.moveTo(cx, cy - gh / 2); x.lineTo(cx + gw / 2, cy); x.lineTo(cx, cy + gh / 2); x.lineTo(cx - gw / 2, cy); x.closePath(); x.fill();
       }
-      x.strokeStyle = inks[1] || inks[0]; x.lineWidth = 4 * k; x.setLineDash([14 * k, 10 * k]);
-      for (let i = -4; i < Math.ceil(8 * R); i++) { x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 + S * gw / gh, S); x.stroke(); x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 - S * gw / gh, S); x.stroke(); }
+      x.strokeStyle = inks[1] || inks[0]; x.lineWidth = 4 * k;
+      const dl = Math.hypot(gw, gh) / 9;
+      x.setLineDash(tile ? [dl * 7 / 12, dl * 5 / 12] : [14 * k, 10 * k]);
+      for (let i = -Math.ceil(S / gh) - 1; i < Math.ceil(8 * R); i++) { x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 + S * gw / gh, S); x.stroke(); x.beginPath(); x.moveTo(i * gw - gw / 2, 0); x.lineTo(i * gw - gw / 2 - S * gw / gh, S); x.stroke(); }
       x.setLineDash([]);
     }
     else if (kind === "pin") { for (let i = 20 * k; i < S; i += 48 * k) x.fillRect(i, 0, 6 * k, S); }
@@ -3009,12 +3050,12 @@
     else if (kind === "gifts") {
       const [cr, rd, mu, tl, pk] = inks;
       x.fillStyle = cr;
-      for (let i = 0; i < Math.ceil(46 * R2); i++) { x.globalAlpha = .85; spark(x, r() * S, r() * S, (3 + r() * 5) * k); }
+      scatter(46, (px, py, rr) => { x.globalAlpha = .85; spark(x, px, py, (3 + rr() * 5) * k); });
       x.globalAlpha = 1;
       const bow = (c, y, sc) => { x.fillStyle = c; [-1, 1].forEach((sd) => { x.beginPath(); x.ellipse(sd * 10 * sc * k, y, 11 * sc * k, 6.5 * sc * k, sd * -.45, 0, 7); x.fill(); }); x.beginPath(); x.arc(0, y, 4 * sc * k, 0, 7); x.fill(); };
-      each(S, 144 * k, 124 * k, (cx, cy, xx, yy) => {
+      each(S, 144 * k, 124 * k, (cx, cy, xx, yy, jr) => {
         const v = (xx * 3 + yy) % 4;
-        x.save(); x.translate(cx, cy); x.rotate((r() - .5) * .6); x.scale(1.22, 1.22);
+        x.save(); x.translate(cx, cy); x.rotate((jr() - .5) * .6); x.scale(1.22, 1.22);
         if (v === 0) { x.fillStyle = mu; x.fillRect(-26 * k, -18 * k, 52 * k, 44 * k); x.fillStyle = rd; x.fillRect(-4.5 * k, -18 * k, 9 * k, 44 * k); bow(rd, -20 * k, 1.1); }
         else if (v === 1) {
           x.fillStyle = cr; x.fillRect(-17 * k, -22 * k, 34 * k, 46 * k);
@@ -3036,9 +3077,9 @@
     }
     else if (kind === "bows") {
       x.lineWidth = 5.5 * k; x.lineCap = "round"; x.lineJoin = "round";
-      each(S, 92 * k, 84 * k, (cx, cy, xx, yy) => {
+      each(S, 92 * k, 84 * k, (cx, cy, xx, yy, jr) => {
         const c = inks[(xx + yy * 2) % inks.length];
-        x.save(); x.translate(cx, cy); x.rotate((r() - .5) * .7); x.strokeStyle = c; x.fillStyle = c;
+        x.save(); x.translate(cx, cy); x.rotate((jr() - .5) * .7); x.strokeStyle = c; x.fillStyle = c;
         [-1, 1].forEach((sd) => {
           x.beginPath(); x.moveTo(0, 0);
           x.bezierCurveTo(sd * -8 * k, -16 * k, sd * -30 * k, -20 * k, sd * -26 * k, -4 * k);
@@ -3050,7 +3091,7 @@
       });
     }
     else if (kind === "cupcakes") {
-      each(S, 112 * k, 96 * k, (cx, cy, xx, yy) => {
+      each(S, 112 * k, 96 * k, (cx, cy, xx, yy, jr) => {
         x.save(); x.translate(cx, cy + 6 * k);
         x.fillStyle = inks[(xx + yy) % 3];
         x.beginPath(); x.moveTo(-24 * k, 0); x.lineTo(24 * k, 0); x.lineTo(18 * k, 30 * k); x.lineTo(-18 * k, 30 * k); x.closePath(); x.fill();
@@ -3059,13 +3100,13 @@
         x.fillStyle = inks[5]; x.beginPath(); x.ellipse(0, 0, 27 * k, 7 * k, 0, 0, 7); x.fill();
         x.fillStyle = inks[3 + (xx + yy * 2) % 2];
         [[0, -8, 24, 11], [0, -18, 17, 9], [0, -27, 9, 8]].forEach(([ex, ey, rx, ry]) => { x.beginPath(); x.ellipse(ex * k, ey * k, rx * k, ry * k, 0, 0, 7); x.fill(); });
-        for (let j = 0; j < 8; j++) { x.save(); x.translate((r() - .5) * 34 * k, (-4 - r() * 22) * k); x.rotate(r() * 3); x.fillStyle = j % 2 ? "#ffffff" : inks[1]; x.fillRect(-2.5 * k, -1 * k, 5 * k, 2 * k); x.restore(); }
+        for (let j = 0; j < 8; j++) { x.save(); x.translate((jr() - .5) * 34 * k, (-4 - jr() * 22) * k); x.rotate(jr() * 3); x.fillStyle = j % 2 ? "#ffffff" : inks[1]; x.fillRect(-2.5 * k, -1 * k, 5 * k, 2 * k); x.restore(); }
         x.restore();
       });
     }
     else if (kind === "flowers") {
-      each(S, 116 * k, 102 * k, (cx, cy) => {
-        x.save(); x.translate(cx + (r() - .5) * 20 * k, cy + (r() - .5) * 20 * k); x.rotate(r() * 6.3); const sc = 1.1 + r() * .35; x.scale(sc, sc);
+      each(S, 116 * k, 102 * k, (cx, cy, xx, yy, jr) => {
+        x.save(); x.translate(cx + (jr() - .5) * 20 * k, cy + (jr() - .5) * 20 * k); x.rotate(jr() * 6.3); const sc = 1.1 + jr() * .35; x.scale(sc, sc);
         x.fillStyle = inks[0];
         for (let j = 0; j < 5; j++) { const a = j * 1.2566; x.beginPath(); x.arc(Math.cos(a) * 10 * k, Math.sin(a) * 10 * k, 9.5 * k, 0, 7); x.fill(); }
         x.fillStyle = inks[1];
@@ -3125,9 +3166,9 @@
       each(S, 180 * k, 120 * k, (cx, cy, xx, yy) => { cloud(cx, cy, (xx + yy) % 2 ? 1 : .62); cloud(cx + 90 * k, cy + 48 * k, .5); });
     }
     else if (kind === "butterflies") {
-      each(S, 92 * k, 80 * k, (cx, cy, xx, yy) => {
+      each(S, 92 * k, 80 * k, (cx, cy, xx, yy, jr) => {
         const c = inks[(xx + yy) % inks.length];
-        x.save(); x.translate(cx + (r() - .5) * 24 * k, cy + (r() - .5) * 18 * k); x.rotate((r() - .5) * 1.4); const sc = .75 + r() * .45; x.scale(sc, sc);
+        x.save(); x.translate(cx + (jr() - .5) * 24 * k, cy + (jr() - .5) * 18 * k); x.rotate((jr() - .5) * 1.4); const sc = .75 + jr() * .45; x.scale(sc, sc);
         x.fillStyle = c; x.globalAlpha = .9;
         [-1, 1].forEach((sd) => {
           x.beginPath(); x.ellipse(sd * 11 * k, -7 * k, 13 * k, 9 * k, sd * -.55, 0, 7); x.fill();
@@ -3151,17 +3192,17 @@
     }
     else if (kind === "streamers") {
       x.lineWidth = 3.2 * k; x.lineCap = "round";
-      for (let i = 0; i < Math.ceil(115 * R2); i++) {
-        const sx = r() * S, sy = r() * S, a = r() * 6.3, ca = Math.cos(a), sa = Math.sin(a);
+      scatter(115, (sx, sy, rr, i) => {
+        const a = rr() * 6.3, ca = Math.cos(a), sa = Math.sin(a);
         x.strokeStyle = inks[i % inks.length]; x.beginPath();
         for (let t2 = 0; t2 <= 34; t2 += 2) { const off = Math.sin(t2 / 34 * Math.PI * 3) * 5; x.lineTo(sx + (ca * t2 - sa * off) * k, sy + (sa * t2 + ca * off) * k); }
         x.stroke();
-      }
-      for (let i = 0; i < Math.ceil(170 * R2); i++) { x.save(); x.translate(r() * S, r() * S); x.rotate(r() * 6.3); x.fillStyle = inks[i % inks.length]; if (i % 3) x.fillRect(-3 * k, -1.5 * k, 6 * k, 3 * k); else { x.beginPath(); x.arc(0, 0, 2.2 * k, 0, 7); x.fill(); } x.restore(); }
+      });
+      scatter(170, (px, py, rr, i) => { x.save(); x.translate(px, py); x.rotate(rr() * 6.3); x.fillStyle = inks[i % inks.length]; if (i % 3) x.fillRect(-3 * k, -1.5 * k, 6 * k, 3 * k); else { x.beginPath(); x.arc(0, 0, 2.2 * k, 0, 7); x.fill(); } x.restore(); });
     }
     else if (kind === "canes") {
       x.fillStyle = inks[0];
-      for (let i = 0; i < Math.ceil(70 * R2); i++) { x.globalAlpha = .5; x.beginPath(); x.arc(r() * S, r() * S, 2 * k, 0, 7); x.fill(); }
+      scatter(70, (px, py) => { x.globalAlpha = .5; x.beginPath(); x.arc(px, py, 2 * k, 0, 7); x.fill(); });
       x.globalAlpha = 1;
       each(S, 84 * k, 92 * k, (cx, cy, xx) => {
         x.save(); x.translate(cx, cy); x.rotate(xx % 2 ? .35 : -.35); if (xx % 2) x.scale(-1, 1);
@@ -3173,10 +3214,10 @@
     }
     else if (kind === "baubles") {
       x.fillStyle = inks[0];
-      for (let i = 0; i < Math.ceil(60 * R2); i++) { x.globalAlpha = .55; x.beginPath(); x.arc(r() * S, r() * S, 1.8 * k, 0, 7); x.fill(); }
+      scatter(60, (px, py) => { x.globalAlpha = .55; x.beginPath(); x.arc(px, py, 1.8 * k, 0, 7); x.fill(); });
       x.globalAlpha = 1;
-      each(S, 96 * k, 100 * k, (cx, cy, xx, yy) => {
-        const j = (xx + yy * 2) % 4, oy = (r() - .5) * 16 * k;
+      each(S, 96 * k, 100 * k, (cx, cy, xx, yy, jr) => {
+        const j = (xx + yy * 2) % 4, oy = (jr() - .5) * 16 * k;
         x.save(); x.translate(cx, cy + oy);
         x.strokeStyle = inks[1]; x.globalAlpha = .7; x.lineWidth = 1.5 * k; x.beginPath(); x.moveTo(0, -44 * k); x.lineTo(0, -22 * k); x.stroke(); x.globalAlpha = 1;
         x.fillStyle = "#c79a2a"; x.fillRect(-5 * k, -24 * k, 10 * k, 6 * k);
@@ -3192,11 +3233,15 @@
       each(S, 200 * k, 156 * k, (cx, cy) => { spark(x, cx + 100 * k, cy + 4 * k, 8 * k); });
       if (im) { const cw = 146 * k, ch = cw * im.naturalHeight / im.naturalWidth; each(S, 200 * k, 156 * k, (cx, cy) => x.drawImage(im, cx - cw / 2, cy - ch / 2, cw, ch)); }
     }
-    else if (kind === "kraft") { x.globalAlpha = .16; x.lineWidth = 1.2 * k; for (let i = 0; i < Math.ceil(320 * R2); i++) { const px = r() * S, py = r() * S, a = r() * 6.3, l = (6 + r() * 18) * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } x.globalAlpha = 1; }
+    else if (kind === "kraft") { x.globalAlpha = .16; x.lineWidth = 1.2 * k; scatter(320, (px, py, rr) => { const a = rr() * 6.3, l = (6 + rr() * 18) * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }); x.globalAlpha = 1; }
     const n = Math.min(70000, (kind === "kraft" ? 6000 : 1400) * R2);
     for (let i = 0; i < n; i++) { x.globalAlpha = kind === "kraft" ? .1 : .045; x.fillStyle = r() < .5 ? "#000" : "#fff"; x.fillRect(r() * S, r() * S, (1 + r() * 2) * k, (1 + r() * 2) * k); }
     x.globalAlpha = 1;
-    return c;
+    if (!tile) return c;
+    const o = document.createElement("canvas");
+    o.width = tile.w; o.height = tile.h;
+    o.getContext("2d").drawImage(c, -pad, -pad);
+    return o;
   }
   const invHex = (h) => "#" + (0xffffff ^ parseInt(h.slice(1), 16)).toString(16).padStart(6, "0");
   function negCanvas(c) {
@@ -5566,8 +5611,10 @@
       b: (s) => `800 ${s}px Nunito, system-ui, sans-serif`,
       h: (s) => `${s}px "Gochi Hand", "Comic Sans MS", cursive`
     };
-    const W = 1080, H = 1920, SHEET = 1920, SHEET_K = .62, KRAFT = 4;
+    const W = 1080, H = 1920, SHEET = 1920, SHEET_K = .62, KRAFT = 4, LOOP = 8000, FPS = 30, TRAVEL = 1200, SLANT = .6, TILT = .02;
     const tiles = {}, sheets = {};
+    const bgPats = new WeakMap();
+    let bg = null, memo = null;
     const waitLogo = (p) => { if (p.pattern === "crest" && !logo()) { logoWait.push(onAsset); return true; } return false; };
     function tile(i) {
       if (tiles[i]) return tiles[i];
@@ -5579,6 +5626,19 @@
       if (sheets[i]) return sheets[i];
       const p = PAPERS[i], c = paperCanvas(p.pattern, p.paper, p.ink, SHEET, SHEET_K);
       if (!waitLogo(p)) sheets[i] = c;
+      return c;
+    }
+    function wall(i) {
+      if (bg && bg.i === i && !(bg.waiting && logo())) return bg.c;
+      const p = PAPERS[i], [px, py] = PAPER_PERIOD[p.pattern] || [0, 0];
+      const opts = (per, ideal) => (per ? Array.from({ length: Math.ceil(1.6 * TRAVEL / (per * SHEET_K)) }, (_, n) => (n + 1) * per * SHEET_K) : [ideal]);
+      let best = null;
+      for (const tw of opts(px, TRAVEL * Math.cos(SLANT))) for (const th of opts(py, TRAVEL * Math.sin(SLANT))) {
+        const err = 2 * Math.abs(Math.atan2(th, tw) - SLANT) + Math.abs(Math.log(Math.hypot(tw, th) / TRAVEL));
+        if (!best || err < best.err) best = { err, W: tw, H: th };
+      }
+      const c = paperCanvas(p.pattern, p.paper, p.ink, 0, SHEET_K, { W: best.W, H: best.H, w: Math.round(best.W), h: Math.round(best.H) });
+      bg = { i, c, waiting: waitLogo(p) };
       return c;
     }
     function pat(x, i, size) {
@@ -5609,6 +5669,12 @@
       return s.trimEnd() + "…";
     }
     function fit(x, text, font, maxW, maxH, maxLines, hi, lo, lh) {
+      if (!memo) return fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh);
+      const key = [text, font(10), maxW, maxH, maxLines, hi, lo, lh].join("|");
+      if (!memo.has(key)) memo.set(key, fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh));
+      return memo.get(key);
+    }
+    function fitNow(x, text, font, maxW, maxH, maxLines, hi, lo, lh) {
       const lay = () => wrapLines(x, String(text || ""), maxW);
       for (let s = hi; s >= lo; s -= 2) {
         x.font = font(s);
@@ -5837,13 +5903,60 @@
       x.setTransform(k, 0, 0, k, 0, 0);
       x.textBaseline = "alphabetic"; x.textAlign = "left"; spaced(x, 0); x.lineCap = "butt"; x.setLineDash([]); x.globalAlpha = 1;
     }
-    function render(x, k, T, pick) {
+    function back(x, k, paper, phase) {
+      const c = wall(paper);
+      let p = bgPats.get(x);
+      if (!p || p.c !== c) bgPats.set(x, p = { c, fill: x.createPattern(c, "repeat") });
       reset(x, k);
-      x.drawImage(sheet(pick.paper), 0, 0);
-      if (T.banner) banner(x, T.banner, W / 2, 316);
-      const top = T.banner ? 440 : 370, bottom = 1500, s = Math.min((W * .74) / 500, ((bottom - top) * .84) / 700);
+      p.fill.setTransform(new DOMMatrix().translate(c.width * phase, c.height * phase));
+      x.fillStyle = p.fill;
+      x.fillRect(0, 0, W, H);
+    }
+    function render(x, k, T, pick) {
+      back(x, k, pick.paper, 0);
+      front(x, k, T, pick);
+    }
+    function layers(w, h) {
+      const mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+      return { under: mk(), over: mk(), T: null, pick: null, memo: null };
+    }
+    function layer(set, k, T, pick) {
+      for (const part of ["under", "over"]) {
+        const c = set[part], x = c.getContext("2d");
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.clearRect(0, 0, c.width, c.height);
+        front(x, k, T, pick, part);
+      }
+      set.T = T;
+      set.pick = Object.assign({}, pick);
+      set.memo = new Map();
+      return set;
+    }
+    function frame(x, k, paper, set, phase) {
+      back(x, k, paper, phase);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(set.under, 0, 0);
+      reset(x, k);
+      const cy = cardY(set.T);
+      x.translate(W / 2, cy); x.rotate(TILT * Math.sin(phase * Math.PI * 2)); x.translate(-W / 2, -cy);
+      memo = set.memo;
+      cardBody(x, set.T, set.pick);
+      memo = null;
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(set.over, 0, 0);
+    }
+    const cardTop = (T) => (T.banner ? 440 : 370);
+    const cardY = (T) => (cardTop(T) + 1500) / 2 - 20;
+    function front(x, k, T, pick, part) {
+      reset(x, k);
+      if (T.banner && part !== "card" && part !== "over") banner(x, T.banner, W / 2, 316);
+      if (part !== "under" && part !== "over") cardBody(x, T, pick);
+      if (part !== "under" && part !== "card") { x.save(); x.translate(250, 1576); x.scale(1.05, 1.05); drawSticker(x, T.markA, T.markB); x.restore(); }
+    }
+    function cardBody(x, T, pick) {
+      const top = cardTop(T), bottom = 1500, s = Math.min((W * .74) / 500, ((bottom - top) * .84) / 700);
       x.save();
-      x.translate(W / 2, (top + bottom) / 2 - 20); x.rotate(-.04); x.scale(s, s); x.translate(-250, -350);
+      x.translate(W / 2, cardY(T)); x.rotate(-.04); x.scale(s, s); x.translate(-250, -350);
       x.fillStyle = C.ink; x.beginPath(); x.roundRect(9, 16, 500, 700, 14); x.fill();
       x.fillStyle = C.page; x.beginPath(); x.roundRect(6, 6, 500, 700, 14); x.fill(); x.lineWidth = 5; x.strokeStyle = C.ink; x.stroke();
       x.save(); x.beginPath(); x.roundRect(0, 0, 500, 700, 14); x.clip();
@@ -5853,7 +5966,6 @@
       if (T.count) seal(x, 478, 14, 82, T.count);
       signLabel(x, T.sign, 330, 728);
       x.restore();
-      x.save(); x.translate(250, 1576); x.scale(1.05, 1.05); drawSticker(x, T.markA, T.markB); x.restore();
     }
     function thumb(c, id, T, paper) {
       const x = c.getContext("2d");
@@ -5863,20 +5975,77 @@
       FRONT[id](x, T, paper);
       x.restore();
     }
-    return { W, H, render, thumb };
+    return { W, H, LOOP, FPS, render, layers, layer, frame, thumb };
+  }
+
+  function mp4File(samples, avcc, w, h, fps) {
+    const u32 = (n) => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
+    const u16 = (n) => [n >> 8 & 255, n & 255];
+    const str = (s) => Array.from(s, (ch) => ch.charCodeAt(0));
+    const zeros = (n) => new Array(n).fill(0);
+    function bytes(parts) {
+      const out = [];
+      const walk = (p) => {
+        if (p instanceof Uint8Array) out.push(p);
+        else if (p.every((v) => typeof v === "number")) out.push(Uint8Array.from(p));
+        else p.forEach(walk);
+      };
+      walk(parts);
+      const all = new Uint8Array(out.reduce((s, a) => s + a.length, 0));
+      out.reduce((o, a) => { all.set(a, o); return o + a.length; }, 0);
+      return all;
+    }
+    const box = (type, ...parts) => { const body = bytes(parts); return bytes([u32(body.length + 8), str(type), body]); };
+    const scale = fps * 1000, n = samples.length, ms = Math.round(n * 1000 / fps);
+    const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32);
+    const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+    const mdat = box("mdat", samples.map((s) => s.data));
+    const keys = samples.map((s, i) => (s.key ? i + 1 : 0)).filter(Boolean);
+    const stbl = box("stbl",
+      box("stsd", u32(0), u32(1), box("avc1", zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xffff), box("avcC", avcc))),
+      box("stts", u32(0), u32(1), u32(n), u32(1000)),
+      box("stss", u32(0), u32(keys.length), keys.map(u32)),
+      box("stsc", u32(0), u32(1), u32(1), u32(n), u32(1)),
+      box("stsz", u32(0), u32(0), u32(n), samples.map((s) => u32(s.data.length))),
+      box("stco", u32(0), u32(1), u32(ftyp.length + 8)));
+    const trak = box("trak",
+      box("tkhd", u32(3), u32(0), u32(0), u32(1), u32(0), u32(ms), zeros(8), u16(0), u16(0), u16(0), u16(0), matrix, u32(w * 65536), u32(h * 65536)),
+      box("mdia",
+        box("mdhd", u32(0), u32(0), u32(0), u32(scale), u32(n * 1000), u16(0x55c4), u16(0)),
+        box("hdlr", u32(0), u32(0), str("vide"), zeros(12), str("VideoHandler"), [0]),
+        box("minf", box("vmhd", u32(1), zeros(8)), box("dinf", box("dref", u32(0), u32(1), box("url ", u32(1)))), stbl)));
+    const moov = box("moov", box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)), trak);
+    return bytes([ftyp, mdat, moov]);
   }
 
   function showCard(key) {
     $("footerOwn").classList.remove("hidden");
     $("cdBack").href = "#u=" + key;
-    let me = null, raf = 0, thumbT = 0, opener = null, outUrl = null;
-    const pick = { tpl: "wrap", head: 0, anon: false, group: true, paper: CARD_PAPER0, chosen: false };
+    let me = null, raf = 0, anim = 0, thumbT = 0, opener = null, outUrl = null, outFile = null;
+    let ver = 0, vid = null, vidVer = -1, busy = false;
+    const pick = { tpl: "wrap", head: 0, anon: false, group: true, animated: false, paper: CARD_PAPER0, chosen: false };
     const thumbs = {};
     const kit = cardKit(() => update());
     const cv = $("cdCanvas"), cx = cv.getContext("2d");
     const scale = Math.min(.75, (window.devicePixelRatio || 1) * .5);
     cv.width = Math.round(kit.W * scale);
     cv.height = Math.round(kit.H * scale);
+    const fg = kit.layers(cv.width, cv.height);
+    const vidType = (() => {
+      if (typeof MediaRecorder !== "function" || !HTMLCanvasElement.prototype.captureStream) return "";
+      const types = ["video/mp4;codecs=avc1.42E028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      return types.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
+    })();
+    let codec = null;
+    $("cdAnimRow").classList.toggle("hidden", !vidType);
+    (async () => {
+      if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return;
+      for (const name of ["avc1.42E028", "avc1.42E032", "avc1.42E033"]) {
+        const cfg = { codec: name, width: kit.W, height: kit.H, bitrate: 8e6, framerate: kit.FPS, avc: { format: "avc" } };
+        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { codec = cfg; break; } } catch (e) {}
+      }
+      if (codec) $("cdAnimRow").classList.remove("hidden");
+    })();
 
     const headCount = () => (me && me.drawn ? 4 : 3);
     const tplName = (id) => t("cardTpl" + id.charAt(0).toUpperCase() + id.slice(1));
@@ -5900,9 +6069,23 @@
         count, day, mon, year
       };
     }
-    function paint() { raf = 0; if (me) kit.render(cx, scale, texts(), pick); }
+    function paint() {
+      raf = 0;
+      if (!me) return;
+      if (!pick.animated) return kit.render(cx, scale, texts(), pick);
+      kit.layer(fg, scale, texts(), pick);
+      cancelAnimationFrame(anim);
+      spin(performance.now());
+    }
+    function spin(now) {
+      anim = 0;
+      if (!me || !pick.animated) return;
+      kit.frame(cx, scale, pick.paper, fg, (now % kit.LOOP) / kit.LOOP);
+      anim = requestAnimationFrame(spin);
+    }
     function paintThumbs() { if (!me) return; const T = texts(); CARD_TPLS.forEach((id) => kit.thumb(thumbs[id], id, T, pick.paper)); }
     function update() {
+      ver++;
       if (!raf) raf = requestAnimationFrame(paint);
       clearTimeout(thumbT);
       thumbT = setTimeout(paintThumbs, 60);
@@ -5964,13 +6147,13 @@
     }
     function showPaper() {
       const box = $("cdPapers"), cur = box.querySelector('[aria-pressed="true"]');
-      if (cur) box.scrollLeft = cur.offsetLeft - box.offsetLeft - box.clientWidth / 2 + cur.offsetWidth / 2;
+      if (cur) box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2;
       arrows();
     }
     function arrows() {
       const box = $("cdPapers");
-      $("cdPapPrev").disabled = box.scrollLeft <= 2;
-      $("cdPapNext").disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+      $("cdPapPrev").disabled = box.scrollTop <= 2;
+      $("cdPapNext").disabled = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
     }
     function labels() {
       document.title = t("cardTitle");
@@ -5989,31 +6172,117 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new File([bytes], t("cardFile") + ".png", { type: "image/png" });
     }
-    function share(btn) {
-      if (!me) return;
-      const file = pngFile(), data = { files: [file] };
-      let can = false;
-      try { can = !!(navigator.canShare && navigator.canShare(data)); } catch (e) { can = false; }
-      if (can) {
-        navigator.share(data).catch((e) => { if (!e || e.name !== "AbortError") fallback(file, btn); });
+    function record(btn) {
+      const c = document.createElement("canvas"), top = kit.layers(kit.W, kit.H);
+      c.width = kit.W;
+      c.height = kit.H;
+      const x = c.getContext("2d"), job = { btn, c, x, top, paper: pick.paper, n: Math.round(kit.LOOP * kit.FPS / 1000) };
+      kit.layer(top, 1, texts(), pick);
+      if (!codec) return live(job);
+      return encode(job).catch((e) => (vidType ? live(job) : Promise.reject(e)));
+    }
+    async function encode({ btn, c, x, top, paper, n }) {
+      const step = 1e6 / kit.FPS, samples = [];
+      let avcc = null, failure = null;
+      const enc = new VideoEncoder({
+        output: (chunk, meta) => {
+          const desc = meta && meta.decoderConfig && meta.decoderConfig.description;
+          if (desc && !avcc) avcc = desc instanceof ArrayBuffer ? new Uint8Array(desc.slice(0)) : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          samples.push({ data, key: chunk.type === "key" });
+        },
+        error: (e) => { failure = e || new Error("encode"); }
+      });
+      try {
+        enc.configure(codec);
+        for (let i = 0; i < n; i++) {
+          if (failure) throw failure;
+          kit.frame(x, 1, paper, top, i / n);
+          const f = new VideoFrame(c, { timestamp: Math.round(i * step), duration: Math.round(step) });
+          enc.encode(f, { keyFrame: i % (kit.FPS * 2) === 0 });
+          f.close();
+          btn.textContent = t("cardRecording", Math.round(i / n * 100));
+          while (enc.encodeQueueSize > 2 && !failure) await new Promise((r) => setTimeout(r, 4));
+          if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
+        }
+        await enc.flush();
+      } finally {
+        if (enc.state !== "closed") enc.close();
+      }
+      if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
+      return new File([mp4File(samples, avcc, kit.W, kit.H, kit.FPS)], t("cardFile") + ".mp4", { type: "video/mp4" });
+    }
+    function live({ btn, c, x, top, paper, n }) {
+      return new Promise((res, rej) => {
+        kit.frame(x, 1, paper, top, 0);
+        const stream = c.captureStream(kit.FPS), chunks = [];
+        let rec, failed = false, start = 0, last = -1;
+        try { rec = new MediaRecorder(stream, { mimeType: vidType, videoBitsPerSecond: 8e6 }); }
+        catch (e) { stream.getTracks().forEach((tr) => tr.stop()); return rej(e); }
+        const type = (rec.mimeType || vidType).split(";")[0];
+        const hide = () => { if (document.hidden && rec.state !== "inactive") { failed = true; rec.stop(); } };
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onerror = () => { failed = true; };
+        rec.onstop = () => {
+          document.removeEventListener("visibilitychange", hide);
+          stream.getTracks().forEach((tr) => tr.stop());
+          if (failed || !chunks.length) return rej(new Error("record"));
+          res(new File(chunks, t("cardFile") + (type === "video/mp4" ? ".mp4" : ".webm"), { type }));
+        };
+        document.addEventListener("visibilitychange", hide);
+        rec.start();
+        function tick(now) {
+          if (rec.state === "inactive") return;
+          if (!start) start = now;
+          const i = Math.floor((now - start) * kit.FPS / 1000);
+          if (i >= n) { rec.stop(); return; }
+          if (i !== last) {
+            last = i;
+            kit.frame(x, 1, paper, top, i / n);
+            btn.textContent = t("cardRecording", Math.round(i / n * 100));
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+    function video(btn, then) {
+      if (vid && vidVer === ver) return then(vid, btn);
+      const at = ver;
+      busy = true;
+      $("cdShare").disabled = $("cdSave").disabled = true;
+      record(btn).then((file) => {
+        if (at === ver) { vid = file; vidVer = at; }
+        fallback(file, btn);
+      }, () => toast(t("cardRecFail"))).finally(() => {
+        busy = false;
+        $("cdShare").disabled = $("cdSave").disabled = false;
+        btn.textContent = t(btn.dataset.i18n);
+      });
+    }
+    function canShare(file) {
+      try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; }
+    }
+    function deliver(file, btn) {
+      if (canShare(file)) {
+        navigator.share({ files: [file] }).catch((e) => { if (!e || e.name !== "AbortError") fallback(file, btn); });
         return;
       }
       fallback(file, btn);
     }
-    function fallback(file, btn) {
-      if (outUrl) URL.revokeObjectURL(outUrl);
-      outUrl = URL.createObjectURL(file);
-      $("cdOutImg").src = outUrl;
-      $("cdOutImg").alt = t("cardAlt");
-      $("cdOutSave").href = outUrl;
-      $("cdOutSave").download = file.name;
-      opener = btn;
-      $("cdOut").classList.remove("hidden");
-      $("cdOutClose").focus();
+    function share(btn) {
+      if (!me || busy) return;
+      if (pick.animated) return video(btn, deliver);
+      deliver(pngFile(), btn);
     }
-    function download() {
-      if (!me) return;
-      const file = pngFile(), url = URL.createObjectURL(file), a = document.createElement("a");
+    function download(btn) {
+      if (!me || busy) return;
+      if (pick.animated) return video(btn, save);
+      save(pngFile());
+    }
+    function save(file) {
+      const url = URL.createObjectURL(file), a = document.createElement("a");
       a.href = url;
       a.download = file.name;
       document.body.appendChild(a);
@@ -6021,7 +6290,35 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
+    function fallback(file, btn) {
+      const moving = file.type.startsWith("video/"), img = $("cdOutImg"), v = $("cdOutVid");
+      if (outUrl) URL.revokeObjectURL(outUrl);
+      outUrl = URL.createObjectURL(file);
+      outFile = file;
+      img.classList.toggle("hidden", moving);
+      v.classList.toggle("hidden", !moving);
+      if (moving) {
+        img.removeAttribute("src");
+        v.muted = true;
+        v.src = outUrl;
+        v.play().catch(() => {});
+      } else {
+        v.removeAttribute("src");
+        img.src = outUrl;
+        img.alt = t("cardAlt");
+      }
+      $("cdOutTitle").textContent = t(moving ? "cardOutTitleVid" : "cardOutTitle");
+      $("cdOutHint").textContent = t(moving ? "cardOutHintVid" : "cardOutHint");
+      $("cdOutSave").textContent = t(moving ? "cardSaveVid" : "cardSave");
+      $("cdOutShare").classList.toggle("hidden", !canShare(file));
+      $("cdOutSave").href = outUrl;
+      $("cdOutSave").download = file.name;
+      opener = btn;
+      $("cdOut").classList.remove("hidden");
+      $("cdOutClose").focus();
+    }
     function closeOut() {
+      $("cdOutVid").pause();
       $("cdOut").classList.add("hidden");
       if (opener) opener.focus();
     }
@@ -6031,14 +6328,20 @@
       $("cdGroup").setAttribute("aria-checked", String(pick.group));
       update();
     });
+    $("cdAnim").addEventListener("click", () => {
+      pick.animated = !pick.animated;
+      $("cdAnim").setAttribute("aria-checked", String(pick.animated));
+      update();
+    });
     $("cdShare").addEventListener("click", () => share($("cdShare")));
-    $("cdSave").addEventListener("click", download);
+    $("cdSave").addEventListener("click", () => download($("cdSave")));
+    $("cdOutShare").addEventListener("click", () => { if (outFile) navigator.share({ files: [outFile] }).catch(() => {}); });
     $("cdOutClose").addEventListener("click", closeOut);
     $("cdOut").addEventListener("click", (e) => { if (e.target === $("cdOut")) closeOut(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cdOut").classList.contains("hidden")) closeOut(); });
     $("cdPapers").addEventListener("scroll", arrows, { passive: true });
-    $("cdPapPrev").addEventListener("click", () => $("cdPapers").scrollBy({ left: -220, behavior: REDUCED ? "auto" : "smooth" }));
-    $("cdPapNext").addEventListener("click", () => $("cdPapers").scrollBy({ left: 220, behavior: REDUCED ? "auto" : "smooth" }));
+    $("cdPapPrev").addEventListener("click", () => $("cdPapers").scrollBy({ top: -220, behavior: REDUCED ? "auto" : "smooth" }));
+    $("cdPapNext").addEventListener("click", () => $("cdPapers").scrollBy({ top: 220, behavior: REDUCED ? "auto" : "smooth" }));
     window.addEventListener("resize", arrows);
 
     function fonts() {
