@@ -137,6 +137,9 @@
     background: #fff4d9; border-left: 4px solid var(--gold); border-radius: 8px;
     padding: 10px 12px; font-size: 14px; margin-bottom: 12px;
   }
+  .reveal-line { margin: 12px 0 0; font-size: 14px; }
+  button.tree-btn { background: #14301f; margin-top: 16px; }
+  button.tree-btn:hover { background: #0c2015; }
 
   .links { list-style: none; padding: 0; margin: 0; }
   .links li { padding: 14px 0; border-top: 1px solid var(--line); }
@@ -212,6 +215,92 @@
     font-size: 14px; z-index: 10; transition: transform .25s;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+
+  body.tree-on { overflow: hidden; }
+  body.tree-on main > header, body.tree-on footer, body.tree-on .snow { display: none; }
+  #treeView {
+    position: fixed; inset: 0; z-index: 5; overflow: hidden;
+    background: radial-gradient(140% 55% at 50% 0%, #1f2554 0%, #0c0e1f 55%, #05060b 100%);
+    color: #ece6d6; font-family: "Figtree", system-ui, sans-serif;
+  }
+  #treeView .stage { position: absolute; inset: 0; overflow: hidden; }
+  #treeView .stage canvas.gl { position: absolute; inset: 0; z-index: 1; display: block; cursor: grab; touch-action: none; }
+  #treeView .stage canvas.gl:active { cursor: grabbing; }
+  #treeView .ovl { position: absolute; z-index: 2; pointer-events: none; }
+  #treeView .nogl { position: absolute; left: 24px; right: 24px; top: 44%; z-index: 3; font-size: 14px; opacity: .8; text-align: center; margin: 0; }
+  #treeView .t-root {
+    --t-ink: #ece6d6; --t-mute: #9196ae; --t-acc: #e3be6c; --t-sheet: 5,6,11; --t-line: rgba(235,229,213,.14);
+    --t-count: italic 500 38px "Bodoni Moda", Georgia, serif; --t-kick: 600 10.5px "Figtree", system-ui, sans-serif;
+    --t-body: "Figtree", system-ui, sans-serif; --t-btn-bg: #e3be6c; --t-btn-fg: #0c0e1f; --t-radius: 999px;
+    --t-box-bg: linear-gradient(#64101f, #3a0711); --t-box-bd: 1px solid rgba(227,190,108,.55);
+    --t-box-sh: 0 10px 24px rgba(0,0,0,.45); --t-box-cell: rgba(0,0,0,.32);
+    position: absolute; inset: 0; color: var(--t-ink); font-family: var(--t-body);
+  }
+  #treeView button { font-family: var(--t-body); transition: none; }
+  #treeView button:active { transform: none; }
+  #treeView .t-bar { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  #treeView .t-bar > * { pointer-events: auto; }
+  #treeView .t-back { color: var(--t-mute); font-size: 13.5px; text-decoration: none; padding: 6px 4px; }
+  #treeView .t-back:hover { color: var(--t-ink); }
+  #treeView .t-lang { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--t-line); border-radius: 999px; }
+  #treeView .t-lang button { background: transparent; color: var(--t-mute); padding: 4px 10px; font-size: 12.5px; border-radius: 999px; }
+  #treeView .t-lang button[aria-pressed="true"] { background: rgba(235,229,213,.14); color: var(--t-ink); }
+  #treeView .t-top { top: 48px; left: 20px; right: 20px; text-align: center; }
+  #treeView .t-kicker { margin: 0; font: var(--t-kick); text-transform: uppercase; letter-spacing: .2em; color: var(--t-acc); overflow-wrap: anywhere; }
+  #treeView .t-kicker.mute { color: var(--t-mute); }
+  #treeView .t-count { margin: 8px 0 2px; font: var(--t-count); line-height: 1; font-variant-numeric: tabular-nums; color: var(--t-ink); }
+  #treeView .t-count.soon { color: var(--t-acc); animation: t-beat 1s ease-in-out infinite; }
+  #treeView .t-root.star .t-count { color: var(--t-acc); text-shadow: 0 0 30px rgba(227,190,108,.5); }
+  @keyframes t-beat { 50% { transform: scale(1.07); } }
+  #treeView .t-when { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: #c8c3b5; }
+  #treeView .t-stats { margin: 6px 0 0; font-size: 11.5px; color: var(--t-mute); font-variant-numeric: tabular-nums; }
+  #treeView .t-cam { position: absolute; right: 12px; top: 46%; transform: translateY(-50%); z-index: 3; display: grid; gap: 6px; }
+  #treeView .t-cam button { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--t-line); background: rgba(var(--t-sheet),.72); color: var(--t-ink); font: 500 20px/1 var(--t-body); display: grid; place-items: center; cursor: pointer; padding: 0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #treeView .t-cam button:hover { background: rgba(var(--t-sheet),.9); }
+  #treeView .t-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 30px max(16px, calc(50% - 280px)) 20px; background: linear-gradient(rgba(var(--t-sheet),0), rgba(var(--t-sheet),.92) 30%); display: grid; gap: 10px; transition: opacity .5s, transform .5s; }
+  #treeView .t-root.star #tSheet { opacity: 0; transform: translateY(30px); pointer-events: none; }
+  #treeView .t-row { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  #treeView .t-day { font: var(--t-kick); letter-spacing: .2em; text-transform: uppercase; color: var(--t-mute); }
+  #treeView .t-pips { display: flex; gap: 6px; align-items: center; }
+  #treeView .t-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--t-acc); transition: background .2s; }
+  #treeView .t-pips i.on { background: var(--t-acc); }
+  #treeView .t-hint { margin: 0; padding: 0 4px; font-size: 13.5px; line-height: 1.4; min-height: 2.8em; color: var(--t-ink); }
+  #treeView .t-gift { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--t-line); padding: 12px 4px 0; font-size: 13px; color: var(--t-mute); }
+  #treeView .t-mini { background: none; border: 1px solid var(--t-acc); color: var(--t-acc); border-radius: var(--t-radius); padding: 6px 11px; font: 600 12px var(--t-body); cursor: pointer; white-space: nowrap; }
+  #treeView .t-mini:hover { background: rgba(227,190,108,.12); }
+  #treeView .t-btn { display: block; width: 100%; border: 1px solid var(--t-btn-bg); background: var(--t-btn-bg); color: var(--t-btn-fg); border-radius: var(--t-radius); padding: 12px 10px; font: 600 14px var(--t-body); cursor: pointer; }
+  #treeView .t-btn:hover { background: #ecca80; }
+  #treeView .t-btn.ghost { background: transparent; color: var(--t-ink); border-color: var(--t-line); }
+  #treeView .t-btn.ghost:hover { background: rgba(235,229,213,.08); }
+  #treeView .t-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #treeView .t-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
+  #treeView .t-swp { background: none; border: 0; padding: 0; cursor: pointer; }
+  #treeView .t-swp:hover { background: none; }
+  #treeView .t-swp i { display: block; width: 34px; height: 34px; border-radius: 50%; background-size: 70px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  #treeView .t-swp.rb i { border-radius: 5px; height: 16px; margin: 9px 0; }
+  #treeView .t-swp[aria-pressed="true"] i { outline: 2px solid var(--t-acc); outline-offset: 3px; }
+  #treeView .t-box { position: absolute; left: 10px; top: 214px; bottom: 196px; z-index: 3; width: 60px; display: flex; flex-direction: column; padding: 5px; border-radius: 14px; background: var(--t-box-bg); border: var(--t-box-bd); box-shadow: var(--t-box-sh); transition: outline-color .15s; }
+  #treeView .t-box-in { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 4px; touch-action: pan-y; }
+  #treeView .t-box-in::-webkit-scrollbar { display: none; }
+  #treeView .t-item { flex: none; width: 48px; height: 48px; border-radius: 9px; border: 0; background: var(--t-box-cell); display: grid; place-items: center; padding: 0; cursor: grab; touch-action: pan-y; color: var(--t-ink); font: 600 8px var(--t-body); overflow: hidden; }
+  #treeView .t-item:hover { background: var(--t-box-cell); }
+  #treeView .t-item img { width: 46px; height: 46px; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+  #treeView .t-item.out { opacity: .35; }
+  #treeView .t-box.hot { outline: 2px dashed var(--t-acc); outline-offset: 3px; }
+  #treeView .t-box.closed .t-item { opacity: .28; cursor: not-allowed; }
+  #treeView .t-box-lid { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(-90deg); white-space: nowrap; font: var(--t-kick); letter-spacing: .18em; text-transform: uppercase; color: var(--t-ink); pointer-events: none; }
+  #treeView .t-box.closed .t-box-lid { display: block; }
+  #treeView .t-sublabel { margin: 0; padding: 0 4px; font: var(--t-kick); letter-spacing: .2em; text-transform: uppercase; color: var(--t-mute); }
+  #treeView .t-root.nogl-mode .t-cam, #treeView .t-root.nogl-mode .t-box { display: none; }
+  #treeView .t-rev { display: grid; gap: 10px; border-top: 1px solid var(--t-line); padding: 12px 4px 0; }
+  #treeView .t-rev p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+  #treeView .t-rev-btns { display: grid; gap: 8px; }
+  #treeView .t-rev form { display: grid; gap: 10px; }
+  #treeView .t-rev label { margin: 0; color: var(--t-mute); font: var(--t-kick); letter-spacing: .2em; text-transform: uppercase; display: grid; gap: 6px; }
+  #treeView .t-rev input { background: transparent; border: 0; border-bottom: 1px solid rgba(235,229,213,.3); border-radius: 0; color: var(--t-ink); font: 400 16px var(--t-body); padding: 8px 2px; color-scheme: dark; box-shadow: none; }
+  #treeView .t-rev input:focus { border-color: var(--t-acc); }
+  #treeView .t-err { color: #ff9a8a; }
+  #treeView .t-note { color: var(--t-mute); font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -302,6 +391,8 @@
     <button type="button" class="big ghost-light" id="linksBtn" data-i18n="personalLinks"></button>
     <button type="button" class="big" id="drawBtn"></button>
     <div class="error hidden" id="drawError"></div>
+    <button type="button" class="big tree-btn hidden" id="treeBtn" data-i18n="treeOrgOpen"></button>
+    <p class="hidden" id="revealLine"></p>
     <button type="button" class="reset hidden" id="cancelBtn" data-i18n="cancelDraw"></button>
     <button type="button" class="reset" id="deleteBtn" data-i18n="deleteGame"></button>
     <a class="home-link" href="./" data-i18n="homeBack"></a>
@@ -374,6 +465,7 @@
         <div class="details" id="rvDetails"></div>
         <p class="hint" style="margin-top:16px" data-i18n="keepSecret"></p>
       </div>
+      <button type="button" class="tree-btn hidden" id="rvTreeBtn" data-i18n="treeOpen"></button>
     </div>
     <div class="card hidden" id="myWish">
       <h2 data-i18n="myWishTitle"></h2>
@@ -389,6 +481,82 @@
     <div class="card reveal hidden" id="rvError">
       <h2 data-i18n="badLinkTitle"></h2>
       <p class="hint" data-i18n="badLinkHint"></p>
+    </div>
+  </section>
+
+  <section id="treeView" class="hidden">
+    <div class="t-root" id="tRoot">
+      <div class="stage t-stage" id="tStage">
+        <div class="t-bar">
+          <a class="t-back" id="tBack" href="./"></a>
+          <div class="t-lang" role="group" id="tLang" data-i18n-aria="langLabel">
+            <button type="button" data-lang="es">ES</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="ovl t-top">
+          <p class="t-kicker" id="tKicker"></p>
+          <p class="t-count" id="tCount"></p>
+          <p class="t-kicker mute" id="tCountL"></p>
+          <p class="t-when" id="tWhen"></p>
+          <p class="t-stats" id="tStats"></p>
+        </div>
+        <div class="t-cam" id="tCam">
+          <button type="button" data-cam="in" data-i18n-aria="treeZoomIn">+</button>
+          <button type="button" data-cam="out" data-i18n-aria="treeZoomOut">−</button>
+          <button type="button" data-cam="reset" data-i18n-aria="treeRecenter"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+        </div>
+        <div class="t-box" id="tBox" role="group" data-i18n-aria="treeBoxAria">
+          <div class="t-box-in">
+            <button type="button" class="t-item" data-item="red" data-i18n-aria="ornRed"></button>
+            <button type="button" class="t-item" data-item="gold" data-i18n-aria="ornGold"></button>
+            <button type="button" class="t-item" data-item="blue" data-i18n-aria="ornBlue"></button>
+            <button type="button" class="t-item" data-item="light" data-i18n-aria="ornLight"></button>
+            <button type="button" class="t-item" data-item="bell" data-i18n-aria="ornBell"></button>
+            <button type="button" class="t-item" data-item="cane" data-i18n-aria="ornCane"></button>
+            <button type="button" class="t-item" data-item="flake" data-i18n-aria="ornFlake"></button>
+            <button type="button" class="t-item" data-item="star" data-i18n-aria="ornStar"></button>
+          </div>
+          <span class="t-box-lid" data-i18n="treeBoxLid"></span>
+        </div>
+        <p class="nogl hidden" id="tNoGL"></p>
+        <div class="t-sheet" id="tSheet">
+          <div class="t-row"><span class="t-day" id="tDay"></span><span class="t-pips" id="tPips" role="img" data-i18n-aria="treePipsAria"><i></i><i></i><i></i></span></div>
+          <p class="t-hint" id="tHint" aria-live="polite"></p>
+          <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button></div>
+          <div class="t-rev hidden" id="tRev">
+            <p id="tRevText"></p>
+            <div class="t-rev-btns" id="tRevBtns">
+              <button type="button" class="t-btn" id="revConfirm"></button>
+              <button type="button" class="t-btn ghost" id="revStart" data-i18n="revStartBtn"></button>
+              <button type="button" class="t-btn ghost" id="revChange" data-i18n="revChangeBtn"></button>
+            </div>
+            <form id="revForm" class="hidden" autocomplete="off" novalidate>
+              <div class="t-row2">
+                <label><span data-i18n="revDate"></span><input type="date" id="revDate" required></label>
+                <label><span data-i18n="revTime"></span><input type="time" id="revTime" required></label>
+              </div>
+              <p class="t-note hidden" id="revTz"></p>
+              <p class="t-err hidden" id="revErr" role="alert"></p>
+              <div class="t-row2">
+                <button type="button" class="t-btn ghost" id="revCancel" data-i18n="revCancel"></button>
+                <button type="submit" class="t-btn" id="revSave" data-i18n="revSave"></button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="t-sheet hidden" id="tWrap">
+          <p class="t-hint" data-i18n="treeWrapHint"></p>
+          <p class="t-sublabel" data-i18n="treePaper"></p>
+          <div class="t-sw" id="tPapers"></div>
+          <p class="t-sublabel" data-i18n="treeRibbon"></p>
+          <div class="t-sw" id="tRibbons"></div>
+          <div class="t-row2">
+            <button type="button" class="t-btn ghost" id="wrapCancel" data-i18n="treeWrapCancel"></button>
+            <button type="button" class="t-btn" id="wrapOk" data-i18n="treeWrapOk"></button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -566,7 +734,101 @@
       joinDuplicate: "Ya hay alguien con ese nombre. Agrega tu apellido o una inicial.",
       joinInvalid: "Escribe tu nombre (máximo 40 caracteres).",
       joinFull: "Este amigo secreto ya tiene 100 personas.",
-      joinFailed: "No se pudo unir. Revisa tu conexión e intenta de nuevo."
+      joinFailed: "No se pudo unir. Revisa tu conexión e intenta de nuevo.",
+      treeOpen: "🎄 Ir al árbol",
+      treeOrgOpen: "🎄 Ver el árbol",
+      treeBackMe: "← Mi página",
+      treeBackOrg: "← Organizar",
+      treeKicker: (e) => `El árbol · ${e}`,
+      treeKickerGeneric: "El árbol",
+      treeUntil: "para que suba la estrella",
+      treeStats: (p, n) => `${p} personas · ${n} adornos colgados`,
+      treeDay: (d, D) => `Día ${d} de ${D}`,
+      treeDayLate: (d) => `Día ${d}`,
+      treeXmas: "Navidad",
+      treePipsAria: "Adornos que te quedan hoy",
+      treeHelp: "Arrastra para girar · pellizca o usa la rueda para acercar · dos dedos o clic derecho para mover.",
+      treeLeft: (n) => `Saca un adorno de la caja y cuélgalo en el árbol. Te quedan ${n} hoy.`,
+      treeDone: "Listo por hoy. Hasta medianoche puedes moverlos o devolverlos a la caja.",
+      treeLift: "Llévalo al árbol.",
+      treeOver: "Suéltalo para colgarlo aquí.",
+      treeFree: "Llévalo al árbol, o a la caja para quitarlo.",
+      treeOverBox: "Suéltalo para devolverlo a la caja.",
+      treeSameSpot: "Arrástralo a otro lugar del árbol, o a la caja para quitarlo.",
+      treeToBox: "Para quitarlo, suéltalo en la caja.",
+      treeNotYours: "Solo puedes mover los adornos que colgaste hoy.",
+      treeReturned: "Lo devolviste a la caja. Puedes sacar otro.",
+      treeLimit: "Ya colgaste tus 3 de hoy. Devuelve uno a la caja para cambiarlo.",
+      treeTaken: "Alguien acaba de colgar uno ahí. Prueba otro lugar.",
+      treeFull: "El árbol está lleno.",
+      treeBoxAria: "Caja de adornos",
+      treeBoxLid: "Mañana hay más",
+      treeZoomIn: "Acercar",
+      treeZoomOut: "Alejar",
+      treeRecenter: "Recentrar la vista",
+      treeGifts: (n, m) => `${n} de ${m} regalos bajo el árbol`,
+      treeBought: "Ya compré mi regalo",
+      treeWrapHint: "Envuelve tu regalo y déjalo bajo el árbol. Nadie sabrá cuál es el tuyo.",
+      treePaper: "Papel",
+      treeRibbon: "Cinta",
+      treePaperAria: (n) => `Papel ${n}`,
+      treeRibbonAria: (n) => `Cinta ${n}`,
+      treeWrapCancel: "Cancelar",
+      treeWrapOk: "Dejarlo bajo el árbol",
+      treeWrapDone: "Tu regalo quedó bajo el árbol",
+      treeMerry: "Feliz Navidad",
+      treeOpenGifts: "Ya pueden abrir los regalos",
+      treeOrgHint: "Así va el árbol del grupo. Para colgar adornos, usa tu link personal.",
+      treeNoGL: "Este navegador no puede mostrar el árbol en 3D. Igual puedes dejar tu regalo.",
+      treeNoGLOrg: "Este navegador no puede mostrar el árbol en 3D.",
+      treeGoneTitle: "El árbol no está disponible",
+      treeGoneHint: "Se anuló el sorteo. El árbol vuelve, con todo lo colgado, cuando se sortee de nuevo.",
+      revWhen: (d, tm) => `Programada: ${d}, ${tm}`,
+      revPending: "Ese día, quien organiza confirma la hora.",
+      revAwaitConfirm: (tm) => `Hoy a las ${tm}, si quien organiza la confirma.`,
+      revConfirmed: (tm) => `Confirmada: la estrella sube a las ${tm}.`,
+      revWaiting: "La estrella espera a quien organiza.",
+      revStarting: "¡La estrella está subiendo!",
+      revOrgScheduled: (d, tm) => `La estrella sube el ${d} a las ${tm}. Ese día tendrás que confirmar la hora.`,
+      revOrgDue: (tm) => `Programada para las ${tm}. Confírmala para que empiece sola.`,
+      revOrgMissed: (tm) => `Eran las ${tm} y no se confirmó. La estrella espera.`,
+      revOrgConfirmed: (tm) => `Confirmada: la estrella sube a las ${tm} para todos los que tengan el árbol abierto.`,
+      revConfirmBtn: (tm) => `Confirmar las ${tm}`,
+      revStartBtn: "Empezar ahora",
+      revChangeBtn: "Cambiar fecha y hora",
+      revDate: "Fecha",
+      revTime: "Hora",
+      revSave: "Guardar",
+      revCancel: "Cancelar",
+      revTzNote: (z) => `Hora de ${z}`,
+      revConfirmStart: "¿Empezar ahora? La estrella sube en 10 segundos para todos los que tengan el árbol abierto.",
+      revPast: "Esa hora ya pasó. Elige una más adelante o empieza ahora.",
+      revTooFar: "Elige una fecha dentro de los próximos 60 días.",
+      revLocked: "Ya está por empezar; no se puede cambiar.",
+      revNotDue: "Todavía no es el día de la revelación.",
+      revSetupLine: (d, tm) => `El árbol: la estrella sube el ${d} a las ${tm}.`,
+      revSetupDue: (tm) => `Hoy es la gran revelación, programada para las ${tm}. Abre el árbol para confirmar la hora.`,
+      revSetupConfirmed: (tm) => `El árbol: confirmada para hoy a las ${tm}.`,
+      revSetupStarred: "El árbol: la estrella ya subió.",
+      ornRed: "Bola roja",
+      ornGold: "Bola dorada",
+      ornBlue: "Bola azul",
+      ornLight: "Luz",
+      ornBell: "Campana",
+      ornCane: "Bastón",
+      ornFlake: "Copo",
+      ornStar: "Estrella",
+      paper0: "Rayas",
+      paper1: "Lunares",
+      paper2: "Estrellas",
+      paper3: "Cuadros",
+      paper4: "Kraft",
+      paper5: "Fiesta",
+      ribbon0: "Pita",
+      ribbon1: "Roja",
+      ribbon2: "Verde pino",
+      ribbon3: "Dorada",
+      ribbon4: "Tinta"
     },
     en: {
       appName: "Secret Santa",
@@ -720,7 +982,101 @@
       joinDuplicate: "Someone already has that name. Add your surname or an initial.",
       joinInvalid: "Type your name (up to 40 characters).",
       joinFull: "This Secret Santa already has 100 people.",
-      joinFailed: "Couldn't join. Check your connection and try again."
+      joinFailed: "Couldn't join. Check your connection and try again.",
+      treeOpen: "🎄 Go to the tree",
+      treeOrgOpen: "🎄 See the tree",
+      treeBackMe: "← My page",
+      treeBackOrg: "← Organizer",
+      treeKicker: (e) => `The tree · ${e}`,
+      treeKickerGeneric: "The tree",
+      treeUntil: "until the star goes up",
+      treeStats: (p, n) => `${p} people · ${n} decorations hung`,
+      treeDay: (d, D) => `Day ${d} of ${D}`,
+      treeDayLate: (d) => `Day ${d}`,
+      treeXmas: "Christmas",
+      treePipsAria: "Decorations you have left today",
+      treeHelp: "Drag to turn · pinch or scroll to zoom · two fingers or right-drag to pan.",
+      treeLeft: (n) => `Take a decoration out of the box and hang it on the tree. You have ${n} left today.`,
+      treeDone: "Done for today. Until midnight you can move them or put them back in the box.",
+      treeLift: "Bring it to the tree.",
+      treeOver: "Let go to hang it here.",
+      treeFree: "Bring it to the tree, or to the box to take it down.",
+      treeOverBox: "Let go to put it back in the box.",
+      treeSameSpot: "Drag it to another spot on the tree, or to the box to take it down.",
+      treeToBox: "To take it down, drop it in the box.",
+      treeNotYours: "You can only move the decorations you hung today.",
+      treeReturned: "Back in the box. You can take out another one.",
+      treeLimit: "You've hung your 3 for today. Put one back in the box to swap it.",
+      treeTaken: "Someone just hung one there. Try another spot.",
+      treeFull: "The tree is full.",
+      treeBoxAria: "Decoration box",
+      treeBoxLid: "More tomorrow",
+      treeZoomIn: "Zoom in",
+      treeZoomOut: "Zoom out",
+      treeRecenter: "Recenter the view",
+      treeGifts: (n, m) => `${n} of ${m} presents under the tree`,
+      treeBought: "I've bought my present",
+      treeWrapHint: "Wrap your present and leave it under the tree. Nobody will know which one is yours.",
+      treePaper: "Paper",
+      treeRibbon: "Ribbon",
+      treePaperAria: (n) => `${n} paper`,
+      treeRibbonAria: (n) => `${n} ribbon`,
+      treeWrapCancel: "Cancel",
+      treeWrapOk: "Leave it under the tree",
+      treeWrapDone: "Your present is under the tree",
+      treeMerry: "Merry Christmas",
+      treeOpenGifts: "Time to open the presents",
+      treeOrgHint: "Here's how the group's tree is coming along. To hang decorations, use your personal link.",
+      treeNoGL: "This browser can't show the tree in 3D. You can still leave your present.",
+      treeNoGLOrg: "This browser can't show the tree in 3D.",
+      treeGoneTitle: "The tree isn't available",
+      treeGoneHint: "The draw was cancelled. The tree comes back, with everything on it, once names are drawn again.",
+      revWhen: (d, tm) => `Scheduled: ${d}, ${tm}`,
+      revPending: "On the day, the organizer confirms the time.",
+      revAwaitConfirm: (tm) => `Today at ${tm}, once the organizer confirms.`,
+      revConfirmed: (tm) => `Confirmed: the star goes up at ${tm}.`,
+      revWaiting: "The star is waiting for the organizer.",
+      revStarting: "The star is going up!",
+      revOrgScheduled: (d, tm) => `The star goes up on ${d} at ${tm}. On the day, you'll need to confirm the time.`,
+      revOrgDue: (tm) => `Scheduled for ${tm}. Please confirm so it starts by itself.`,
+      revOrgMissed: (tm) => `It was set for ${tm} and wasn't confirmed. The star is waiting.`,
+      revOrgConfirmed: (tm) => `Confirmed: the star goes up at ${tm} for everyone with the tree open.`,
+      revConfirmBtn: (tm) => `Confirm ${tm}`,
+      revStartBtn: "Start now",
+      revChangeBtn: "Change date and time",
+      revDate: "Date",
+      revTime: "Time",
+      revSave: "Save",
+      revCancel: "Cancel",
+      revTzNote: (z) => `Time in ${z}`,
+      revConfirmStart: "Start now? The star goes up in 10 seconds for everyone with the tree open.",
+      revPast: "That time has already passed. Pick a later one, or start now.",
+      revTooFar: "Pick a date within the next 60 days.",
+      revLocked: "It's about to start; it can't be changed.",
+      revNotDue: "It isn't reveal day yet.",
+      revSetupLine: (d, tm) => `The tree: the star goes up on ${d} at ${tm}.`,
+      revSetupDue: (tm) => `Today is the big reveal, scheduled for ${tm}. Open the tree to confirm the time.`,
+      revSetupConfirmed: (tm) => `The tree: confirmed for today at ${tm}.`,
+      revSetupStarred: "The tree: the star is up.",
+      ornRed: "Red bauble",
+      ornGold: "Gold bauble",
+      ornBlue: "Blue bauble",
+      ornLight: "Light",
+      ornBell: "Bell",
+      ornCane: "Candy cane",
+      ornFlake: "Snowflake",
+      ornStar: "Star",
+      paper0: "Stripes",
+      paper1: "Polka dots",
+      paper2: "Stars",
+      paper3: "Check",
+      paper4: "Kraft",
+      paper5: "Confetti",
+      ribbon0: "Twine",
+      ribbon1: "Red",
+      ribbon2: "Pine",
+      ribbon3: "Gold",
+      ribbon4: "Ink"
     }
   };
 
@@ -753,7 +1109,7 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
-    document.querySelectorAll("#langToggle button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+    document.querySelectorAll("button[data-lang]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
     document.title = t("appName");
   }
 
@@ -764,12 +1120,14 @@
     rerender();
   }
 
-  document.querySelectorAll("#langToggle button").forEach((b) => {
-    b.addEventListener("click", () => {
-      try { localStorage.setItem(LANG_KEY, b.dataset.lang); } catch (e) {}
-      setLang(b.dataset.lang);
-      langPicked(b.dataset.lang);
-    });
+  function chooseLang(l) {
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    setLang(l);
+    langPicked(l);
+  }
+
+  document.querySelectorAll("button[data-lang]").forEach((b) => {
+    b.addEventListener("click", () => chooseLang(b.dataset.lang));
   });
 
   window.addEventListener("hashchange", () => location.reload());
@@ -983,6 +1341,7 @@
       render();
     };
 
+    $("rvTreeBtn").addEventListener("click", () => { location.hash = "u=" + key + "&v=tree"; });
     $("giftBtn").addEventListener("click", () => {
       if (!me || !me.drawn || !me.recipient || opened) return;
       opened = true;
@@ -1002,6 +1361,7 @@
     const accept = (r) => {
       const changed = !me || me.drawn !== r.drawn || recipientId(me) !== recipientId(r);
       me = r;
+      $("rvTreeBtn").classList.toggle("hidden", !me.drawn);
       if (changed) reset();
       else render();
     };
@@ -1263,7 +1623,8 @@
   const personalUrl = (k) => `${pageUrl()}#u=${k}`;
 
   function showView(id) {
-    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView"]) $(v).classList.toggle("hidden", v !== id);
+    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView"]) $(v).classList.toggle("hidden", v !== id);
+    document.body.classList.toggle("tree-on", id === "treeView");
   }
 
   function showStatus(titleKey, hintKey, retry, home) {
@@ -1611,6 +1972,18 @@
       $("drawBtn").textContent = t(game.drawn ? "redraw" : "draw");
       $("cancelBtn").classList.toggle("hidden", !game.drawn);
       $("redrawBtn").classList.toggle("hidden", !game.drawn);
+      $("treeBtn").classList.toggle("hidden", !game.drawn);
+      const rv = game.drawn ? game.reveal : null, line = $("revealLine");
+      let s = "", warn = false;
+      if (rv) {
+        const tm = fmtTime(rv.time);
+        if (rv.phase === "starred") s = t("revSetupStarred");
+        else if (rv.phase === "set") s = rv.how === "confirmed" ? t("revSetupConfirmed", tm) : t("revStarting");
+        else if (rv.phase === "due") { s = rv.missed ? t("revOrgMissed", tm) : t("revSetupDue", tm); warn = true; }
+        else s = t("revSetupLine", fmtDay(rv.date), tm);
+      }
+      line.textContent = s;
+      line.className = (warn ? "notice reveal-line" : "reveal-line") + (s ? "" : " hidden");
     }
 
     function renderLinks() {
@@ -1679,7 +2052,7 @@
           const who = openedNames();
           if (who.length && !window.confirm(t("confirmRedrawOpened", who.join(", ")))) return;
         }
-        const r = await call("draw_names", {});
+        const r = await call("draw_names", { tz: browserTz() });
         if (!r) return;
         if (r.error === "too_few") return showError("needThree");
         if (r.error === "infeasible") return showError("noValidDraw");
@@ -1749,6 +2122,7 @@
       $("drawBtn").addEventListener("click", drawGame);
       $("redrawBtn").addEventListener("click", drawGame);
       $("cancelBtn").addEventListener("click", cancelDraw);
+      $("treeBtn").addEventListener("click", () => { location.hash = "o=" + adminKey + "&v=tree"; });
       $("deleteBtn").addEventListener("click", deleteGame);
       $("linksBtn").addEventListener("click", showResults);
       $("backBtn").addEventListener("click", showSetup);
@@ -1778,10 +2152,1561 @@
     load();
   }
 
+  const ORN_IDS = ["red", "gold", "blue", "light", "bell", "cane", "flake", "star"];
+  const ornKey = (id) => "orn" + id[0].toUpperCase() + id.slice(1);
+  const PAPERS = [
+    { pattern: "stripes", paper: "#c8372d", ink: "#f3e4c8" },
+    { pattern: "dots", paper: "#1f4e5f", ink: "#f2d8a7" },
+    { pattern: "stars", paper: "#1e3a2b", ink: "#e4c66e" },
+    { pattern: "check", paper: "#efe4cf", ink: "#b53a2f" },
+    { pattern: "kraft", paper: "#b98f5e", ink: "#5a3d1e" },
+    { pattern: "confetti", paper: "#f6f1e7", ink: ["#e2483d", "#2b7a5e", "#e9b93f", "#2d4f8f"] }
+  ];
+  const RIBBONS = ["#e6d7b9", "#b3262d", "#2f5d46", "#cfa64a", "#22314f"];
+  const WRAP0 = [2, 3];
+  const TS = {
+    halo: "#ffe3a1",
+    tree: ["#0f2e20", "#123524", "#0f2e20", "#153b29", "#123524"],
+    trunk: "#3b2416",
+    orn: { red: "#c0183a", gold: "#e8c46a", blue: "#2f55c0", bell: "#e0b95e", flake: "#eef4ff", flakeE: "#3a4a66", star: "#ffd77a", starE: "#6b4a10", cap: "#e0b95e", glow: "#ffc35c", caneA: "#fbfbf7", caneB: "#c8102e" },
+    lights: { size: .14, base: "#ffc66b", pal: ["#ff5d5d", "#ffd36b", "#7fd1ff", "#a6ff9e", "#ffffff", "#ff9ad5"] },
+    star: { color: "#ffd27a", emissive: "#ffb43c" }
+  };
+  const ZMIN = .22, ZMAX = 1.8;
+  const REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function rng(seed) {
+    return () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+      return ((x ^ x >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const EASE = {
+    out: (k) => 1 - Math.pow(1 - k, 3),
+    inOut: (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+    back: (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+    bounce: (k) => {
+      const n = 7.5625, d = 2.75;
+      if (k < 1 / d) return n * k * k;
+      if (k < 2 / d) return n * (k -= 1.5 / d) * k + .75;
+      if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + .9375;
+      return n * (k -= 2.625 / d) * k + .984375;
+    }
+  };
+
+  const tweens = [];
+  function tween(dur, fn, ease, delay) {
+    return new Promise((res) => tweens.push({ t: -(delay || 0), dur, fn, ease: ease || EASE.out, res }));
+  }
+  function stepTweens(dt) {
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const tw = tweens[i];
+      if (!tw) continue;
+      tw.t += dt;
+      if (tw.t < 0) continue;
+      const k = Math.min(1, tw.t / tw.dur);
+      tw.fn(tw.ease(k));
+      if (k >= 1) { tweens.splice(i, 1); tw.res(); }
+    }
+  }
+
+  function starPath(x, cx, cy, rad) {
+    x.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? rad * .45 : rad;
+      x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    x.closePath();
+    x.fill();
+  }
+  function paperCanvas(kind, base, ink, S) {
+    S = S || 512;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const x = c.getContext("2d"), r = rng(7), k = S / 512;
+    const inks = Array.isArray(ink) ? ink : [ink];
+    x.fillStyle = base; x.fillRect(0, 0, S, S);
+    x.fillStyle = inks[0]; x.strokeStyle = inks[0];
+    if (kind === "stripes") { x.lineWidth = 30 * k; for (let i = -S; i < 2 * S; i += 96 * k) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke(); } }
+    else if (kind === "dots") { const g = 64 * k; for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 9; xx++) { x.beginPath(); x.arc(xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 11 * k, 0, 7); x.fill(); } }
+    else if (kind === "stars") { const g = 128 * k; for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 5; xx++) starPath(x, xx * g + (yy % 2 ? g / 2 : 0), yy * g + g / 2, 24 * k); for (let i = 0; i < 46; i++) { x.beginPath(); x.arc(r() * S, r() * S, 3.2 * k, 0, 7); x.fill(); } }
+    else if (kind === "check") { x.globalAlpha = .5; const g = 64 * k; for (let i = 0; i < S; i += g * 2) { x.fillRect(i, 0, g, S); x.fillRect(0, i, S, g); } x.globalAlpha = 1; }
+    else if (kind === "confetti") { for (let i = 0; i < 150; i++) { x.save(); x.translate(r() * S, r() * S); x.rotate(r() * 6.3); x.fillStyle = inks[i % inks.length]; x.fillRect(-10 * k, -4 * k, 20 * k, 8 * k); x.restore(); } }
+    else if (kind === "kraft") { x.globalAlpha = .16; x.lineWidth = 1.2 * k; for (let i = 0; i < 320; i++) { const px = r() * S, py = r() * S, a = r() * 6.3, l = (6 + r() * 18) * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } x.globalAlpha = 1; }
+    const n = kind === "kraft" ? 6000 : 1400;
+    for (let i = 0; i < n; i++) { x.globalAlpha = kind === "kraft" ? .1 : .045; x.fillStyle = r() < .5 ? "#000" : "#fff"; x.fillRect(r() * S, r() * S, (1 + r() * 2) * k, (1 + r() * 2) * k); }
+    x.globalAlpha = 1;
+    return c;
+  }
+  const swatches = [];
+  function swatch(i) {
+    if (!swatches[i]) { const p = PAPERS[i]; swatches[i] = paperCanvas(p.pattern, p.paper, p.ink, 128).toDataURL(); }
+    return swatches[i];
+  }
+
+  let glChecked = null;
+  function hasGL() {
+    if (glChecked !== null) return glChecked;
+    try {
+      const c = document.createElement("canvas");
+      const x = c.getContext("webgl") || c.getContext("experimental-webgl");
+      glChecked = !!x;
+      const lose = x && x.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+    } catch (e) { glChecked = false; }
+    return glChecked;
+  }
+  let threeP = null;
+  function loadThree() {
+    if (threeP) return threeP;
+    threeP = new Promise((res, rej) => {
+      if (!hasGL()) return rej(new Error("nogl"));
+      if (window.THREE) return res(window.THREE);
+      const s = document.createElement("script");
+      s.src = "vendor/three.min.js";
+      s.onload = () => (window.THREE ? res(window.THREE) : rej(new Error("three")));
+      s.onerror = () => rej(new Error("three"));
+      document.head.appendChild(s);
+    });
+    return threeP;
+  }
+
+  const KEEP = new WeakSet();
+  let R = null, rc = null, cur = null, curEl = null, lastT = 0, clock = 0, ro = null;
+  function ptr(e) {
+    const r = R.domElement.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, nx: ((e.clientX - r.left) / r.width) * 2 - 1, ny: -((e.clientY - r.top) / r.height) * 2 + 1, cx: e.clientX, cy: e.clientY };
+  }
+  function ensureR() {
+    if (R) return R;
+    R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = THREE.PCFSoftShadowMap;
+    rc = new THREE.Raycaster();
+    const c = R.domElement;
+    c.className = "gl";
+    c.addEventListener("pointerdown", (e) => {
+      if (!cur) return;
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      cur._d = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+      cur.down(ptr(e), e);
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (!cur) return;
+      const d = cur._d;
+      if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7) d.moved = true;
+      cur.move(ptr(e), e);
+    });
+    c.addEventListener("pointerup", (e) => {
+      if (!cur) return;
+      const d = cur._d;
+      cur._d = null;
+      cur.up(ptr(e), e);
+      if (d && !d.moved && performance.now() - d.t < 450) cur.tap(ptr(e));
+    });
+    c.addEventListener("pointercancel", (e) => { if (!cur) return; cur._d = null; cur.up(ptr(e), e); });
+    c.addEventListener("wheel", (e) => { if (cur) { e.preventDefault(); cur.wheel(e); } }, { passive: false });
+    c.addEventListener("contextmenu", (e) => e.preventDefault());
+    if (window.ResizeObserver) ro = new ResizeObserver(resize);
+    else window.addEventListener("resize", resize);
+    requestAnimationFrame(loop);
+    return R;
+  }
+  function resize() {
+    if (!cur || !curEl) return;
+    const w = curEl.clientWidth, h = curEl.clientHeight;
+    if (!w || !h) return;
+    R.setSize(w, h);
+    cur.camera.aspect = w / h;
+    cur.camera.updateProjectionMatrix();
+  }
+  function placeCam(st) {
+    const c = st.camera, tn = Math.tan(c.fov * Math.PI / 360);
+    const d = Math.max(st.fitH / 2 / tn, st.fitW / 2 / (tn * c.aspect)) * st.zoom;
+    const ly = (st.lift || 0) * 2 * d * tn, lv = st._lv || (st._lv = new THREE.Vector3());
+    c.position.copy(st.target).addScaledVector(st.dir, d);
+    c.position.y -= ly;
+    lv.copy(st.target);
+    lv.y -= ly;
+    c.lookAt(lv);
+  }
+  function loop(tm) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (tm - lastT) / 1000 || 0);
+    lastT = tm;
+    if (document.hidden) return;
+    clock += dt;
+    stepTweens(dt);
+    if (cur) { cur.update(dt, clock); placeCam(cur); R.render(cur.scene, cur.camera); }
+  }
+  function mountStage(el, st) {
+    ensureR();
+    unmountStage();
+    cur = st;
+    curEl = el;
+    el.insertBefore(R.domElement, el.firstChild);
+    if (ro) ro.observe(el);
+    resize();
+  }
+  function unmountStage() {
+    tweens.length = 0;
+    if (ro) ro.disconnect();
+    if (cur) {
+      cur.dispose();
+      cur.scene.traverse((o) => {
+        if (o.geometry && !KEEP.has(o.geometry)) o.geometry.dispose();
+        const m = o.material;
+        if (m) (Array.isArray(m) ? m : [m]).forEach((mm) => { if (KEEP.has(mm)) return; if (mm.map && !KEEP.has(mm.map)) mm.map.dispose(); mm.dispose(); });
+      });
+    }
+    if (R && R.domElement.parentNode) R.domElement.remove();
+    cur = null;
+    curEl = null;
+  }
+  let dotTex = null;
+  function softDot() {
+    if (dotTex) return dotTex;
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    dotTex = new THREE.CanvasTexture(c);
+    KEEP.add(dotTex);
+    return dotTex;
+  }
+  function snow(scene, n, area) {
+    const pos = new Float32Array(n * 3), sp = new Float32Array(n), r = Math.random;
+    for (let i = 0; i < n; i++) { pos[i * 3] = (r() - .5) * area[0]; pos[i * 3 + 1] = r() * area[1]; pos[i * 3 + 2] = (r() - .5) * area[2] - .3; sp[i] = .15 + r() * .4; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: .055, map: softDot(), transparent: true, depthWrite: false, color: "#dfe6ff", opacity: .85 })));
+    return {
+      swirl: 0,
+      update(dt, tm) {
+        const s = this.swirl;
+        for (let i = 0; i < n; i++) {
+          pos[i * 3 + 1] -= sp[i] * dt * (1 + s * 2.5);
+          pos[i * 3] += Math.sin(tm * .7 + i) * dt * .08 * (1 + s * 10);
+          pos[i * 3 + 2] += Math.cos(tm * .5 + i * 1.3) * dt * .05 * (1 + s * 8);
+          if (pos[i * 3 + 1] < 0) { pos[i * 3 + 1] = area[1]; pos[i * 3] = (r() - .5) * area[0]; }
+        }
+        geo.attributes.position.needsUpdate = true;
+        this.swirl *= Math.pow(.25, dt);
+      }
+    };
+  }
+  function starShape(ro2, ri) {
+    const s = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? ri : ro2, x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i) s.lineTo(x, y); else s.moveTo(x, y);
+    }
+    s.closePath();
+    return s;
+  }
+
+  let kit = null;
+  function giftKit() {
+    if (kit) return kit;
+    const o = { w: 1.3, h: .92, d: 1.3, lid: .26, rw: .17, tube: .045 };
+    const lw = o.w * 1.06, ld = o.d * 1.06;
+    kit = {
+      o, lw, ld,
+      hidden: new THREE.MeshBasicMaterial({ visible: false }),
+      inside: new THREE.MeshStandardMaterial({ color: "#222222", roughness: .9, side: THREE.BackSide }),
+      body: new THREE.BoxGeometry(o.w, o.h, o.d),
+      inner: new THREE.BoxGeometry(o.w * .97, o.h * .97, o.d * .97),
+      lid: new THREE.BoxGeometry(lw, o.lid, ld),
+      bandA: new THREE.BoxGeometry(o.rw, o.h * .995, o.d + .016),
+      bandB: new THREE.BoxGeometry(o.w + .016, o.h * .995, o.rw),
+      lbandA: new THREE.BoxGeometry(o.rw, o.lid + .012, ld + .016),
+      lbandB: new THREE.BoxGeometry(lw + .016, o.lid + .012, o.rw),
+      torus: new THREE.TorusGeometry(.15, o.tube, 12, 40),
+      knot: new THREE.SphereGeometry(.07, 16, 12),
+      tail: new THREE.BoxGeometry(o.rw * .75, .014, .42),
+      paper: [],
+      ribbon: []
+    };
+    Object.values(kit).forEach((v) => { if (v && (v.isMaterial || v.isBufferGeometry)) KEEP.add(v); });
+    return kit;
+  }
+  function paperMat(i) {
+    const k = giftKit();
+    if (!k.paper[i]) {
+      const p = PAPERS[i];
+      const tex = new THREE.CanvasTexture(paperCanvas(p.pattern, p.paper, p.ink));
+      tex.anisotropy = 4;
+      k.paper[i] = new THREE.MeshStandardMaterial({ map: tex, roughness: .8, metalness: 0 });
+      KEEP.add(tex);
+      KEEP.add(k.paper[i]);
+    }
+    return k.paper[i];
+  }
+  function ribbonMat(i) {
+    const k = giftKit();
+    if (!k.ribbon[i]) {
+      k.ribbon[i] = new THREE.MeshStandardMaterial({ color: RIBBONS[i], roughness: .5, metalness: i === 3 ? .25 : 0 });
+      KEEP.add(k.ribbon[i]);
+    }
+    return k.ribbon[i];
+  }
+  function makeGift(w) {
+    const k = giftKit(), o = k.o;
+    const g = new THREE.Group();
+    const rib = [];
+    const rmesh = (geo) => { const m = new THREE.Mesh(geo, ribbonMat(w[1])); rib.push(m); return m; };
+    const body = new THREE.Mesh(k.body, k.hidden);
+    body.position.y = o.h / 2;
+    g.add(body);
+    const inner = new THREE.Mesh(k.inner, [k.inside, k.inside, k.hidden, k.inside, k.inside, k.inside]);
+    inner.position.y = o.h / 2 + o.h * .015;
+    g.add(inner);
+    const ly = o.h - o.lid * .45;
+    const lid = new THREE.Group();
+    lid.position.y = ly;
+    g.add(lid);
+    const lidM = new THREE.Mesh(k.lid, k.hidden);
+    lidM.position.y = o.lid / 2;
+    lid.add(lidM);
+    const a = rmesh(k.bandA), b = rmesh(k.bandB);
+    a.position.y = b.position.y = o.h / 2;
+    g.add(a, b);
+    const la = rmesh(k.lbandA), lb = rmesh(k.lbandB);
+    la.position.y = lb.position.y = o.lid / 2;
+    lid.add(la, lb);
+    const bow = new THREE.Group();
+    [[0, 1], [Math.PI / 2, .82]].forEach(([rot, sc]) => {
+      const pair = new THREE.Group();
+      pair.rotation.y = rot;
+      pair.scale.setScalar(sc);
+      [-1, 1].forEach((s) => { const l = rmesh(k.torus); l.scale.set(1.35, .8, .55); l.position.set(s * .17, .11, 0); l.rotation.z = s * .5; pair.add(l); });
+      bow.add(pair);
+    });
+    const knot = rmesh(k.knot);
+    knot.scale.set(1, .75, 1);
+    knot.position.y = .05;
+    bow.add(knot);
+    [-1, 1].forEach((s) => { const tl = rmesh(k.tail); tl.position.set(s * .12, .01, .17); tl.rotation.y = s * .55; bow.add(tl); });
+    bow.position.y = o.lid;
+    lid.add(bow);
+    g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = m === body || m === lidM; } });
+    const gift = {
+      g, w: w.slice(),
+      set(nw) {
+        gift.w = nw.slice();
+        const pm = paperMat(nw[0]);
+        body.material = [pm, pm, k.hidden, pm, pm, pm];
+        lidM.material = pm;
+        const rm = ribbonMat(nw[1]);
+        rib.forEach((m) => { m.material = rm; });
+      }
+    };
+    gift.set(w);
+    return gift;
+  }
+
+  function ornamentKinds(cap) {
+    const O = TS.orn;
+    const mat = (c, o) => {
+      o = o || {};
+      const p = { color: o.map ? "#ffffff" : c };
+      if (o.map) p.map = o.map;
+      if (o.side) p.side = o.side;
+      if (o.emissive) { p.emissive = o.emissive; p.emissiveIntensity = o.ei || 1; }
+      p.roughness = o.rough == null ? .25 : o.rough;
+      p.metalness = o.metal == null ? .35 : o.metal;
+      return new THREE.MeshStandardMaterial(p);
+    };
+    const capM = mat(O.cap, { metal: .45, rough: .3 });
+    const ball = new THREE.SphereGeometry(.066, 16, 12), capG = new THREE.CylinderGeometry(.014, .014, .022, 8);
+    const I = new THREE.Matrix4(), T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    const bell = new THREE.LatheGeometry([[.001, .05], [.012, .048], [.02, .035], [.024, 0], [.032, -.03], [.05, -.05]].map(([a, b]) => new THREE.Vector2(a, b)), 16);
+    const sc = document.createElement("canvas");
+    sc.width = 64; sc.height = 16;
+    const sx = sc.getContext("2d");
+    sx.fillStyle = O.caneA; sx.fillRect(0, 0, 64, 16); sx.fillStyle = O.caneB;
+    for (let i = -16; i < 80; i += 16) { sx.beginPath(); sx.moveTo(i, 0); sx.lineTo(i + 8, 0); sx.lineTo(i + 16, 16); sx.lineTo(i + 8, 16); sx.closePath(); sx.fill(); }
+    const stex = new THREE.CanvasTexture(sc);
+    stex.wrapS = stex.wrapT = THREE.RepeatWrapping;
+    stex.repeat.set(5, 1);
+    const cane = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, -.075, 0), new THREE.Vector3(0, .02, 0), new THREE.Vector3(.01, .05, 0), new THREE.Vector3(.035, .06, 0), new THREE.Vector3(.055, .04, 0)]), 24, .011, 8, false);
+    const bar = new THREE.BoxGeometry(.12, .012, .008);
+    const sstar = new THREE.ExtrudeGeometry(starShape(.05, .022), { depth: .012, bevelEnabled: false });
+    sstar.center();
+    const defs = {
+      red: [[ball, mat(O.red), I], [capG, capM, T(0, .07, 0)]],
+      gold: [[ball, mat(O.gold, { metal: .5 }), I], [capG, capM, T(0, .07, 0)]],
+      blue: [[ball, mat(O.blue), I], [capG, capM, T(0, .07, 0)]],
+      light: [[new THREE.SphereGeometry(.042, 12, 10), mat("#fff0c8", { emissive: O.glow, ei: 1.3, rough: .4 }), new THREE.Matrix4().makeScale(1, 1.35, 1)], [capG, capM, T(0, .062, 0)]],
+      bell: [[bell, mat(O.bell, { metal: .55, rough: .28, side: THREE.DoubleSide }), I]],
+      cane: [[cane, mat("#ffffff", { map: stex, rough: .35 }), I]],
+      flake: [0, 1, 2].map((i) => [bar, mat(O.flake, { emissive: O.flakeE, metal: .1, rough: .4 }), new THREE.Matrix4().makeRotationZ(i * Math.PI / 3)]),
+      star: [[sstar, mat(O.star, { emissive: O.starE, metal: .4, rough: .3 }), I]]
+    };
+    const out = {};
+    Object.keys(defs).forEach((id) => {
+      out[id] = { id, n: 0, slots: [], defs: defs[id], parts: defs[id].map(([g, m, off]) => { const mesh = new THREE.InstancedMesh(g, m, Math.max(1, cap)); mesh.count = 0; mesh.frustumCulled = false; return { mesh, off }; }) };
+    });
+    return out;
+  }
+  function buildOrn(k, ghost) {
+    const g = new THREE.Group();
+    k.defs.forEach(([geo, m, off]) => {
+      let mm = m;
+      if (ghost) { mm = m.clone(); mm.transparent = true; mm.opacity = .75; }
+      const mesh = new THREE.Mesh(geo, mm);
+      mesh.applyMatrix4(off);
+      g.add(mesh);
+    });
+    return g;
+  }
+  let THUMBS = null;
+  function ornThumbs(kinds) {
+    if (THUMBS) return THUMBS;
+    const r = ensureR(), ts = new THREE.Scene(), out = {};
+    ts.add(new THREE.HemisphereLight("#ffffff", "#5a5a66", 1.05));
+    const dl = new THREE.DirectionalLight("#ffffff", .9);
+    dl.position.set(1, 2, 3);
+    ts.add(dl);
+    const tc = new THREE.PerspectiveCamera(30, 1, .01, 10);
+    tc.position.set(0, .01, .44);
+    tc.lookAt(0, 0, 0);
+    r.setSize(56, 56);
+    Object.keys(kinds).forEach((id) => { const g = buildOrn(kinds[id]); g.rotation.y = .5; ts.add(g); r.render(ts, tc); out[id] = r.domElement.toDataURL(); ts.remove(g); });
+    THUMBS = out;
+    return out;
+  }
+
+  function stageTree(cfg, cb) {
+    const cap = cfg.cap;
+    const H = clamp(.9 * Math.sqrt(cap / 40), 1.5, 3.4), Rr = H * .4;
+    const Hf = Math.max(H, 2.1), Rf = Hf * .4, yb = H * .12, yt = H, F = yt - yb;
+    const HOME = { yaw: 0, pitch: .2, zoom: 1, target: [0, Hf * .45, 0], fitW: 2 * Rf + .6, fitH: (Hf + .6) / .62, lift: .03 };
+    const cam = { yaw: HOME.yaw, pitch: HOME.pitch, zoom: 1, target: new THREE.Vector3(...HOME.target), fitW: HOME.fitW, fitH: HOME.fitH, lift: HOME.lift };
+    const st = {
+      scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(30, 1, .1, 60),
+      target: new THREE.Vector3(...HOME.target), dir: new THREE.Vector3(0, .45, 1).normalize(),
+      fitW: HOME.fitW, fitH: HOME.fitH, zoom: 1, cap, people: cfg.people
+    };
+    const s = st.scene;
+    s.add(new THREE.HemisphereLight("#5e6cb8", "#05060c", .6));
+    const spot = new THREE.SpotLight("#ffdca0", 1.2, 40, .45, .6, 1);
+    spot.position.set(1.5, Hf + 5.5, 4.5);
+    spot.target.position.set(0, Hf * .4, 0);
+    spot.castShadow = true;
+    spot.shadow.mapSize.set(1024, 1024);
+    spot.shadow.bias = -.0006;
+    s.add(spot, spot.target);
+    const rim = new THREE.DirectionalLight("#8ea4ff", .7);
+    rim.position.set(-3, 3, -3);
+    s.add(rim);
+    const gnd = new THREE.Mesh(new THREE.CylinderGeometry(Rf + 1.5, Rf + 1.6, .12, 72), new THREE.MeshStandardMaterial({ color: "#c9d3ec", roughness: .95 }));
+    gnd.position.y = -.06;
+    gnd.receiveShadow = true;
+    s.add(gnd);
+    const warm = new THREE.PointLight("#ffb35c", cfg.starred ? 1.3 : .5, Rr * 5, 1.5);
+    warm.position.set(0, H * .45, Rr * 1.1);
+    s.add(warm);
+    const sn = REDUCED ? null : snow(s, 420, [Rf * 2 + 3, Hf + 2.4, 3.4]);
+    const pivot = new THREE.Group();
+    s.add(pivot);
+
+    const treeG = new THREE.Group();
+    pivot.add(treeG);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(Rr * .08, Rr * .11, yb + .12, 12), new THREE.MeshStandardMaterial({ color: TS.trunk, roughness: .9 }));
+    trunk.position.y = (yb + .12) / 2;
+    trunk.castShadow = true;
+    treeG.add(trunk);
+    const step = F * .18, th = F - 4 * step, tiers = [], tierMeshes = [];
+    for (let k = 0; k < 5; k++) {
+      const base = yb + k * step, Rk = Rr * (1 - k * .19);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(Rk, th, 14, 1), new THREE.MeshStandardMaterial({ color: TS.tree[k], roughness: .85, flatShading: true }));
+      m.position.y = base + th / 2;
+      m.rotation.y = k * .37;
+      m.castShadow = m.receiveShadow = true;
+      treeG.add(m);
+      tiers.push({ base, Rk });
+      tierMeshes.push(m);
+    }
+    const surfR = (y) => { let r = 0; tiers.forEach((tr) => { if (y >= tr.base && y <= tr.base + th) r = Math.max(r, tr.Rk * (1 - (y - tr.base) / th)); }); return r; };
+    const top = yt - .14, bot = yb + .05, span = top - bot, slots = [];
+    for (let i = 0; i < cap; i++) { const y = top - span * Math.sqrt((i + .5) / cap), a = i * 2.39996, r = surfR(y) * .975 + .04; slots.push(new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r)); }
+
+    const kinds = ornamentKinds(cap);
+    const ornMeshes = [], meshKind = new Map();
+    Object.keys(kinds).forEach((id) => kinds[id].parts.forEach((p) => { pivot.add(p.mesh); ornMeshes.push(p.mesh); meshKind.set(p.mesh, kinds[id]); }));
+    const taken = new Uint8Array(cap), kindOf = {}, idxOf = {}, hidden = new Map(), ghosts = new Map(), aims = new Set();
+    const blocked = (i) => taken[i] || hidden.has(i) || aims.has(i);
+    const hp = new Float32Array(Math.max(1, cap) * 3);
+    slots.forEach((v, i) => { hp[i * 3] = v.x; hp[i * 3 + 1] = v.y; hp[i * 3 + 2] = v.z; });
+    const hgeo = new THREE.BufferGeometry();
+    hgeo.setAttribute("position", new THREE.BufferAttribute(hp, 3));
+    const hintPts = new THREE.Points(hgeo, new THREE.PointsMaterial({ size: .05, map: softDot(), color: TS.halo, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    hintPts.visible = false;
+    pivot.add(hintPts);
+    const M = new THREE.Matrix4(), Tm = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), SC = new THREE.Vector3();
+    const ryOf = (slot) => (slot * 2.17) % 6.28;
+    const writeInst = (k, idx, pos, ry, sc) => {
+      Q.setFromAxisAngle(Y, ry);
+      SC.set(sc, sc, sc);
+      M.compose(pos, Q, SC);
+      k.parts.forEach((pt) => { Tm.multiplyMatrices(M, pt.off); pt.mesh.setMatrixAt(idx, Tm); pt.mesh.instanceMatrix.needsUpdate = true; });
+    };
+    const addDecor = (id, slot, delay) => {
+      const k = kinds[id];
+      if (!k || slot < 0 || slot >= cap || taken[slot]) return false;
+      const idx = k.n++;
+      k.slots[idx] = slot;
+      kindOf[slot] = id;
+      idxOf[slot] = idx;
+      k.parts.forEach((pt) => { pt.mesh.count = k.n; });
+      taken[slot] = 1;
+      hp[slot * 3 + 1] = -99;
+      hgeo.attributes.position.needsUpdate = true;
+      const pos = slots[slot], ry = ryOf(slot);
+      if (delay == null) { writeInst(k, idx, pos, ry, 1); return true; }
+      writeInst(k, idx, pos, ry, .001);
+      const p2 = new THREE.Vector3();
+      tween(.55, (e) => {
+        if (kindOf[slot] !== id) return;
+        p2.set(pos.x, pos.y + (1 - Math.min(1, e)) * .2, pos.z);
+        writeInst(k, idxOf[slot], p2, ry, Math.max(.001, e));
+      }, EASE.back, delay);
+      return true;
+    };
+    const removeDecor = (slot) => {
+      const id = kindOf[slot];
+      if (id == null) return;
+      const k = kinds[id], idx = idxOf[slot], last = k.n - 1;
+      if (idx !== last) { const ls = k.slots[last]; k.slots[idx] = ls; idxOf[ls] = idx; writeInst(k, idx, slots[ls], ryOf(ls), 1); }
+      k.slots.length = last;
+      k.n = last;
+      k.parts.forEach((pt) => { pt.mesh.count = k.n; });
+      delete kindOf[slot];
+      delete idxOf[slot];
+      taken[slot] = 0;
+      hp[slot * 3 + 1] = slots[slot].y;
+      hgeo.attributes.position.needsUpdate = true;
+    };
+    cfg.decor.forEach((d) => addDecor(d[0], d[1]));
+
+    const own = new Set(cfg.own || []);
+    const halo = new Float32Array(9), haloGeo = new THREE.BufferGeometry();
+    haloGeo.setAttribute("position", new THREE.BufferAttribute(halo, 3));
+    const haloPts = new THREE.Points(haloGeo, new THREE.PointsMaterial({ size: .24, map: softDot(), color: TS.halo, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pivot.add(haloPts);
+    const updateHalo = () => {
+      let i = 0;
+      own.forEach((sl) => { if (i < 3 && kindOf[sl] != null) { halo[i * 3] = slots[sl].x; halo[i * 3 + 1] = slots[sl].y; halo[i * 3 + 2] = slots[sl].z; i++; } });
+      for (; i < 3; i++) halo[i * 3 + 1] = -99;
+      haloGeo.attributes.position.needsUpdate = true;
+    };
+    updateHalo();
+
+    const nL = Math.round(60 + cap * .22), lp = new Float32Array(nL * 3), lc = new Float32Array(nL * 3), ph = new Float32Array(nL);
+    const baseC = new THREE.Color(TS.lights.base), pal = TS.lights.pal.map((c) => new THREE.Color(c)), tmpC = new THREE.Color();
+    for (let i = 0; i < nL; i++) { const f = i / nL, y = bot + f * span, a = f * Math.PI * 2 * 7.5, r = surfR(y) * .96 + .012; lp[i * 3] = Math.sin(a) * r; lp[i * 3 + 1] = y; lp[i * 3 + 2] = Math.cos(a) * r; ph[i] = Math.random() * 6.28; }
+    const lgeo = new THREE.BufferGeometry();
+    lgeo.setAttribute("position", new THREE.BufferAttribute(lp, 3));
+    lgeo.setAttribute("color", new THREE.BufferAttribute(lc, 3));
+    pivot.add(new THREE.Points(lgeo, new THREE.PointsMaterial({ size: TS.lights.size, map: softDot(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    let lit = cfg.starred ? 1 : 0;
+
+    const sSize = .09 * H + .05, starY = yt + sSize * .75;
+    const starGeo = new THREE.ExtrudeGeometry(starShape(1, .45), { depth: .25, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 2 });
+    starGeo.center();
+    const starM = new THREE.MeshStandardMaterial({ color: TS.star.color, emissive: TS.star.emissive, emissiveIntensity: cfg.starred ? 1 : 0, metalness: .35, roughness: .3 });
+    const star = new THREE.Mesh(starGeo, starM);
+    star.scale.setScalar(sSize);
+    star.position.set(0, starY, 0);
+    star.visible = !!cfg.starred;
+    s.add(star);
+    const glowMax = .85;
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: TS.star.emissive, transparent: true, opacity: cfg.starred ? glowMax : 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.scale.setScalar(sSize * 7);
+    glow.position.copy(star.position);
+    s.add(glow);
+    const sl = new THREE.PointLight(TS.star.color, cfg.starred ? 1.2 : 0, H * 2.5, 1.5);
+    sl.position.copy(star.position);
+    s.add(sl);
+
+    const pslots = [];
+    const np = Math.max(1, cfg.people);
+    for (let i = 0; i < np; i++) { const a = i === 0 ? 0 : i * 2 * Math.PI / np + (i % 2 ? .18 : -.12), r = Rr * .72 + (i % 3) * Rr * .14 + .1; pslots.push({ a, r }); }
+    const mkGift = (w, i, drop) => {
+      const gf = makeGift(w);
+      gf.g.scale.setScalar(.25 + ((i * 37) % 7) * .012);
+      const ps = pslots[i];
+      gf.g.position.set(Math.sin(ps.a) * ps.r, 0, Math.cos(ps.a) * ps.r);
+      gf.g.rotation.y = ps.a + (i ? ((i * 1.7) % 1 - .5) : -.35);
+      pivot.add(gf.g);
+      if (drop) { gf.g.position.y = 1.6; tween(.8, (e) => { gf.g.position.y = 1.6 * (1 - e); }, EASE.bounce); }
+      return gf;
+    };
+    const base0 = cfg.readOnly ? 0 : 1;
+    let gifts = [];
+    let mine = null, wrapping = false;
+    const syncGifts = (list, mineW, animate) => {
+      const next = [];
+      for (let i = 0; i < Math.max(list.length, gifts.length); i++) {
+        const w = list[i], g = gifts[i];
+        if (g && w && g.w[0] === w[0] && g.w[1] === w[1]) { next[i] = g; continue; }
+        if (g) pivot.remove(g.g);
+        if (w && i + base0 < pslots.length) next[i] = mkGift(w, i + base0, animate && !g);
+      }
+      gifts = next.slice(0, list.length);
+      if (cfg.readOnly || wrapping) return;
+      if (mineW && !mine) mine = mkGift(mineW, 0, false);
+      else if (mineW && mine && (mine.w[0] !== mineW[0] || mine.w[1] !== mineW[1])) mine.set(mineW);
+      else if (!mineW && mine) { pivot.remove(mine.g); mine = null; }
+    };
+    syncGifts(cfg.presents || [], cfg.mine, false);
+
+    st.thumbs = ornThumbs(kinds);
+
+    let camBusy = 0, vel = 0, interacted = false;
+    const camTo = (v, dur) => {
+      camBusy++;
+      vel = 0;
+      const y0 = cam.yaw, ty = v.yaw + Math.PI * 2 * Math.round((cam.yaw - v.yaw) / (Math.PI * 2)), p0 = cam.pitch, z0 = cam.zoom, t0 = cam.target.clone(), t1 = new THREE.Vector3(...v.target), w0 = cam.fitW, h0 = cam.fitH, l0 = cam.lift;
+      return tween(dur, (e) => { cam.yaw = y0 + (ty - y0) * e; cam.pitch = p0 + (v.pitch - p0) * e; cam.zoom = z0 + (v.zoom - z0) * e; cam.target.lerpVectors(t0, t1, e); cam.fitW = w0 + (v.fitW - w0) * e; cam.fitH = h0 + (v.fitH - h0) * e; cam.lift = l0 + (v.lift - l0) * e; }, EASE.inOut).then(() => { camBusy--; });
+    };
+    const v3 = new THREE.Vector3();
+    const viewH = () => (curEl ? curEl.clientHeight : 700);
+    const panBy = (dx, dy) => {
+      const c = st.camera, tn = Math.tan(c.fov * Math.PI / 360), d = Math.max(cam.fitH / 2 / tn, cam.fitW / 2 / (tn * c.aspect)) * cam.zoom, k = 2 * d * tn / Math.max(1, viewH());
+      v3.setFromMatrixColumn(c.matrixWorld, 0); cam.target.addScaledVector(v3, -dx * k);
+      v3.setFromMatrixColumn(c.matrixWorld, 1); cam.target.addScaledVector(v3, dy * k);
+      cam.target.x = clamp(cam.target.x, -Rf - 1, Rf + 1);
+      cam.target.z = clamp(cam.target.z, -Rf - 1, Rf + 1.5);
+      cam.target.y = clamp(cam.target.y, 0, Hf + .6);
+    };
+    st.zoomBy = (f) => { interacted = true; if (camBusy) return; const z0 = cam.zoom, z1 = clamp(z0 * f, ZMIN, ZMAX); tween(.3, (e) => { cam.zoom = z0 + (z1 - z0) * e; }); };
+    st.resetCam = () => { interacted = true; camTo(HOME, .9); };
+    st.wheel = (e) => { interacted = true; if (camBusy) return; const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); cam.zoom = clamp(cam.zoom * Math.exp(dy * .0012), ZMIN, ZMAX); };
+
+    const GIFT = { yaw: 0, pitch: .5, zoom: 1, target: [0, .12, pslots[0].r], fitW: .95, fitH: .85, lift: .2 };
+    st.beginWrap = (w) => { if (cfg.readOnly || mine || wrapping || st.starred) return; wrapping = true; camTo(GIFT, 1.1); mine = mkGift(w, 0, true); };
+    st.setWrap = (w) => { if (mine && wrapping) mine.set(w); };
+    st.endWrap = (ok) => {
+      if (!wrapping) return;
+      wrapping = false;
+      if (!ok && mine) { const g = mine.g, s0 = g.scale.x; mine = null; tween(.3, (e) => g.scale.setScalar(Math.max(.001, s0 * (1 - e)))).then(() => pivot.remove(g)); }
+      camTo(HOME, 1.2);
+    };
+
+    const ptrs = new Map(), held = { g: null, kind: null, from: -1, pid: null, slot: -1, state: null, goal: new THREE.Vector3(), overBox: false };
+    let mode = null, last = null, pinch = null, justDragged = false;
+    const lp3 = new THREE.Vector3();
+    const ray = (p) => { rc.setFromCamera({ x: p.nx, y: p.ny }, st.camera); return rc; };
+    const toP = (cx, cy) => { const r = curEl.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top, nx: ((cx - r.left) / r.width) * 2 - 1, ny: -((cy - r.top) / r.height) * 2 + 1, cx, cy }; };
+    const pickOrn = (p) => {
+      const hs = ray(p).intersectObjects(ornMeshes, false);
+      for (const h of hs) { if (h.instanceId == null) continue; const sl2 = meshKind.get(h.object).slots[h.instanceId]; if (sl2 != null) return sl2; }
+      return -1;
+    };
+    const setState = (x) => { if (held.state !== x) { held.state = x; cb.drag(x); } };
+    const carry = () => { cb.carry({ k: held.kind, from: held.from, s: held.slot, p: [held.goal.x, held.goal.y, held.goal.z] }); };
+    const dragMove = (p) => {
+      ray(p);
+      const h = rc.intersectObjects(tierMeshes, false)[0];
+      let slot = -1;
+      if (h) {
+        pivot.worldToLocal(lp3.copy(h.point));
+        let bd = .16;
+        for (let i = 0; i < cap; i++) { if (blocked(i)) continue; const d = slots[i].distanceToSquared(lp3); if (d < bd) { bd = d; slot = i; } }
+      }
+      held.slot = slot;
+      if (slot >= 0) { held.overBox = false; pivot.localToWorld(held.goal.copy(slots[slot])); setState("over"); }
+      else { rc.ray.at(st.camera.position.distanceTo(st.target) * .8, held.goal); held.overBox = p.cx != null && cb.overBox(p.cx, p.cy); setState(held.overBox ? "box" : "free"); }
+      carry();
+    };
+    const startDrag = (kind, from, world, pid) => {
+      held.g = buildOrn(kinds[kind]);
+      held.g.position.copy(world);
+      held.kind = kind; held.from = from; held.pid = pid; held.slot = -1; held.state = null; held.overBox = false;
+      held.goal.copy(world);
+      held.goal.y += .3;
+      s.add(held.g);
+      hintPts.visible = true;
+      mode = "drag";
+      setState("lift");
+    };
+    const shrinkAway = (g, after) => {
+      const s0 = g.scale.x;
+      tween(.3, (e) => { g.scale.setScalar(Math.max(.001, s0 * (1 - e))); }, EASE.inOut).then(() => { s.remove(g); if (after) after(); });
+    };
+    const dragEnd = (cancel) => {
+      cb.release();
+      const g = held.g, k = held.kind, from = held.from;
+      let slot = held.slot;
+      held.g = null; mode = null; hintPts.visible = false; justDragged = true;
+      if (slot >= 0 && blocked(slot)) slot = -1;
+      if (!cancel && slot >= 0) {
+        s.remove(g);
+        addDecor(k, slot, 0);
+        own.add(slot);
+        if (from < 0) cb.placed(k, slot);
+        else if (from === slot) { cb.hint("treeSameSpot"); cb.dropped(); }
+        else cb.moved(from, slot);
+      } else if (cancel && from >= 0) {
+        s.remove(g);
+        addDecor(k, from);
+        own.add(from);
+        cb.dropped();
+      } else if (from >= 0 && !held.overBox) {
+        const to = pivot.localToWorld(slots[from].clone()), p0 = g.position.clone();
+        taken[from] = 1;
+        tween(.3, (e) => { g.position.lerpVectors(p0, to, e); }, EASE.inOut).then(() => { s.remove(g); taken[from] = 0; if (kindOf[from] == null) addDecor(k, from); own.add(from); updateHalo(); cb.settled(); });
+        cb.hint("treeToBox");
+        cb.dropped();
+      } else {
+        shrinkAway(g);
+        if (from >= 0) { own.delete(from); cb.removed(from); }
+        else cb.dropped();
+      }
+      updateHalo();
+      setState(null);
+    };
+    st.down = (p, e) => {
+      ptrs.set(e.pointerId, { x: p.x, y: p.y });
+      interacted = true;
+      justDragged = false;
+      if (camBusy || mode === "drag") return;
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; return; }
+      if (ptrs.size > 2) return;
+      const panBtn = e.button === 1 || e.button === 2 || e.shiftKey;
+      if (!cfg.readOnly && !st.starred && !wrapping && !panBtn && cb.canLift()) {
+        const sl2 = pickOrn(p);
+        if (sl2 >= 0 && own.has(sl2)) {
+          const k = kindOf[sl2], w = pivot.localToWorld(slots[sl2].clone());
+          removeDecor(sl2);
+          own.delete(sl2);
+          updateHalo();
+          startDrag(k, sl2, w, e.pointerId);
+          dragMove(p);
+          return;
+        }
+      }
+      mode = panBtn ? "pan" : "orbit";
+      last = { x: p.x, y: p.y };
+      vel = 0;
+    };
+    st.move = (p, e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: p.x, y: p.y });
+      if (mode === "drag") { if (e.pointerId === held.pid) dragMove(p); return; }
+      if (camBusy) return;
+      if (mode === "pinch" && ptrs.size >= 2) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        cam.zoom = clamp(cam.zoom * pinch.d / d, ZMIN, ZMAX);
+        panBy(mx - pinch.mx, my - pinch.my);
+        pinch = { d, mx, my };
+        return;
+      }
+      if (!last || !mode) return;
+      const dx = p.x - last.x, dy = p.y - last.y;
+      last = { x: p.x, y: p.y };
+      if (mode === "orbit") { cam.yaw -= dx * .008; cam.pitch = clamp(cam.pitch + dy * .006, -.05, 1.3); vel = -dx * .008; }
+      else if (mode === "pan") panBy(dx, dy);
+    };
+    st.up = (p, e) => {
+      ptrs.delete(e.pointerId);
+      if (mode === "drag") { if (e.pointerId === held.pid) dragEnd(e.type === "pointercancel"); return; }
+      if (mode === "pinch") { if (ptrs.size === 1) { const v = [...ptrs.values()][0]; last = { x: v.x, y: v.y }; mode = "orbit"; vel = 0; } else if (!ptrs.size) mode = null; return; }
+      if (!ptrs.size) mode = null;
+    };
+    st.tap = (p) => {
+      if (justDragged || st.starred || wrapping) return;
+      if (!cfg.readOnly) {
+        const sl2 = pickOrn(p);
+        if (sl2 >= 0 && !own.has(sl2)) { cb.hint("treeNotYours"); return; }
+      }
+      if (sn) sn.swirl = 1;
+    };
+    st.beginDrag = (kind, cx, cy) => {
+      if (cfg.readOnly || st.starred || wrapping || camBusy || mode === "drag" || !kinds[kind]) return false;
+      const p = toP(cx, cy);
+      ray(p);
+      const w = rc.ray.at(st.camera.position.distanceTo(st.target) * .8, new THREE.Vector3());
+      interacted = true;
+      startDrag(kind, -1, w, "ext");
+      held.goal.copy(w);
+      dragMove(p);
+      return true;
+    };
+    st.dragTo = (cx, cy) => { if (mode === "drag" && held.pid === "ext") dragMove(toP(cx, cy)); };
+    st.dragDrop = (cx, cy, cancel) => { if (mode === "drag" && held.pid === "ext") { dragMove(toP(cx, cy)); dragEnd(!!cancel); } };
+    st.busy = () => !!held.g || wrapping;
+    st.ownCount = () => own.size;
+    st.freeCount = () => { let n = 0; for (let i = 0; i < cap; i++) if (!blocked(i)) n++; return n; };
+    st.unplace = (slot) => { removeDecor(slot); own.delete(slot); updateHalo(); };
+
+    st.sync = (d, animate) => {
+      const want = new Map();
+      d.decor.forEach(([k, sp]) => { if (sp >= 0 && sp < cap) want.set(sp, k); });
+      hidden.forEach((k, sp) => { if (want.has(sp)) { hidden.set(sp, want.get(sp)); want.delete(sp); } else hidden.delete(sp); });
+      Object.keys(kindOf).map(Number).forEach((sp) => { if (want.get(sp) !== kindOf[sp]) removeDecor(sp); });
+      let n = 0;
+      want.forEach((k, sp) => { if (kindOf[sp] == null && !taken[sp]) addDecor(k, sp, animate ? .05 + Math.min(n++, 24) * .04 : null); });
+      own.clear();
+      d.own.forEach((sp) => own.add(sp));
+      updateHalo();
+      syncGifts(d.presents, d.mine, animate);
+    };
+
+    const reaim = () => { aims.clear(); ghosts.forEach((gh) => { if (gh.s >= 0) aims.add(gh.s); }); };
+    const hideSpot = (sp) => { if (hidden.has(sp) || kindOf[sp] == null) return; hidden.set(sp, kindOf[sp]); removeDecor(sp); updateHalo(); };
+    const restoreSpot = (sp) => { if (!hidden.has(sp)) return; const k = hidden.get(sp); hidden.delete(sp); if (kindOf[sp] == null && !taken[sp]) addDecor(k, sp); updateHalo(); };
+    const spotOk = (v) => Number.isInteger(v) && v >= 0 && v < cap;
+    const dropGhost = (gh, after) => {
+      ghosts.delete(gh.h);
+      reaim();
+      shrinkAway(gh.g, () => { gh.g.traverse((m) => { if (m.material) m.material.dispose(); }); if (after) after(); });
+    };
+    st.ghost = (h, f) => {
+      if (st.starred || typeof h !== "string" || !f || !kinds[f.k]) return;
+      let gh = ghosts.get(h);
+      if (gh && gh.k !== f.k) { dropGhost(gh); gh = null; }
+      if (!gh) {
+        const g = buildOrn(kinds[f.k], true);
+        const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: TS.halo, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        hs.scale.setScalar(.28);
+        g.add(hs);
+        gh = { h, g, k: f.k, from: -1, s: -1, goal: new THREE.Vector3(), last: 0 };
+        ghosts.set(h, gh);
+        s.add(g);
+      }
+      gh.last = performance.now();
+      gh.s = spotOk(f.s) ? f.s : -1;
+      if (spotOk(f.from) && gh.from !== f.from) {
+        if (gh.from >= 0) restoreSpot(gh.from);
+        gh.from = f.from;
+        if (gh.g.position.lengthSq() === 0) gh.g.position.copy(slots[f.from]);
+        hideSpot(f.from);
+      }
+      if (gh.s >= 0) gh.goal.copy(slots[gh.s]);
+      else if (Array.isArray(f.p) && f.p.length === 3 && f.p.every((v) => Number.isFinite(v))) gh.goal.set(clamp(f.p[0], -8, 8), clamp(f.p[1], -2, 10), clamp(f.p[2], -8, 8));
+      if (REDUCED || gh.g.position.lengthSq() === 0) gh.g.position.copy(gh.goal);
+      reaim();
+    };
+    st.ghostEnd = (h, f) => {
+      const gh = ghosts.get(h);
+      if (!gh || !f) return;
+      const r = f.r;
+      if ((r === "placed" || r === "moved") && spotOk(f.s) && !taken[f.s] && !hidden.has(f.s)) {
+        ghosts.delete(h);
+        reaim();
+        s.remove(gh.g);
+        gh.g.traverse((m) => { if (m.material) m.material.dispose(); });
+        addDecor(gh.k, f.s, 0);
+        if (gh.from >= 0) hidden.delete(gh.from);
+        return;
+      }
+      if (r === "cancel") dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); });
+      else { if (gh.from >= 0) hidden.delete(gh.from); dropGhost(gh); }
+    };
+
+    st.starred = !!cfg.starred;
+    let burst = null;
+    st.starMoment = () => {
+      if (st.starred) return;
+      st.starred = true;
+      if (held.g) dragEnd(true);
+      if (wrapping) st.endWrap(false);
+      ghosts.forEach((gh) => dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }));
+      camTo({ yaw: 0, pitch: .08, zoom: 1, target: [0, yt - .1, 0], fitW: 1.6, fitH: 1.9, lift: 0 }, 1.6);
+      star.visible = true;
+      star.position.y = starY + 2.8;
+      tween(2.4, (e) => { star.position.y = starY + 2.8 * (1 - e); star.rotation.y = (1 - e) * 9; }, EASE.out, .8).then(() => {
+        if (sn) sn.swirl = 2;
+        const l0 = lit;
+        tween(1.4, (e) => { const pk = (1 - e) * Math.min(1, e * 4); starM.emissiveIntensity = e; glow.material.opacity = glowMax * Math.min(1, e * 3); glow.scale.setScalar(sSize * (7 + 16 * pk)); sl.intensity = 1.2 + 3 * pk; lit = l0 + (1 - l0) * e; warm.intensity = .5 + .8 * e; }, EASE.out);
+        const bn = 180, bp = new Float32Array(bn * 3), bv = [];
+        for (let i = 0; i < bn; i++) { bp[i * 3 + 1] = starY; bv.push(new THREE.Vector3(Math.random() - .5, Math.random() - .4, Math.random() - .5).normalize().multiplyScalar(1 + Math.random() * 2.4)); }
+        const bg = new THREE.BufferGeometry();
+        bg.setAttribute("position", new THREE.BufferAttribute(bp, 3));
+        const bm = new THREE.PointsMaterial({ size: .07, map: softDot(), color: TS.star.color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+        s.add(new THREE.Points(bg, bm));
+        burst = { bp, bv, bg, bm, t: 0 };
+        st.homeTimer = setTimeout(() => { camTo(HOME, 2.6); }, 1800);
+      });
+    };
+    st.dispose = () => { clearTimeout(st.homeTimer); };
+
+    st.update = (dt, tm) => {
+      if (!camBusy) {
+        if (!interacted && !REDUCED) cam.yaw = HOME.yaw + Math.sin(tm * .25) * .2;
+        else if (mode !== "orbit" && Math.abs(vel) > 1e-4) { cam.yaw += vel * dt * 60; vel *= Math.pow(.02, dt); }
+      }
+      st.dir.set(Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch));
+      st.zoom = cam.zoom;
+      st.target.copy(cam.target);
+      st.lift = cam.lift;
+      st.fitW = cam.fitW;
+      st.fitH = cam.fitH;
+      if (sn) sn.update(dt, tm);
+      for (let i = 0; i < nL; i++) {
+        const c = lit > 0 ? tmpC.copy(baseC).lerp(pal[i % pal.length], Math.min(1, lit)) : baseC;
+        const b = (.45 + .55 * lit) * (.62 + .38 * Math.sin(tm * (1.4 + lit * 2.6) + ph[i]));
+        lc[i * 3] = c.r * b; lc[i * 3 + 1] = c.g * b; lc[i * 3 + 2] = c.b * b;
+      }
+      lgeo.attributes.color.needsUpdate = true;
+      if (hintPts.visible) hintPts.material.opacity = .45 + .35 * Math.sin(tm * 4);
+      haloPts.material.opacity = .35 + .3 * Math.sin(tm * 3);
+      if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = Math.sin(tm * 6) * .15; }
+      const nowMs = performance.now();
+      ghosts.forEach((gh) => {
+        if (nowMs - gh.last > 30000) { dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }); return; }
+        if (REDUCED) { gh.g.position.copy(gh.goal); return; }
+        gh.g.position.lerp(gh.goal, 1 - Math.pow(.0005, dt));
+        gh.g.rotation.z = Math.sin(tm * 6) * .15;
+      });
+      if (st.starred && star.visible) star.rotation.y += dt * .5;
+      if (burst) {
+        burst.t += dt;
+        for (let i = 0; i < burst.bv.length; i++) { const v = burst.bv[i]; v.y -= 1.1 * dt; v.multiplyScalar(Math.pow(.45, dt)); burst.bp[i * 3] += v.x * dt; burst.bp[i * 3 + 1] += v.y * dt; burst.bp[i * 3 + 2] += v.z * dt; }
+        burst.bg.attributes.position.needsUpdate = true;
+        burst.bm.opacity = Math.max(0, 1 - burst.t / 2.8);
+      }
+    };
+    return st;
+  }
+
+  function browserTz() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; }
+  }
+  function treeFonts() {
+    if ($("treeFonts")) return;
+    const l = document.createElement("link");
+    l.id = "treeFonts";
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600&display=swap";
+    document.head.appendChild(l);
+  }
+  function fmtDay(ymd) {
+    try { return new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.parse(ymd + "T00:00:00Z"))); }
+    catch (e) { return ymd; }
+  }
+  function fmtTime(hm) {
+    if (lang !== "en") return hm;
+    try { return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.parse("2000-01-01T" + hm + ":00Z"))); }
+    catch (e) { return hm; }
+  }
+  function fmtCount(ms) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sc = s % 60;
+    return d ? `${d} d ${pad(h)}:${pad(m)}:${pad(sc)}` : `${pad(h)}:${pad(m)}:${pad(sc)}`;
+  }
+  function addDays(ymd, n) {
+    const d = new Date(Date.parse(ymd + "T00:00:00Z") + n * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function showTree(o) {
+    const org = !!o.adminKey;
+    const keyArg = org ? { admin_key: o.adminKey } : { person_key: o.personKey };
+    const getFn = org ? "get_game_tree" : "get_tree";
+    let p = null, st = null, gl = null, seq = 0, applied = 0, off = 0, dead = false, wired = false;
+    let msgKey = null, msgT = 0, dragKey = null, resting = true, wrapping = false, wrapW = WRAP0.slice(), starRun = false;
+    let inflight = 0, lane = Promise.resolve(), boxHeld = null, formOpen = false, revErr = "", revBusy = false;
+    const fired = new Map();
+    const now = () => Date.now() + off;
+    const room = makeRoom();
+
+    $("tBack").dataset.i18n = org ? "treeBackOrg" : "treeBackMe";
+    $("tBack").textContent = t($("tBack").dataset.i18n);
+    $("tBack").href = "#" + (org ? "o=" + o.adminKey : "u=" + o.personKey);
+
+    function stop() { dead = true; rerender = () => {}; room.close(); }
+    function gone() { stop(); showStatus("treeGoneTitle", "treeGoneHint", null, false); }
+    function lost() {
+      stop();
+      if (org) showStatus("notFoundOrgTitle", "notFoundOrgHint", null, true);
+      else showStatus("notFoundMeTitle", "notFoundMeHint", null, false);
+    }
+    const isStarred = () => !!(p && (p.starred || starRun));
+    const leftNow = () => (org || isStarred() || !p ? 0 : st ? Math.max(0, 3 - st.ownCount()) : p.left);
+    const stageData = (r) => ({ decor: r.decor, own: r.mine, presents: r.presents, mine: r.my_present });
+
+    function accept(r, my) {
+      if (dead || my < applied) return false;
+      applied = my;
+      p = r;
+      off = Date.parse(r.now) - Date.now();
+      room.setPeople(r.people);
+      paint();
+      tick();
+      syncStage();
+      return true;
+    }
+    function syncStage() {
+      if (!st || !p || dead || st.busy() || inflight) return;
+      if (p.cap !== st.cap || p.people !== st.people) return remount();
+      st.sync(stageData(p), true);
+      if (p.starred && !st.starred) runStar();
+      paint();
+    }
+    function remount() {
+      unmountStage();
+      st = null;
+      mount();
+    }
+    function mount() {
+      if (dead) return;
+      try {
+        st = stageTree({ cap: p.cap, people: p.people, decor: p.decor, own: p.mine, presents: p.presents, mine: p.my_present, starred: isStarred(), readOnly: org }, stageCb);
+        mountStage($("tStage"), st);
+      } catch (e) {
+        st = null;
+        return nogl();
+      }
+      gl = true;
+      document.querySelectorAll("#tBox [data-item]").forEach((b) => {
+        const src = st.thumbs && st.thumbs[b.dataset.item];
+        if (!src || b.firstChild) return;
+        const img = document.createElement("img");
+        img.alt = "";
+        img.draggable = false;
+        img.src = src;
+        b.appendChild(img);
+      });
+      if (wrapping) st.beginWrap(wrapW);
+      paint();
+    }
+    function nogl() {
+      if (dead) return;
+      gl = false;
+      $("tRoot").classList.add("nogl-mode");
+      $("tNoGL").classList.remove("hidden");
+      paint();
+    }
+
+    function say(key) {
+      msgKey = key;
+      paintHint();
+      clearTimeout(msgT);
+      msgT = setTimeout(() => { msgKey = null; resting = false; paintHint(); }, 2800);
+    }
+    function paintHint() {
+      if (!p) return;
+      let s;
+      if (dragKey) s = t(dragKey);
+      else if (msgKey) s = t(msgKey);
+      else if (resting) s = t("treeHelp");
+      else if (org) s = t("treeOrgHint");
+      else { const n = leftNow(); s = n > 0 ? t("treeLeft", n) : t("treeDone"); }
+      $("tHint").textContent = s;
+    }
+    function paint() {
+      if (!p || dead) return;
+      const starred = isStarred(), left = leftNow();
+      $("tRoot").classList.toggle("star", starred);
+      $("tKicker").textContent = p.name ? t("treeKicker", p.name) : t("treeKickerGeneric");
+      $("tStats").textContent = t("treeStats", p.people, p.decor.length);
+      $("tDay").textContent = starred ? t("treeXmas") : p.day > p.days ? t("treeDayLate", p.day) : t("treeDay", p.day, p.days);
+      $("tPips").classList.toggle("hidden", org);
+      Array.from($("tPips").children).forEach((x, i) => x.classList.toggle("on", i < left));
+      $("tGiftCount").textContent = t("treeGifts", p.presents.length + (p.my_present ? 1 : 0), p.people);
+      $("treeBought").classList.toggle("hidden", org || !!p.my_present || starred || wrapping);
+      $("tBox").classList.toggle("hidden", org);
+      $("tBox").classList.toggle("closed", left === 0 || starred);
+      $("tSheet").classList.toggle("hidden", wrapping);
+      $("tWrap").classList.toggle("hidden", !wrapping);
+      if (gl === false) $("tNoGL").textContent = t(org ? "treeNoGLOrg" : "treeNoGL");
+      paintHint();
+      paintRev();
+    }
+    const show = (id, text) => { $(id).textContent = text; $(id).classList.toggle("hidden", !text); };
+    function tick() {
+      if (!p || dead) return;
+      const rv = p.reveal, nw = now(), tm = rv ? fmtTime(rv.time) : "";
+      let count = "", label = "", when = "", soon = false;
+      if (isStarred()) { count = t("treeMerry"); label = t("treeOpenGifts"); }
+      else if (!rv) { when = ""; }
+      else if (rv.phase === "set") {
+        const at = Date.parse(rv.star_at);
+        if (nw >= at) { runStar(); count = t("treeMerry"); label = t("treeOpenGifts"); }
+        else { count = fmtCount(at - nw); label = t("treeUntil"); when = rv.how === "confirmed" ? t("revConfirmed", tm) : t("revStarting"); soon = at - nw < 10000; }
+      } else if (rv.phase === "due") {
+        const at = Date.parse(rv.at);
+        if (rv.missed || nw >= at) when = t("revWaiting");
+        else { count = fmtCount(at - nw); label = t("treeUntil"); when = t("revAwaitConfirm", tm); }
+      } else {
+        count = fmtCount(Date.parse(rv.at) - nw);
+        label = t("treeUntil");
+        when = t("revWhen", fmtDay(rv.date), tm) + " · " + t("revPending");
+      }
+      show("tCount", count);
+      show("tCountL", label);
+      show("tWhen", when);
+      $("tCount").classList.toggle("soon", soon);
+      if (nw >= Date.parse(p.day_end)) fire("day:" + p.day_end);
+      if (rv && rv.phase === "due" && !rv.missed && nw >= Date.parse(rv.at)) fire("at:" + rv.at);
+      if (rv && rv.phase === "set" && nw >= Date.parse(rv.star_at)) fire("star:" + rv.star_at);
+      if (org) paintRev();
+    }
+    function fire(k) {
+      const last = fired.get(k);
+      if (last && Date.now() - last < 5000) return;
+      fired.set(k, Date.now());
+      setTimeout(refresh, 400);
+    }
+    function runStar() {
+      if (starRun) return;
+      starRun = true;
+      if (wrapping) closeWrap(false);
+      if (st && !st.starred) st.starMoment();
+      paint();
+    }
+
+    async function refresh() {
+      if (dead) return;
+      const my = ++seq;
+      let r;
+      try { r = await api(getFn, Object.assign({ tz: browserTz() }, keyArg)); } catch (e) { return; }
+      if (dead) return;
+      if (!r || r.error === "not_found") return lost();
+      if (r.error === "not_drawn") return gone();
+      if (r.error) return;
+      accept(r, my);
+    }
+    let hintTimer = 0;
+    function hinted(soon) {
+      if (dead) return;
+      if (soon) { clearTimeout(hintTimer); hintTimer = 0; refresh(); return; }
+      if (hintTimer) return;
+      hintTimer = setTimeout(() => { hintTimer = 0; refresh(); }, 500);
+    }
+
+    function write(fn, body) {
+      inflight++;
+      const run = async () => {
+        const my = ++seq;
+        let r = null, err = false;
+        try { r = await api(fn, Object.assign({}, keyArg, body)); } catch (e) { err = true; }
+        inflight--;
+        return { r, err, my };
+      };
+      const pr = lane.then(run);
+      lane = pr.catch(() => {});
+      return pr;
+    }
+    async function save(fn, body) {
+      const { r, err, my } = await write(fn, body);
+      if (dead) return null;
+      if (err) { toast(t("saveFailed")); refresh(); return null; }
+      if (!r || r.error === "not_found") { lost(); return null; }
+      if (r.error === "not_drawn") { gone(); return null; }
+      if (r.error) return r;
+      accept(r, my);
+      return r;
+    }
+    let carried = false;
+    function settle(r, ok, slot, had) {
+      room.handEnd(ok ? r : "cancel", slot, had);
+      if (!ok) refresh();
+      syncStage();
+      paint();
+    }
+
+    const stageCb = {
+      hint: (k) => say(k),
+      drag: (x) => {
+        dragKey = { lift: "treeLift", over: "treeOver", free: "treeFree", box: "treeOverBox" }[x] || null;
+        $("tBox").classList.toggle("hot", x === "box");
+        paintHint();
+      },
+      overBox: (cx, cy) => {
+        const b = $("tBox");
+        if (b.classList.contains("hidden")) return false;
+        const r = b.getBoundingClientRect();
+        return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10;
+      },
+      canLift: () => !!p && !isStarred(),
+      carry: (f) => room.hand(f),
+      release: () => { carried = room.release(); },
+      dropped: () => { room.handEnd("cancel", -1, carried); syncStage(); paint(); },
+      settled: () => syncStage(),
+      placed: async (k, slot) => {
+        const had = carried;
+        msgKey = null;
+        paint();
+        const r = await save("hang_decoration", { kind: k, spot: slot });
+        if (r && !r.error) return settle("placed", true, slot, had);
+        if (r && r.error === "taken") { if (st) st.unplace(slot); say("treeTaken"); }
+        else if (r && r.error === "limit") say("treeLimit");
+        else if (r && r.error === "star") runStar();
+        settle("placed", false, slot, had);
+      },
+      moved: async (a, b) => {
+        const had = carried;
+        paint();
+        const r = await save("move_decoration", { from_spot: a, to_spot: b });
+        if (r && !r.error) return settle("moved", true, b, had);
+        if (r && r.error === "taken") { if (st) st.unplace(b); say("treeTaken"); }
+        else if (r && r.error === "not_yours") say("treeNotYours");
+        else if (r && r.error === "star") runStar();
+        settle("moved", false, b, had);
+      },
+      removed: async (sl) => {
+        const had = carried;
+        say("treeReturned");
+        paint();
+        const r = await save("remove_decoration", { spot: sl });
+        if (r && !r.error) return settle("removed", true, sl, had);
+        if (r && r.error === "star") runStar();
+        settle("removed", false, sl, had);
+      }
+    };
+
+    function renderSwatches() {
+      const mk = (box, n, isPaper) => {
+        if (!box.children.length) {
+          for (let i = 0; i < n; i++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "t-swp" + (isPaper ? "" : " rb");
+            b.dataset.i = String(i);
+            const sw = document.createElement("i");
+            if (isPaper) sw.style.backgroundImage = `url("${swatch(i)}")`;
+            else sw.style.background = RIBBONS[i];
+            b.appendChild(sw);
+            b.addEventListener("click", () => {
+              wrapW[isPaper ? 0 : 1] = i;
+              renderSwatches();
+              if (st) st.setWrap(wrapW);
+            });
+            box.appendChild(b);
+          }
+        }
+        Array.from(box.children).forEach((b, i) => {
+          b.setAttribute("aria-pressed", String(wrapW[isPaper ? 0 : 1] === i));
+          b.setAttribute("aria-label", isPaper ? t("treePaperAria", t("paper" + i)) : t("treeRibbonAria", t("ribbon" + i)));
+        });
+      };
+      mk($("tPapers"), PAPERS.length, true);
+      mk($("tRibbons"), RIBBONS.length, false);
+    }
+    function openWrap() {
+      if (org || !p || p.my_present || isStarred() || wrapping) return;
+      wrapping = true;
+      wrapW = WRAP0.slice();
+      renderSwatches();
+      if (st) st.beginWrap(wrapW);
+      paint();
+    }
+    function closeWrap(ok) {
+      if (!wrapping) return;
+      wrapping = false;
+      if (st) st.endWrap(ok);
+      paint();
+      syncStage();
+    }
+    async function leavePresent() {
+      if (!wrapping) return;
+      $("wrapOk").disabled = true;
+      const r = await save("leave_present", { paper: wrapW[0], ribbon: wrapW[1] });
+      $("wrapOk").disabled = false;
+      if (!r) return;
+      if (!r.error) {
+        closeWrap(true);
+        toast(t("treeWrapDone"));
+        room.send("present", {});
+        return;
+      }
+      closeWrap(false);
+      if (r.error === "star") runStar();
+      refresh();
+    }
+
+    function revState() {
+      const rv = p && p.reveal;
+      if (!org || !rv || isStarred()) return null;
+      if (rv.phase === "set") return rv.how === "confirmed" ? "confirmed" : "started";
+      if (rv.phase === "due") return rv.missed || now() >= Date.parse(rv.at) ? "missed" : "due";
+      return "scheduled";
+    }
+    function paintRev() {
+      $("tGift").classList.toggle("hidden", org);
+      const s = revState(), on = !!s && s !== "started";
+      $("tRev").classList.toggle("hidden", !on);
+      if (!on) { formOpen = false; revErr = ""; return; }
+      const rv = p.reveal, tm = fmtTime(rv.time);
+      $("tRevText").textContent = s === "scheduled" ? t("revOrgScheduled", fmtDay(rv.date), tm)
+        : s === "due" ? t("revOrgDue", tm) : s === "missed" ? t("revOrgMissed", tm) : t("revOrgConfirmed", tm);
+      $("revConfirm").textContent = t("revConfirmBtn", tm);
+      $("revConfirm").classList.toggle("hidden", s !== "due");
+      $("revStart").classList.toggle("hidden", s === "scheduled");
+      $("revConfirm").disabled = revBusy;
+      $("revStart").disabled = revBusy;
+      $("revChange").disabled = revBusy || (s === "confirmed" && Date.parse(rv.star_at) - now() < 60000);
+      $("tRevBtns").classList.toggle("hidden", formOpen);
+      $("revForm").classList.toggle("hidden", !formOpen);
+      $("revSave").disabled = revBusy;
+      show("revTz", browserTz() !== p.tz ? t("revTzNote", p.tz) : "");
+      show("revErr", revErr ? t(revErr) : "");
+    }
+    async function revCall(fn, body) {
+      revBusy = true;
+      paintRev();
+      const r = await save(fn, body);
+      revBusy = false;
+      if (dead) return null;
+      if (r && !r.error) room.send("reveal", {});
+      else if (r) { if (r.error === "not_due") toast(t("revNotDue")); refresh(); }
+      paint();
+      return r;
+    }
+    function openRevForm() {
+      if (!p || !p.reveal || $("revChange").disabled) return;
+      formOpen = true;
+      revErr = "";
+      $("revDate").value = p.reveal.date;
+      $("revTime").value = p.reveal.time;
+      $("revDate").min = p.today;
+      $("revDate").max = addDays(p.today, 60);
+      paintRev();
+    }
+    async function saveRev(e) {
+      e.preventDefault();
+      if (revBusy) return;
+      const d = $("revDate").value, tm = $("revTime").value.slice(0, 5);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(tm)) return;
+      const r = await revCall("schedule_reveal", { date: d, time: tm });
+      if (!r) return;
+      if (!r.error) formOpen = false;
+      revErr = r.error ? { past: "revPast", too_far: "revTooFar", locked: "revLocked" }[r.error] || "" : "";
+      paintRev();
+    }
+    async function confirmRev() {
+      if (!revBusy) await revCall("confirm_reveal", {});
+    }
+    async function startRev() {
+      if (revBusy || !window.confirm(t("revConfirmStart"))) return;
+      await revCall("start_reveal", {});
+    }
+
+    function wire() {
+      if (wired) return;
+      wired = true;
+      $("tCam").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cam]");
+        if (!b || !st) return;
+        const a = b.dataset.cam;
+        if (a === "in") st.zoomBy(.75);
+        else if (a === "out") st.zoomBy(1.33);
+        else st.resetCam();
+      });
+      const box = $("tBox");
+      box.addEventListener("pointerdown", (e) => {
+        const b = e.target.closest("[data-item]");
+        if (!b || !st || org || !p || isStarred() || wrapping) return;
+        if (leftNow() === 0) { say("treeLimit"); return; }
+        if (st.freeCount() === 0) { say("treeFull"); return; }
+        if (!st.beginDrag(b.dataset.item, e.clientX, e.clientY)) return;
+        e.preventDefault();
+        boxHeld = { id: e.pointerId, b };
+        b.classList.add("out");
+        try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      box.addEventListener("pointermove", (e) => { if (boxHeld && e.pointerId === boxHeld.id) st.dragTo(e.clientX, e.clientY); });
+      const drop = (e, cancel) => {
+        if (!boxHeld || e.pointerId !== boxHeld.id) return;
+        boxHeld.b.classList.remove("out");
+        boxHeld = null;
+        st.dragDrop(e.clientX, e.clientY, cancel);
+      };
+      box.addEventListener("pointerup", (e) => drop(e, false));
+      box.addEventListener("pointercancel", (e) => drop(e, true));
+      $("treeBought").addEventListener("click", openWrap);
+      $("wrapCancel").addEventListener("click", () => closeWrap(false));
+      $("wrapOk").addEventListener("click", leavePresent);
+      $("revConfirm").addEventListener("click", confirmRev);
+      $("revStart").addEventListener("click", startRev);
+      $("revChange").addEventListener("click", openRevForm);
+      $("revCancel").addEventListener("click", () => { formOpen = false; revErr = ""; paintRev(); });
+      $("revForm").addEventListener("submit", saveRev);
+      document.addEventListener("visibilitychange", () => {
+        if (dead) return;
+        if (document.visibilityState === "visible") { refresh(); room.open(); }
+        else room.close();
+      });
+      setInterval(() => { if (!dead && document.visibilityState === "visible") refresh(); }, 30000);
+      setInterval(tick, 250);
+      room.on("hand", (f, h) => { if (st && !dead) st.ghost(h, f); });
+      room.on("hand_end", (f, h) => { if (st && !dead) st.ghostEnd(h, f); hinted(false); });
+      room.on("present", () => hinted(false));
+      room.on("reveal", () => hinted(true));
+      room.onReconnect = () => refresh();
+    }
+
+    async function load() {
+      showStatus("loading", "loadingHint", null, false);
+      const my = ++seq;
+      let r;
+      try { r = await api(getFn, Object.assign({ tz: browserTz() }, keyArg)); }
+      catch (e) { return showStatus("offlineTitle", "offlineHint", load, false); }
+      if (!r || r.error === "not_found") return lost();
+      if (r.error === "not_drawn") return gone();
+      if (r.error) return showStatus("offlineTitle", "offlineHint", load, false);
+      lang = pickLang(r.lang);
+      applyStatic();
+      treeFonts();
+      showView("treeView");
+      rerender = () => { if (!dead) { renderSwatches(); paint(); tick(); } };
+      renderSwatches();
+      wire();
+      accept(r, my);
+      msgT = setTimeout(() => { resting = false; paintHint(); }, 6000);
+      room.start(r.room, r.people, org);
+      loadThree().then(mount, nogl);
+    }
+    load();
+  }
+
+  function makeRoom() {
+    const handlers = {};
+    const BACKOFF = [1000, 2000, 5000, 10000, 30000];
+    const hid = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => (x % 36).toString(36)).join("");
+    let ws = null, topic = "", people = 1, mute = true, wanted = false, ref = 0, joinRef = "", hb = 0;
+    let tries = 0, retryT = 0, quietUntil = 0, joinedOnce = false;
+    let carrying = false, sentAny = false, lastSent = 0, lastKey = "", pending = null, handT = 0;
+    const url = () => API_URL.replace(/^http/, "ws").replace(/\/+$/, "") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(API_KEY) + "&vsn=1.0.0";
+    const raw = (f) => { if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(f)); } catch (e) {} } };
+    const later = () => {
+      clearTimeout(retryT);
+      retryT = setTimeout(() => { retryT = 0; connect(); }, BACKOFF[Math.min(tries, BACKOFF.length - 1)]);
+      tries++;
+    };
+    function connect() {
+      if (!wanted || ws || !topic || !window.WebSocket) return;
+      let s;
+      try { s = new WebSocket(url()); } catch (e) { quietUntil = Date.now() + 60000; later(); return; }
+      ws = s;
+      s.onopen = () => {
+        joinRef = String(++ref);
+        raw({ topic: "realtime:" + topic, event: "phx_join", ref: joinRef, join_ref: joinRef, payload: { config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, private: false } } });
+        clearInterval(hb);
+        hb = setInterval(() => raw({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++ref) }), 25000);
+      };
+      s.onmessage = (m) => {
+        let f;
+        try { f = JSON.parse(m.data); } catch (e) { return; }
+        if (!f || f.topic !== "realtime:" + topic) return;
+        if (f.event === "phx_reply" && f.ref === joinRef) {
+          if (f.payload && f.payload.status === "ok") {
+            tries = 0;
+            if (joinedOnce && room.onReconnect) room.onReconnect();
+            joinedOnce = true;
+          }
+          return;
+        }
+        if (f.event !== "broadcast" || !f.payload) return;
+        const fn = handlers[f.payload.event], pl = f.payload.payload;
+        if (!fn || !pl || typeof pl !== "object") return;
+        const h = typeof pl.h === "string" ? pl.h.slice(0, 16) : "";
+        if (h && h === hid) return;
+        try { fn(pl, h); } catch (e) {}
+      };
+      s.onclose = () => {
+        clearInterval(hb);
+        if (ws !== s) return;
+        ws = null;
+        if (!wanted) return;
+        quietUntil = Date.now() + 60000;
+        later();
+      };
+      s.onerror = () => {};
+    }
+    const send = (event, payload) => raw({ topic: "realtime:" + topic, event: "broadcast", ref: String(++ref), join_ref: joinRef, payload: { type: "broadcast", event, payload } });
+    const interval = () => 1000 / clamp(30 / (people + 1), .5, 3);
+    const quiet = () => mute || Date.now() < quietUntil;
+    function flush() {
+      clearTimeout(handT);
+      handT = 0;
+      if (!pending || quiet()) return;
+      send("hand", pending);
+      sentAny = true;
+      lastSent = Date.now();
+      lastKey = JSON.stringify(pending);
+      pending = null;
+    }
+    const room = {
+      onReconnect: null,
+      on(ev, fn) { handlers[ev] = fn; },
+      start(name, n, isOrg) {
+        topic = "tree-" + name;
+        people = n || 1;
+        mute = !!isOrg;
+        room.open();
+      },
+      setPeople(n) { people = n || 1; },
+      open() {
+        if (!topic || wanted) return;
+        wanted = true;
+        tries = 0;
+        connect();
+      },
+      close() {
+        wanted = false;
+        clearTimeout(retryT);
+        retryT = 0;
+        const s = ws;
+        ws = null;
+        clearInterval(hb);
+        if (s) { try { s.close(); } catch (e) {} }
+      },
+      send(event, payload) { send(event, payload); },
+      hand(f) {
+        if (mute) return;
+        const frame = { h: hid, k: f.k, s: f.s, from: f.from };
+        if (f.s < 0) frame.p = f.p.map((v) => Math.round(v * 100) / 100);
+        if (!carrying) {
+          carrying = true;
+          sentAny = false;
+          lastKey = "";
+          pending = frame;
+          flush();
+          return;
+        }
+        if (JSON.stringify(frame) === lastKey) { pending = null; return; }
+        pending = frame;
+        const wait = interval() - (Date.now() - lastSent);
+        if (wait <= 0) flush();
+        else if (!handT) handT = setTimeout(flush, wait);
+      },
+      release() {
+        if (!carrying) return false;
+        if (pending && JSON.stringify(pending) !== lastKey) flush();
+        clearTimeout(handT);
+        handT = 0;
+        pending = null;
+        carrying = false;
+        const had = sentAny;
+        sentAny = false;
+        return had;
+      },
+      handEnd(r, s, had) {
+        if (mute || (r === "cancel" && !had)) return;
+        send("hand_end", { h: hid, r, s: r === "placed" || r === "moved" ? s : -1 });
+      }
+    };
+    return room;
+  }
+
   const hash = new URLSearchParams(location.hash.slice(1));
   lang = pickLang(null);
   applyStatic();
   if (hash.has("p")) showReveal(hash.get("p"));
+  else if (hash.get("v") === "tree" && hash.has("u")) showTree({ personKey: hash.get("u") });
+  else if (hash.get("v") === "tree" && hash.has("o")) showTree({ adminKey: hash.get("o") });
   else if (hash.has("u")) showPersonal(hash.get("u"));
   else if (hash.has("j")) showJoin(hash.get("j"));
   else if (hash.has("o")) showOrganizer(hash.get("o"));
