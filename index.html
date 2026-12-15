@@ -1644,7 +1644,6 @@
       opened = true;
       $("rvOpen").classList.remove("hidden");
       if (isStr(data.w)) fetchTheirs(data.w).then((v) => { theirs = v; render(); });
-      if (mine) mine.show();
       render();
     });
     if (drawn) {
@@ -1658,8 +1657,8 @@
       });
     } else {
       $("rvPending").classList.remove("hidden");
-      if (mine) mine.show();
     }
+    if (mine) mine.show();
     rerender = render;
     render();
   }
@@ -1702,7 +1701,7 @@
       $("rvPending").classList.toggle("hidden", me.drawn);
       if (ready) gift.arm(me.recipient.name);
       else gift.disarm();
-      if (!me.drawn) mine.show();
+      mine.show();
       render();
     };
 
@@ -1722,7 +1721,6 @@
         theirs = v;
         render();
       });
-      mine.show();
       render();
     });
 
