@@ -113,7 +113,7 @@ alter table public.decorations add constraint decorations_kind_check check (kind
 create table if not exists public.presents (
   person_id uuid primary key references public.people on delete cascade,
   game_id uuid not null references public.games on delete cascade,
-  paper smallint not null check (paper between 0 and 25),
+  paper smallint not null check (paper between 0 and 44),
   ribbon smallint not null check (ribbon between 0 and 6),
   created_at timestamptz not null default now()
 );
@@ -122,8 +122,9 @@ alter table public.presents add column if not exists x real;
 alter table public.presents add column if not exists z real;
 alter table public.presents add column if not exists ry real;
 alter table public.presents add column if not exists moved_at timestamptz;
+alter table public.presents add column if not exists neg boolean not null default false;
 alter table public.presents drop constraint if exists presents_paper_check;
-alter table public.presents add constraint presents_paper_check check (paper between 0 and 25);
+alter table public.presents add constraint presents_paper_check check (paper between 0 and 44);
 alter table public.presents drop constraint if exists presents_ribbon_check;
 alter table public.presents add constraint presents_ribbon_check check (ribbon between 0 and 6);
 
@@ -798,14 +799,14 @@ begin
     'mine', mine,
     'left', case when starred or tree_payload.pid is null then 0 else greatest(0, 3 - jsonb_array_length(mine)) end,
     'presents', coalesce((
-      select jsonb_agg(jsonb_build_array(o.paper, o.ribbon, o.x, o.z, o.ry, o.rk) order by o.rk)
+      select jsonb_agg(jsonb_build_array(o.paper, o.ribbon, o.x, o.z, o.ry, o.rk, o.neg) order by o.rk)
       from (
         select pr.*, row_number() over (order by coalesce(pr.moved_at, pr.created_at), pr.person_id) as rk
         from public.presents pr where pr.game_id = gm.id
       ) o
       where tree_payload.pid is null or o.person_id <> tree_payload.pid), '[]'::jsonb),
     'my_present', case when tree_payload.pid is null then null else (
-      select jsonb_build_array(o.paper, o.ribbon, o.x, o.z, o.ry, o.rk)
+      select jsonb_build_array(o.paper, o.ribbon, o.x, o.z, o.ry, o.rk, o.neg)
       from (
         select pr.*, row_number() over (order by coalesce(pr.moved_at, pr.created_at), pr.person_id) as rk
         from public.presents pr where pr.game_id = gm.id
@@ -1000,8 +1001,9 @@ end;
 $$;
 
 drop function if exists public.leave_present(text, int, int);
+drop function if exists public.leave_present(text, int, int, real, real, real);
 
-create or replace function public.leave_present(person_key text, paper int, ribbon int, x real default null, z real default null, ry real default null)
+create or replace function public.leave_present(person_key text, paper int, ribbon int, x real default null, z real default null, ry real default null, neg boolean default false)
 returns jsonb
 language plpgsql
 security definer
@@ -1012,7 +1014,7 @@ declare
   gid uuid;
   gm public.games;
 begin
-  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 25
+  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 44
     or leave_present.ribbon is null or leave_present.ribbon < 0 or leave_present.ribbon > 6 then
     raise exception 'invalid wrap';
   end if;
@@ -1034,8 +1036,8 @@ begin
   if exists (select 1 from public.presents pr where pr.person_id = pid) then
     return jsonb_build_object('error', 'exists');
   end if;
-  insert into public.presents (person_id, game_id, paper, ribbon, x, z, ry)
-  values (pid, gid, leave_present.paper, leave_present.ribbon, leave_present.x, leave_present.z, leave_present.ry);
+  insert into public.presents (person_id, game_id, paper, ribbon, x, z, ry, neg)
+  values (pid, gid, leave_present.paper, leave_present.ribbon, leave_present.x, leave_present.z, leave_present.ry, coalesce(leave_present.neg, false));
   return public.tree_payload(gid, pid);
 end;
 $$;
@@ -1068,6 +1070,42 @@ begin
   end if;
   update public.presents pr
   set x = move_present.x, z = move_present.z, ry = move_present.ry, moved_at = now()
+  where pr.person_id = pid;
+  if not found then
+    return jsonb_build_object('error', 'no_present');
+  end if;
+  return public.tree_payload(gid, pid);
+end;
+$$;
+
+create or replace function public.rewrap_present(person_key text, paper int, ribbon int, neg boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  pid uuid;
+  gid uuid;
+  gm public.games;
+begin
+  if rewrap_present.paper is null or rewrap_present.paper < 0 or rewrap_present.paper > 44
+    or rewrap_present.ribbon is null or rewrap_present.ribbon < 0 or rewrap_present.ribbon > 6 then
+    raise exception 'invalid wrap';
+  end if;
+  select p.id, p.game_id into pid, gid from public.people p where p.key = rewrap_present.person_key;
+  if pid is null then
+    return jsonb_build_object('error', 'not_found');
+  end if;
+  select g.* into gm from public.games g where g.id = gid for update;
+  if gm.drawn_at is null or gm.tree_cap is null then
+    return jsonb_build_object('error', 'not_drawn');
+  end if;
+  if gm.star_at is not null and public.tree_now() >= gm.star_at then
+    return jsonb_build_object('error', 'star');
+  end if;
+  update public.presents pr
+  set paper = rewrap_present.paper, ribbon = rewrap_present.ribbon, neg = coalesce(rewrap_present.neg, false)
   where pr.person_id = pid;
   if not found then
     return jsonb_build_object('error', 'no_present');
@@ -1223,8 +1261,9 @@ revoke execute on function public.get_game_tree(text, text) from public;
 revoke execute on function public.hang_decoration(text, text, int) from public;
 revoke execute on function public.move_decoration(text, int, int) from public;
 revoke execute on function public.remove_decoration(text, int) from public;
-revoke execute on function public.leave_present(text, int, int, real, real, real) from public;
+revoke execute on function public.leave_present(text, int, int, real, real, real, boolean) from public;
 revoke execute on function public.move_present(text, real, real, real) from public;
+revoke execute on function public.rewrap_present(text, int, int, boolean) from public;
 revoke execute on function public.schedule_reveal(text, text, text) from public;
 revoke execute on function public.confirm_reveal(text) from public;
 revoke execute on function public.start_reveal(text) from public;
@@ -1249,8 +1288,9 @@ grant execute on function public.get_game_tree(text, text) to anon, authenticate
 grant execute on function public.hang_decoration(text, text, int) to anon, authenticated;
 grant execute on function public.move_decoration(text, int, int) to anon, authenticated;
 grant execute on function public.remove_decoration(text, int) to anon, authenticated;
-grant execute on function public.leave_present(text, int, int, real, real, real) to anon, authenticated;
+grant execute on function public.leave_present(text, int, int, real, real, real, boolean) to anon, authenticated;
 grant execute on function public.move_present(text, real, real, real) to anon, authenticated;
+grant execute on function public.rewrap_present(text, int, int, boolean) to anon, authenticated;
 grant execute on function public.schedule_reveal(text, text, text) to anon, authenticated;
 grant execute on function public.confirm_reveal(text) to anon, authenticated;
 grant execute on function public.start_reveal(text) to anon, authenticated;
