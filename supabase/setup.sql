@@ -1,4 +1,6 @@
 create extension if not exists pgcrypto with schema extensions;
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
 
 create table if not exists public.wishlists (
   id text primary key,
@@ -27,6 +29,10 @@ language plpgsql
 security definer
 set search_path = public, extensions
 as $$
+declare
+  wid text;
+  old jsonb;
+  pid uuid;
 begin
   if secret is null or length(secret) < 16 or length(secret) > 64 then
     raise exception 'invalid secret';
@@ -34,9 +40,23 @@ begin
   if jsonb_typeof(items) <> 'array' or jsonb_array_length(items) > 10 or length(items::text) > 8000 then
     raise exception 'invalid items';
   end if;
+  wid := encode(extensions.digest(secret, 'sha256'), 'hex');
+  select w.items into old from public.wishlists w where w.id = wid;
   insert into public.wishlists (id, items, updated_at)
-  values (encode(extensions.digest(secret, 'sha256'), 'hex'), items, now())
+  values (wid, save_wishlist.items, now())
   on conflict (id) do update set items = excluded.items, updated_at = now();
+  if old is distinct from save_wishlist.items then
+    select p.id into pid
+    from public.people p
+    join public.games g on g.id = p.game_id
+    where p.rid = wid and g.drawn_at is not null;
+    if pid is not null then
+      insert into public.push_outbox (person_id, due, first_at)
+      values (pid, public.tree_now() + interval '5 minutes', public.tree_now())
+      on conflict (person_id) do update
+      set due = least(push_outbox.first_at + interval '30 minutes', public.tree_now() + interval '5 minutes');
+    end if;
+  end if;
 end;
 $$;
 
@@ -654,6 +674,7 @@ begin
     'lang', gm.lang,
     'details', jsonb_build_object('name', gm.name, 'budget', gm.budget, 'date', gm.date, 'msg', gm.msg),
     'drawn', gm.drawn_at is not null,
+    'tz', case when public.valid_tz(gm.tz) then gm.tz end,
     'recipient', case when rc.id is null then null
       else jsonb_build_object('name', rc.name, 'note', rc.note, 'rid', rc.rid) end
   );
@@ -1084,6 +1105,349 @@ begin
 end;
 $$;
 
+create table if not exists public.push_subs (
+  person_id uuid not null references public.people on delete cascade,
+  endpoint text not null,
+  p256dh text not null,
+  auth text not null,
+  tz text not null,
+  texts jsonb not null,
+  prefs jsonb not null,
+  created_at timestamptz not null default public.tree_now(),
+  seen_at timestamptz,
+  primary key (person_id, endpoint)
+);
+create index if not exists push_subs_endpoint on public.push_subs (endpoint);
+
+create table if not exists public.push_outbox (
+  person_id uuid primary key references public.people on delete cascade,
+  due timestamptz not null,
+  first_at timestamptz not null
+);
+
+create table if not exists public.push_log (
+  person_id uuid not null references public.people on delete cascade,
+  endpoint text not null,
+  kind text not null,
+  day date not null,
+  primary key (person_id, endpoint, kind, day)
+);
+
+create table if not exists public.push_queue (
+  id bigint generated always as identity primary key,
+  endpoint text not null,
+  p256dh text not null,
+  auth text not null,
+  topic text not null,
+  payload jsonb not null,
+  created_at timestamptz not null default public.tree_now()
+);
+
+alter table public.push_subs enable row level security;
+alter table public.push_outbox enable row level security;
+alter table public.push_log enable row level security;
+alter table public.push_queue enable row level security;
+revoke all on public.push_subs from anon, authenticated;
+revoke all on public.push_outbox from anon, authenticated;
+revoke all on public.push_log from anon, authenticated;
+revoke all on public.push_queue from anon, authenticated;
+
+create or replace function public.push_ok_texts(t jsonb)
+returns boolean
+language sql
+immutable
+as $$
+  select case when jsonb_typeof(push_ok_texts.t) = 'object' then
+    (select array_agg(k order by k collate "C") from jsonb_object_keys(push_ok_texts.t) k)
+      = array['app', 'day', 'eve', 'gift2', 'gift7', 'tree', 'wish']
+    and not exists (
+      select 1 from jsonb_each(push_ok_texts.t) e
+      where jsonb_typeof(e.value) <> 'string' or char_length(e.value #>> '{}') not between 1 and 160)
+  else false end;
+$$;
+
+create or replace function public.push_ok_prefs(p jsonb)
+returns boolean
+language sql
+immutable
+as $$
+  select case when jsonb_typeof(push_ok_prefs.p) = 'object' then
+    (select array_agg(k order by k collate "C") from jsonb_object_keys(push_ok_prefs.p) k)
+      = array['date', 'gift', 'tree', 'wish']
+    and not exists (select 1 from jsonb_each(push_ok_prefs.p) e where jsonb_typeof(e.value) <> 'boolean')
+  else false end;
+$$;
+
+create or replace function public.push_when(date text, tz text)
+returns timestamptz
+language plpgsql
+stable
+as $$
+begin
+  if push_when.date is null or push_when.tz is null or push_when.date !~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$' then
+    return null;
+  end if;
+  return push_when.date::timestamp at time zone push_when.tz;
+exception when others then
+  return null;
+end;
+$$;
+
+create or replace function public.push_secret_ok(secret text)
+returns boolean
+language sql
+stable
+as $$
+  select push_secret_ok.secret is not null and exists (
+    select 1 from vault.decrypted_secrets s
+    where s.name = 'push_secret' and s.decrypted_secret = push_secret_ok.secret);
+$$;
+
+create or replace function public.push_subscribe(person_key text, sub jsonb, tz text, texts jsonb, prefs jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  pid uuid;
+  gid uuid;
+  ep text;
+  pk text;
+  au text;
+begin
+  if jsonb_typeof(push_subscribe.sub) is distinct from 'object'
+    or jsonb_typeof(push_subscribe.sub->'endpoint') is distinct from 'string'
+    or jsonb_typeof(push_subscribe.sub->'keys'->'p256dh') is distinct from 'string'
+    or jsonb_typeof(push_subscribe.sub->'keys'->'auth') is distinct from 'string' then
+    raise exception 'invalid subscription';
+  end if;
+  ep := push_subscribe.sub->>'endpoint';
+  pk := push_subscribe.sub#>>'{keys,p256dh}';
+  au := push_subscribe.sub#>>'{keys,auth}';
+  if ep not like 'https://%' or char_length(ep) > 1000
+    or char_length(pk) not between 1 and 200 or char_length(au) not between 1 and 100 then
+    raise exception 'invalid subscription';
+  end if;
+  if not public.push_ok_texts(push_subscribe.texts) then
+    raise exception 'invalid texts';
+  end if;
+  if not public.push_ok_prefs(push_subscribe.prefs) then
+    raise exception 'invalid prefs';
+  end if;
+  select p.id, p.game_id into pid, gid from public.people p where p.key = push_subscribe.person_key;
+  if pid is null then
+    return jsonb_build_object('error', 'not_found');
+  end if;
+  perform 1 from public.games g where g.id = gid for update;
+  if not exists (select 1 from public.push_subs s where s.person_id = pid and s.endpoint = ep)
+    and (select count(*) from public.push_subs s where s.person_id = pid) >= 5 then
+    return jsonb_build_object('error', 'full');
+  end if;
+  insert into public.push_subs (person_id, endpoint, p256dh, auth, tz, texts, prefs, seen_at)
+  values (pid, ep, pk, au,
+    case when public.valid_tz(push_subscribe.tz) then push_subscribe.tz else 'UTC' end,
+    push_subscribe.texts, push_subscribe.prefs, public.tree_now())
+  on conflict (person_id, endpoint) do update set
+    p256dh = excluded.p256dh,
+    auth = excluded.auth,
+    tz = excluded.tz,
+    texts = excluded.texts,
+    prefs = excluded.prefs,
+    seen_at = excluded.seen_at;
+  return jsonb_build_object('ok', true, 'prefs', push_subscribe.prefs);
+end;
+$$;
+
+create or replace function public.push_sync(person_key text, endpoint text, tz text, texts jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  pid uuid;
+  gid uuid;
+  pf jsonb;
+begin
+  if not public.push_ok_texts(push_sync.texts) then
+    raise exception 'invalid texts';
+  end if;
+  select p.id, p.game_id into pid, gid from public.people p where p.key = push_sync.person_key;
+  if pid is null then
+    return jsonb_build_object('error', 'not_found');
+  end if;
+  perform 1 from public.games g where g.id = gid for update;
+  update public.push_subs s set
+    tz = case when public.valid_tz(push_sync.tz) then push_sync.tz else 'UTC' end,
+    texts = push_sync.texts,
+    seen_at = public.tree_now()
+  where s.person_id = pid and s.endpoint = push_sync.endpoint
+  returning s.prefs into pf;
+  if pf is null then
+    return jsonb_build_object('on', false);
+  end if;
+  return jsonb_build_object('on', true, 'prefs', pf);
+end;
+$$;
+
+create or replace function public.push_unsubscribe(person_key text, endpoint text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  pid uuid;
+  gid uuid;
+begin
+  select p.id, p.game_id into pid, gid from public.people p where p.key = push_unsubscribe.person_key;
+  if pid is null then
+    return jsonb_build_object('error', 'not_found');
+  end if;
+  perform 1 from public.games g where g.id = gid for update;
+  delete from public.push_subs s where s.person_id = pid and s.endpoint = push_unsubscribe.endpoint;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.push_take(secret text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  res jsonb;
+begin
+  if not public.push_secret_ok(push_take.secret) then
+    return jsonb_build_object('error', 'denied');
+  end if;
+  with t as (
+    delete from public.push_queue q
+    where q.id in (select q2.id from public.push_queue q2 order by q2.id limit 500 for update skip locked)
+    returning q.*
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'endpoint', t.endpoint, 'p256dh', t.p256dh, 'auth', t.auth, 'topic', t.topic, 'payload', t.payload
+  ) order by t.id), '[]'::jsonb) into res
+  from t;
+  return res;
+end;
+$$;
+
+create or replace function public.push_drop(secret text, endpoints jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.push_secret_ok(push_drop.secret) then
+    return jsonb_build_object('error', 'denied');
+  end if;
+  if jsonb_typeof(push_drop.endpoints) is distinct from 'array' then
+    raise exception 'invalid endpoints';
+  end if;
+  delete from public.push_subs s
+  where s.endpoint in (select jsonb_array_elements_text(push_drop.endpoints));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.push_tick()
+returns void
+language plpgsql
+set search_path = public, extensions
+as $$
+declare
+  nw timestamptz := public.tree_now();
+begin
+  delete from public.push_queue q where q.created_at < nw - interval '6 hours';
+  delete from public.push_log l where l.day < (nw at time zone 'UTC')::date - 60;
+
+  with due as (
+    delete from public.push_outbox o where o.due <= nw returning o.person_id, o.due
+  )
+  insert into public.push_queue (endpoint, p256dh, auth, topic, payload)
+  select s.endpoint, s.p256dh, s.auth, 'wish' || gv.seq,
+    jsonb_build_object(
+      'title', coalesce(nullif(g.name, ''), s.texts->>'app'),
+      'body', s.texts->>'wish',
+      'url', '#u=' || gv.key,
+      'tag', 'wish-' || gv.seq)
+  from due
+  join public.people ow on ow.id = due.person_id
+  join public.games g on g.id = ow.game_id and g.drawn_at is not null
+  join public.people gv on gv.recipient_id = ow.id and gv.game_id = g.id
+  join public.push_subs s on s.person_id = gv.id and s.prefs->>'wish' = 'true'
+  order by due.due, s.endpoint;
+
+  with base as (
+    select s.person_id, s.endpoint, s.p256dh, s.auth, s.tz, s.texts, s.prefs,
+      p.key as pkey, p.seq as pseq, g.name as gname, g.drawn_at, g.reveal_at,
+      coalesce(g.tz, s.tz) as gtz,
+      nw at time zone s.tz as ln,
+      public.push_when(g.date, coalesce(g.tz, s.tz)) as ev
+    from public.push_subs s
+    join public.people p on p.id = s.person_id
+    join public.games g on g.id = p.game_id
+  ),
+  c as (
+    select b.*, b.ln::date as ld, b.ln::time as lt,
+      (b.ev at time zone b.tz)::date as evd, (b.ev at time zone b.tz)::time as evt
+    from base b
+  ),
+  cand as (
+    select c.*, k.kind
+    from c
+    cross join lateral (values
+      ('tree', 'tree', 19), ('gift7', 'gift', 10), ('gift2', 'gift', 10), ('eve', 'date', 19), ('day', 'date', 9)
+    ) k(kind, pref, hr)
+    where c.prefs->>k.pref = 'true'
+      and c.lt >= make_time(k.hr, 0, 0) and c.lt < make_time(k.hr + 3, 0, 0)
+      and case k.kind
+        when 'tree' then c.drawn_at is not null
+          and c.ld > (c.drawn_at at time zone c.tz)::date
+          and c.ld <= coalesce(c.evd, (c.reveal_at at time zone c.tz)::date)
+          and not exists (
+            select 1 from public.decorations d
+            where d.person_id = c.person_id and d.day = (nw at time zone c.gtz)::date)
+        when 'gift7' then c.drawn_at is not null and c.ev is not null and c.ld = c.evd - 7
+          and not exists (select 1 from public.presents pr where pr.person_id = c.person_id)
+        when 'gift2' then c.drawn_at is not null and c.ev is not null and c.ld = c.evd - 2
+          and not exists (select 1 from public.presents pr where pr.person_id = c.person_id)
+        when 'eve' then c.ev is not null and c.ld = c.evd - 1
+        when 'day' then c.ev is not null and c.ld = c.evd and c.evt >= time '11:00'
+        else false
+      end
+  ),
+  logged as (
+    insert into public.push_log (person_id, endpoint, kind, day)
+    select cand.person_id, cand.endpoint, cand.kind, cand.ld from cand
+    on conflict do nothing
+    returning push_log.person_id, push_log.endpoint, push_log.kind
+  )
+  insert into public.push_queue (endpoint, p256dh, auth, topic, payload)
+  select cand.endpoint, cand.p256dh, cand.auth, cand.kind || cand.pseq,
+    jsonb_build_object(
+      'title', coalesce(nullif(cand.gname, ''), cand.texts->>'app'),
+      'body', cand.texts->>cand.kind,
+      'url', '#u=' || cand.pkey || case when cand.kind in ('tree', 'gift7', 'gift2') then '&v=tree' else '' end,
+      'tag', cand.kind || '-' || cand.pseq)
+  from cand
+  join logged on logged.person_id = cand.person_id and logged.endpoint = cand.endpoint and logged.kind = cand.kind
+  order by cand.person_id, cand.endpoint, cand.kind;
+
+  if exists (select 1 from public.push_queue) then
+    perform net.http_post(
+      url := 'https://fonjfgmtmyqekczyhnkp.supabase.co/functions/v1/push',
+      body := '{}'::jsonb
+    );
+  end if;
+end;
+$$;
+
 drop function if exists public.schedule_reveal(text, text, text);
 drop function if exists public.confirm_reveal(text);
 drop function if exists public.start_reveal(text);
@@ -1101,6 +1465,11 @@ revoke execute on function public.star_info(uuid) from public, anon, authenticat
 revoke execute on function public.maybe_star(uuid) from public, anon, authenticated;
 revoke execute on function public.size_tree(uuid, text) from public, anon, authenticated;
 revoke execute on function public.tree_payload(uuid, uuid) from public, anon, authenticated;
+revoke execute on function public.push_ok_texts(jsonb) from public, anon, authenticated;
+revoke execute on function public.push_ok_prefs(jsonb) from public, anon, authenticated;
+revoke execute on function public.push_when(text, text) from public, anon, authenticated;
+revoke execute on function public.push_secret_ok(text) from public, anon, authenticated;
+revoke execute on function public.push_tick() from public, anon, authenticated;
 
 revoke execute on function public.create_game(text, jsonb, text) from public;
 revoke execute on function public.get_game(text) from public;
@@ -1125,6 +1494,11 @@ revoke execute on function public.remove_decoration(text, int) from public;
 revoke execute on function public.leave_present(text, int, int, real, real, real, boolean) from public;
 revoke execute on function public.move_present(text, real, real, real) from public;
 revoke execute on function public.rewrap_present(text, int, int, boolean) from public;
+revoke execute on function public.push_subscribe(text, jsonb, text, jsonb, jsonb) from public;
+revoke execute on function public.push_sync(text, text, text, jsonb) from public;
+revoke execute on function public.push_unsubscribe(text, text) from public;
+revoke execute on function public.push_take(text) from public;
+revoke execute on function public.push_drop(text, jsonb) from public;
 
 grant execute on function public.create_game(text, jsonb, text) to anon, authenticated;
 grant execute on function public.get_game(text) to anon, authenticated;
@@ -1149,6 +1523,11 @@ grant execute on function public.remove_decoration(text, int) to anon, authentic
 grant execute on function public.leave_present(text, int, int, real, real, real, boolean) to anon, authenticated;
 grant execute on function public.move_present(text, real, real, real) to anon, authenticated;
 grant execute on function public.rewrap_present(text, int, int, boolean) to anon, authenticated;
+grant execute on function public.push_subscribe(text, jsonb, text, jsonb, jsonb) to anon, authenticated;
+grant execute on function public.push_sync(text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.push_unsubscribe(text, text) to anon, authenticated;
+grant execute on function public.push_take(text) to anon, authenticated;
+grant execute on function public.push_drop(text, jsonb) to anon, authenticated;
 
 drop function if exists public.draw_names(text);
 
@@ -1289,3 +1668,5 @@ $$;
 
 revoke execute on function public.draw_names(text, text) from public;
 grant execute on function public.draw_names(text, text) to anon, authenticated;
+
+select cron.schedule('push-tick', '*/5 * * * *', 'select public.push_tick()');

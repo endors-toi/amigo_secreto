@@ -16,6 +16,12 @@ A one-page Secret Santa app in Spanish and English. The organizer shares one lin
 
 Everyone writes their wishlist on their personal link: gift ideas with optional links, changeable at any time. Whoever draws them sees the current list on their reveal, even if it changed after the draw.
 
+## Reminders and calendar
+
+On Android (in Chrome) and on computers, the personal link has a **Reminders** card. Nothing is asked until you tap **Turn on reminders**. You then get a notification when the person you're gifting changes their wishlist, a daily nudge to decorate the tree, a reminder to buy the present a week and two days before, and one the day before and the morning of the exchange. Each kind has its own switch, and lock-screen text never shows a name.
+
+When the exchange has a date and time, the personal link also offers **Google Calendar** and **Other calendar (.ics)**, with alarms a day and two hours before. These work on every phone, iPhone included. A saved event is a copy, so it won't move if the organizer changes the date later.
+
 ## Setup
 
 Games and wishlists are stored in a free [Supabase](https://supabase.com) project:
@@ -25,6 +31,12 @@ Games and wishlists are stored in a free [Supabase](https://supabase.com) projec
 3. From **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (or the legacy **anon** key) into `API_URL` and `API_KEY` near the top of the script in `index.html`. Both are meant to be public. Never use the secret / `service_role` key.
 
 The tables are closed to the public; the page can only reach them through functions that each need the right link's key.
+
+Reminders need three more things. Without them the rest of the app works, and only reminders stay silent:
+
+1. In **Vault**, a secret named `push_secret` with a long random value.
+2. An **Edge Function** named `push`, created in the dashboard editor from [`supabase/functions/push/index.ts`](supabase/functions/push/index.ts), with **Verify JWT** off and three secrets: `PUSH_SECRET` (the same value as the Vault secret), `VAPID_KEYS` (a P-256 key pair as `{ "publicKey": <JWK>, "privateKey": <JWK> }`) and `VAPID_CONTACT` (a `mailto:` address).
+3. The matching public key, in raw base64url form, in `VAPID_PUBLIC` in `index.html`. Also change the function URL in `setup.sql` and the project URL and key in `index.ts` to your project's.
 
 A free Supabase project pauses after a week or so with no traffic. **While it's paused, nobody can open a game or reveal their person**, so un-pause it from the dashboard before your gift exchange. Old-style links from before hosting still reveal names while it's paused, just without wishlists.
 

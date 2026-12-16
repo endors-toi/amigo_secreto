@@ -218,6 +218,8 @@
   [data-ico="check"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E"); }
   [data-ico="open"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E"); }
   [data-ico="key"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='4.5'/%3E%3Cpath d='M10.8 12.2L20 3M16 7l3 3M18.5 4.5l2 2'/%3E%3C/svg%3E"); }
+  [data-ico="bell"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z'/%3E%3Cpath d='M10 21.2h4M12 2.5V5'/%3E%3C/svg%3E"); }
+  [data-ico="calendar"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
 
   .people { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
   .people li {
@@ -328,6 +330,10 @@
   .wishes .fields input { padding: 8px 11px; font-size: 14.5px; border-width: 2px; border-radius: 11px; }
   .wish-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
   .status { font: 700 14px/1.3 var(--body); }
+  #pushRows { margin: 4px 0 14px; }
+  .cd-row.push-row { margin: 10px 0; font: 700 15px/1.35 var(--body); }
+  #pushNote { margin: 12px 0 0; }
+  #pushNote:empty { display: none; }
   .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
   .badges:empty { display: none; }
   .badges span { font: 800 11.5px/1.2 var(--body); background: #fff; border: 2px solid var(--ink); padding: 2px 8px; border-radius: 999px; }
@@ -381,10 +387,9 @@
   .stage.shake.nogl.open .still, .stage.shake.nogl .meter, .stage.shake.nogl .shake-hint { display: none; }
   .stage.shake.nogl .namecard { position: static; transform: rotate(-3deg); transition: none; }
   .stage.shake.nogl:not(.open) .namecard { display: none; }
-  .peek { margin: 12px 0 0; text-align: center; font: 700 14px/1.4 var(--body); }
   #rvClosed .big { margin-top: 12px; }
   #rvOpen .hint { text-align: center; margin: 16px 0 14px; }
-  #rvTreeBtn, #rvCardBtn { margin-top: 12px; }
+  #rvTreeBtn, #rvCardBtn, #rvCal { margin-top: 12px; }
   #myWish { margin-top: 16px; }
 
   .cd-preview { display: grid; grid-template-columns: minmax(0, max-content) 62px; justify-content: center; align-items: start; gap: 8px; margin: 6px 0 16px; }
@@ -770,7 +775,6 @@
           <div class="namecard" aria-live="polite"><small data-i18n="youGive"></small><b id="rvName"></b></div>
         </div>
         <div id="rvClosed">
-          <p class="peek" data-i18n="noPeeking"></p>
           <button type="button" class="linkish" id="giftBtn"></button>
         </div>
       </div>
@@ -781,6 +785,10 @@
       </div>
       <button type="button" class="big tree-btn hidden" id="rvTreeBtn" data-ico="tree" data-i18n="treeOpen"></button>
       <button type="button" class="big ghost hidden" id="rvCardBtn" data-ico="card" data-i18n="cardOpen"></button>
+      <div class="actions hidden" id="rvCal">
+        <button type="button" class="small ghost" id="calGoogle" data-ico="calendar" data-i18n="calGoogle"></button>
+        <button type="button" class="small ghost" id="calIcs" data-ico="calendar" data-i18n="calIcs"></button>
+      </div>
     </div>
     <div class="card hidden" id="myWish">
       <h2 data-i18n="myWishTitle"></h2>
@@ -792,6 +800,19 @@
         <button type="button" id="wishSaveBtn" data-ico="check" data-i18n="wishSave"></button>
         <span class="status" id="wishStatus" role="status"></span>
       </div>
+    </div>
+    <div class="card hidden" id="myPush">
+      <h2 data-ico="bell" data-i18n="pushTitle"></h2>
+      <p class="hint" id="pushHint"></p>
+      <button type="button" class="hidden" id="pushEnable" data-ico="bell" data-i18n="pushEnable"></button>
+      <div class="hidden" id="pushRows">
+        <div class="cd-row push-row"><span data-i18n="pushWishLabel"></span><button type="button" class="cd-switch" id="pushWish" role="switch" aria-checked="false" data-i18n-aria="pushWishLabel"><i aria-hidden="true"></i></button></div>
+        <div class="cd-row push-row"><span data-i18n="pushTreeLabel"></span><button type="button" class="cd-switch" id="pushTree" role="switch" aria-checked="false" data-i18n-aria="pushTreeLabel"><i aria-hidden="true"></i></button></div>
+        <div class="cd-row push-row"><span data-i18n="pushGiftLabel"></span><button type="button" class="cd-switch" id="pushGift" role="switch" aria-checked="false" data-i18n-aria="pushGiftLabel"><i aria-hidden="true"></i></button></div>
+        <div class="cd-row push-row"><span data-i18n="pushDateLabel"></span><button type="button" class="cd-switch" id="pushDate" role="switch" aria-checked="false" data-i18n-aria="pushDateLabel"><i aria-hidden="true"></i></button></div>
+      </div>
+      <button type="button" class="small ghost hidden" id="pushOff" data-i18n="pushOff"></button>
+      <p class="status" id="pushNote" role="status"></p>
     </div>
     <div class="card reveal hidden" id="rvError">
       <h2 data-i18n="badLinkTitle"></h2>
@@ -835,7 +856,6 @@
         <h2 id="cdOutTitle" data-i18n="cardOutTitle"></h2>
         <img id="cdOutImg" alt="">
         <video id="cdOutVid" class="hidden" muted loop playsinline></video>
-        <p id="cdOutHint" data-i18n="cardOutHint"></p>
         <button type="button" class="big hidden" id="cdOutShare" data-ico="share" data-i18n="cardSocials"></button>
         <a class="big" id="cdOutSave" data-i18n="cardSave"></a>
         <button type="button" class="big ghost" id="cdOutClose" data-i18n="cardClose"></button>
@@ -917,6 +937,7 @@
   const OBF_KEY = "ho-ho-ho-merry-xmas";
   const API_URL = "https://fonjfgmtmyqekczyhnkp.supabase.co";
   const API_KEY = "sb_publishable_gzY1d2SxeS6a4cnGcP9fYw_yryyA71l";
+  const VAPID_PUBLIC = "BLZAEdFRroWLbFgCyxMnzCpFVJdAo3rz5F5kinLsOXMCHiqTwWQiVCJKNtDAfNLIFeiVTtTP7HoVKjjcUzU9l-8";
   const WISH_MAX = 10;
 
   const STR = {
@@ -968,7 +989,6 @@
       shakeHint: "Agítala: arrastra de lado a lado",
       shakeCard: "¡TE TOCÓ!",
       reseal: "Volver a cerrar la caja",
-      noPeeking: "Asegúrate de que nadie esté mirando",
       youGive: "¡Te tocó!",
       hintFor: (r) => `Pista de regalo para ${r}`,
       budget: "Presupuesto",
@@ -986,8 +1006,8 @@
       wishLoading: "Cargando…",
       wishLoadFailed: "No se pudo cargar la lista de deseos. Intenta recargar la página.",
       myWishTitle: "Tu lista de deseos",
-      myWishHint: "Quien te regale verá esta lista. Puedes agregar links y cambiarla cuando quieras.",
-      myWishBudget: (b) => `Presupuesto: ${b}. Anota ideas dentro de ese rango.`,
+      myWishHint: "Quien te regale verá esta lista.",
+      myWishBudget: (b) => `Presupuesto: ${b}`,
       wishItemPh: "Una idea: un libro de cocina, calcetines de lana…",
       wishLinkPh: "Link (opcional): https://…",
       wishAdd: "Agregar idea",
@@ -1104,6 +1124,30 @@
       joinFailed: "No se pudo unir. Revisa tu conexión e intenta de nuevo.",
       treeOpen: "Ir al árbol",
       cardOpen: "Haz una tarjeta para tus historias",
+      pushTitle: "Recordatorios",
+      pushHint: "Te avisamos cuando cambie la lista de la persona a la que le regalas, para decorar el árbol y antes del intercambio. Nunca mostramos nombres en la pantalla bloqueada.",
+      pushEnable: "Activar recordatorios",
+      pushOff: "Desactivar recordatorios",
+      pushWishLabel: "Cambios en su lista",
+      pushTreeLabel: "Decorar el árbol (una vez al día)",
+      pushGiftLabel: "Comprar el regalo",
+      pushDateLabel: "Fecha del intercambio",
+      pushDenied: "Bloqueaste las notificaciones de esta página. Puedes permitirlas en los ajustes del navegador.",
+      pushAndroidHint: "Abre este link en Chrome para recibir recordatorios.",
+      pushFailed: "No se pudieron activar. Inténtalo de nuevo.",
+      pushSaveFailed: "No se pudo guardar. Inténtalo de nuevo.",
+      pushOnTitle: "Recordatorios activados",
+      pushOnBody: "Así se verán nuestros avisos.",
+      nWish: "La persona a la que le regalas actualizó su lista de deseos.",
+      nTree: "Tus adornos de hoy te esperan en el árbol.",
+      nGift7: "Falta una semana para el intercambio. ¿Ya tienes el regalo?",
+      nGift2: "Faltan 2 días para el intercambio y tu regalo aún no está bajo el árbol.",
+      nEve: "Mañana es el intercambio. No olvides el regalo.",
+      nDay: "Hoy es el intercambio.",
+      calGoogle: "Google Calendar",
+      calIcs: "Otro calendario (.ics)",
+      calBudget: (v) => "Presupuesto: " + v,
+      calLink: (u) => "Tu link: " + u,
       cardBack: "Volver a mi página",
       cardTitle: "Tu tarjeta",
       cardAlt: "Vista previa de tu tarjeta",
@@ -1123,10 +1167,9 @@
       cardTo: "Para: todos",
       cardGroupName: "Nombre del grupo",
       cardAnimated: "Animada",
-      cardRecording: (p) => `Grabando… ${p}%`,
+      cardRecording: (p) => `Preparando… ${p}%`,
       cardRecFail: "No se pudo grabar el video",
       cardOutTitleVid: "Tu video está listo",
-      cardOutHintVid: "Guárdalo y súbelo a tu historia. Vuelve a empezar sin cortes, así que también sirve en bucle.",
       cardSaveVid: "Guardar video",
       cardCount: (n) => (n === 0 ? ["", "¡HOY!", ""] : [n === 1 ? "FALTA" : "FALTAN", String(n), n === 1 ? "DÍA" : "DÍAS"]),
       cardTplWrap: "Envuelto",
@@ -1135,7 +1178,6 @@
       cardTplJojo: "Jo jo jo",
       cardTplStamp: "Matasellos",
       cardOutTitle: "Tu tarjeta está lista",
-      cardOutHint: "Guárdala y súbela a tu historia. En el teléfono también puedes mantener presionada la imagen.",
       cardSave: "Guardar imagen",
       cardClose: "Cerrar",
       cardFile: "amigo-secreto",
@@ -1322,7 +1364,6 @@
       shakeHint: "Shake it: drag side to side",
       shakeCard: "YOU GOT",
       reseal: "Close the box again",
-      noPeeking: "Make sure nobody's looking over your shoulder",
       youGive: "You got",
       hintFor: (r) => `Gift hint for ${r}`,
       budget: "Budget",
@@ -1340,8 +1381,8 @@
       wishLoading: "Loading…",
       wishLoadFailed: "Couldn't load the wishlist. Try reloading the page.",
       myWishTitle: "Your wishlist",
-      myWishHint: "Your Secret Santa will see this list. You can add links and change it anytime.",
-      myWishBudget: (b) => `Budget: ${b}. Pick ideas around that price.`,
+      myWishHint: "Your Secret Santa will see this list.",
+      myWishBudget: (b) => `Budget: ${b}`,
       wishItemPh: "An idea: a cookbook, wool socks…",
       wishLinkPh: "Link (optional): https://…",
       wishAdd: "Add an idea",
@@ -1458,6 +1499,30 @@
       joinFailed: "Couldn't join. Check your connection and try again.",
       treeOpen: "Go to the tree",
       cardOpen: "Make a card for your stories",
+      pushTitle: "Reminders",
+      pushHint: "We'll let you know when your giftee's wishlist changes, when to decorate the tree, and before the exchange. Names never show on your lock screen.",
+      pushEnable: "Turn on reminders",
+      pushOff: "Turn off reminders",
+      pushWishLabel: "Wishlist changes",
+      pushTreeLabel: "Decorate the tree (once a day)",
+      pushGiftLabel: "Buy the present",
+      pushDateLabel: "Exchange date",
+      pushDenied: "Notifications are blocked for this page. You can allow them in your browser settings.",
+      pushAndroidHint: "Open this link in Chrome to get reminders.",
+      pushFailed: "Couldn't turn them on. Try again.",
+      pushSaveFailed: "Couldn't save. Try again.",
+      pushOnTitle: "Reminders on",
+      pushOnBody: "This is how our reminders will look.",
+      nWish: "Your giftee updated their wishlist.",
+      nTree: "Today's decorations are waiting on the tree.",
+      nGift7: "One week to the exchange. Got the present yet?",
+      nGift2: "Two days to the exchange and your present isn't under the tree yet.",
+      nEve: "The exchange is tomorrow. Don't forget the present.",
+      nDay: "The exchange is today.",
+      calGoogle: "Google Calendar",
+      calIcs: "Other calendar (.ics)",
+      calBudget: (v) => "Budget: " + v,
+      calLink: (u) => "Your link: " + u,
       cardBack: "Back to my page",
       cardTitle: "Your card",
       cardAlt: "Preview of your card",
@@ -1477,10 +1542,9 @@
       cardTo: "To: everyone",
       cardGroupName: "Group name",
       cardAnimated: "Animated",
-      cardRecording: (p) => `Recording… ${p}%`,
+      cardRecording: (p) => `Preparing… ${p}%`,
       cardRecFail: "Couldn't record the video",
       cardOutTitleVid: "Your video is ready",
-      cardOutHintVid: "Save it and post it to your story. It starts over without a cut, so it works on loop too.",
       cardSaveVid: "Save video",
       cardCount: (n) => (n === 0 ? ["", "TODAY!", ""] : ["ONLY", String(n), n === 1 ? "DAY" : "DAYS"]),
       cardTplWrap: "Wrapped",
@@ -1489,7 +1553,6 @@
       cardTplJojo: "Ho ho ho",
       cardTplStamp: "Postmark",
       cardOutTitle: "Your card is ready",
-      cardOutHint: "Save it and post it to your story. On a phone you can also press and hold the image.",
       cardSave: "Save image",
       cardClose: "Close",
       cardFile: "secret-santa",
@@ -1871,6 +1934,230 @@
     render();
   }
 
+  function calTimes(v) {
+    const m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+    const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    const f = (x) => new Date(x).toISOString().replace(/[-:]/g, "").slice(0, 15);
+    return [f(ms), f(ms + 3 * 3600000)];
+  }
+  function calInfo(me, key) {
+    const d = me.details;
+    const lines = [];
+    if (d.budget) lines.push(t("calBudget", fmtBudget(d.budget)));
+    if (d.msg) lines.push(d.msg);
+    lines.push(t("calLink", personalUrl(key)));
+    return { summary: d.name || t("appName"), lines };
+  }
+  function googleCal(me, key) {
+    const [start, end] = calTimes(me.details.date);
+    const { summary, lines } = calInfo(me, key);
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + encodeURIComponent(summary)
+      + "&dates=" + start + "/" + end
+      + "&details=" + encodeURIComponent(lines.join("\n"))
+      + (me.tz ? "&ctz=" + encodeURIComponent(me.tz) : "");
+    window.open(url, "_blank", "noopener");
+  }
+  const icsEscape = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
+  function icsFold(line) {
+    const enc = new TextEncoder();
+    const out = [];
+    let cur = "", n = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (n + b > 75) {
+        out.push(cur);
+        cur = " ";
+        n = 1;
+      }
+      cur += ch;
+      n += b;
+    }
+    out.push(cur);
+    return out.join("\r\n");
+  }
+  async function icsText(me, key) {
+    const [start, end] = calTimes(me.details.date);
+    const { summary, lines } = calInfo(me, key);
+    const s = icsEscape(summary);
+    const rows = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//amigo-secreto//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:" + (await ridOf(key)) + "@amigo-secreto",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+      "DTSTART:" + start,
+      "DTEND:" + end,
+      "SUMMARY:" + s,
+      "DESCRIPTION:" + lines.map(icsEscape).join("\\n"),
+      "URL:" + personalUrl(key),
+      ...["-P1D", "-PT2H"].flatMap((tr) => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + s, "TRIGGER:" + tr, "END:VALARM"]),
+      "END:VEVENT", "END:VCALENDAR",
+    ];
+    return rows.map(icsFold).join("\r\n") + "\r\n";
+  }
+  async function downloadIcs(me, key) {
+    const url = URL.createObjectURL(new Blob([await icsText(me, key)], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "amigo-secreto.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function pushCard(key) {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const can = !ios && window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const androidHint = !ios && !can && /Android/i.test(ua);
+    const SWITCHES = { wish: "pushWish", tree: "pushTree", gift: "pushGift", date: "pushDate" };
+    let state = androidHint ? "hint" : "hidden";
+    let prefs = null, sub = null, syncedLang = null, busy = false, started = false, syncing = false, queued = false, noteKey = "";
+    let chain = Promise.resolve();
+    const run = (fn) => (chain = chain.then(fn, fn));
+    const texts = () => ({ app: t("appName"), wish: t("nWish"), tree: t("nTree"), gift7: t("nGift7"), gift2: t("nGift2"), eve: t("nEve"), day: t("nDay") });
+    const serverKey = () => {
+      const b = VAPID_PUBLIC.replace(/-/g, "+").replace(/_/g, "/");
+      return Uint8Array.from(atob(b + "===".slice((b.length + 3) % 4)), (c) => c.charCodeAt(0));
+    };
+
+    const resync = async () => {
+      syncing = true;
+      const l = lang;
+      let ok = false;
+      try {
+        const r = await api("push_sync", { person_key: key, endpoint: sub.endpoint, tz: browserTz(), texts: texts() });
+        if (r && r.on) { syncedLang = l; ok = true; }
+        else if (r && r.on === false) { state = "off"; prefs = null; }
+      } catch (e) {}
+      syncing = false;
+      if (state !== "on") paint();
+      else if (ok && syncedLang !== lang) resync();
+    };
+
+    const paint = () => {
+      $("myPush").classList.toggle("hidden", state === "hidden");
+      if (state === "hidden") return;
+      const on = state === "on";
+      $("pushHint").textContent = t(state === "hint" ? "pushAndroidHint" : "pushHint");
+      $("pushEnable").classList.toggle("hidden", state !== "off");
+      $("pushRows").classList.toggle("hidden", !on);
+      $("pushOff").classList.toggle("hidden", !on);
+      $("pushEnable").disabled = busy;
+      $("pushOff").disabled = busy;
+      for (const [k, id] of Object.entries(SWITCHES)) $(id).setAttribute("aria-checked", String(!!(prefs && prefs[k])));
+      $("pushNote").textContent = state === "denied" ? t("pushDenied") : noteKey ? t(noteKey) : "";
+      if (on && sub && syncedLang !== lang && !syncing) resync();
+    };
+
+    const start = async () => {
+      if (!can || started) return;
+      started = true;
+      const perm = Notification.permission;
+      if (perm === "denied") {
+        state = "denied";
+        return paint();
+      }
+      if (perm === "granted") {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const s = reg && await reg.pushManager.getSubscription();
+          if (s) {
+            const l = lang;
+            const r = await api("push_sync", { person_key: key, endpoint: s.endpoint, tz: browserTz(), texts: texts() });
+            if (r && r.on) {
+              sub = s;
+              prefs = r.prefs;
+              syncedLang = l;
+              state = "on";
+              return paint();
+            }
+          }
+        } catch (e) {}
+      }
+      state = "off";
+      paint();
+    };
+
+    const enable = async () => {
+      if (busy || state !== "off") return;
+      busy = true;
+      noteKey = "";
+      paint();
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          state = perm === "denied" ? "denied" : "off";
+          return;
+        }
+        await navigator.serviceWorker.register("sw.js");
+        const reg = await navigator.serviceWorker.ready;
+        const s = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey() }));
+        const l = lang;
+        const r = await run(() => api("push_subscribe", { person_key: key, sub: s.toJSON(), tz: browserTz(), texts: texts(), prefs: { wish: true, tree: true, gift: true, date: true } }));
+        if (!r || !r.ok) throw new Error((r && r.error) || "subscribe");
+        sub = s;
+        prefs = r.prefs;
+        syncedLang = l;
+        state = "on";
+        reg.showNotification(t("pushOnTitle"), { body: t("pushOnBody") }).catch(() => {});
+      } catch (e) {
+        state = "off";
+        noteKey = "pushFailed";
+      } finally {
+        busy = false;
+        paint();
+      }
+    };
+
+    const toggle = (k) => {
+      if (state !== "on" || !prefs || busy) return;
+      prefs = { ...prefs, [k]: !prefs[k] };
+      paint();
+      if (queued) return;
+      queued = true;
+      run(async () => {
+        queued = false;
+        if (state !== "on" || !sub) return;
+        const l = lang;
+        try {
+          const r = await api("push_subscribe", { person_key: key, sub: sub.toJSON(), tz: browserTz(), texts: texts(), prefs });
+          if (!r || !r.ok) throw new Error((r && r.error) || "subscribe");
+          syncedLang = l;
+          noteKey = "";
+        } catch (e) {
+          noteKey = "pushSaveFailed";
+        }
+        paint();
+      });
+    };
+
+    const off = () => {
+      if (busy || state !== "on") return;
+      busy = true;
+      noteKey = "";
+      paint();
+      run(async () => {
+        try {
+          const r = await api("push_unsubscribe", { person_key: key, endpoint: sub.endpoint });
+          if (!r || !r.ok) throw new Error((r && r.error) || "unsubscribe");
+          state = "off";
+          prefs = null;
+        } catch (e) {
+          noteKey = "pushSaveFailed";
+        }
+        busy = false;
+        paint();
+      });
+    };
+
+    $("pushEnable").addEventListener("click", enable);
+    $("pushOff").addEventListener("click", off);
+    for (const [k, id] of Object.entries(SWITCHES)) $(id).addEventListener("click", () => toggle(k));
+    return { start, paint };
+  }
+
   function showPersonal(key) {
     $("footerOwn").classList.remove("hidden");
     $("rvPendingNote").dataset.i18n = "notDrawnSame";
@@ -1883,6 +2170,8 @@
       $("rvEvent").textContent = me.details.name || t("partOfGeneric");
       mine.render();
       gift.paint();
+      push.paint();
+      $("rvCal").classList.toggle("hidden", !WHEN_RE.test(me.details.date || ""));
       const d = me.details;
       if (!me.drawn) {
         const info = $("rvInfo");
@@ -1913,8 +2202,11 @@
       render();
     };
 
+    const push = pushCard(key);
     $("rvTreeBtn").addEventListener("click", () => { location.hash = "u=" + key + "&v=tree"; });
     $("rvCardBtn").addEventListener("click", () => { location.hash = "u=" + key + "&v=card"; });
+    $("calGoogle").addEventListener("click", () => { if (me && WHEN_RE.test(me.details.date || "")) googleCal(me, key); });
+    $("calIcs").addEventListener("click", () => { if (me && WHEN_RE.test(me.details.date || "")) downloadIcs(me, key).catch(() => {}); });
     $("rvReseal").addEventListener("click", () => {
       reset();
       window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
@@ -1978,6 +2270,7 @@
         lang = pickLang(r.lang);
         applyStatic();
         mine = wishEditor(key, r.details.budget);
+        push.start();
       }
       if ($("revealView").classList.contains("hidden")) showView("revealView");
       rerender = render;
@@ -6051,7 +6344,7 @@
       const types = ["video/mp4;codecs=avc1.42E028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
       return types.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
     })();
-    let codec = null;
+    let codec = null, pre = null, preT = 0;
     $("cdAnimRow").classList.toggle("hidden", !vidType);
     (async () => {
       if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return;
@@ -6059,7 +6352,9 @@
         const cfg = { codec: name, width: kit.W, height: kit.H, bitrate: 8e6, framerate: kit.FPS, avc: { format: "avc" } };
         try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { codec = cfg; break; } } catch (e) {}
       }
-      if (codec) $("cdAnimRow").classList.remove("hidden");
+      if (!codec) return;
+      $("cdAnimRow").classList.remove("hidden");
+      schedule();
     })();
 
     const headCount = () => (me && me.drawn ? 4 : 3);
@@ -6104,6 +6399,20 @@
       if (!raf) raf = requestAnimationFrame(paint);
       clearTimeout(thumbT);
       thumbT = setTimeout(paintThumbs, 60);
+      if (pre && !pre.job.btn) { pre.job.stop = true; pre = null; }
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(preT);
+      preT = pick.animated && codec ? setTimeout(prepare, 1000) : 0;
+    }
+    function prepare() {
+      preT = 0;
+      if (!me || !pick.animated || !codec || busy || pre || (vid && vidVer === ver)) return;
+      const at = ver, entry = { job: makeJob() };
+      entry.promise = record(entry.job, false).then((file) => { if (at === ver) { vid = file; vidVer = at; } return file; });
+      entry.promise.catch(() => {}).finally(() => { if (pre === entry) pre = null; });
+      pre = entry;
     }
     const press = (box, attr, v) => box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === String(v))));
 
@@ -6187,16 +6496,23 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new File([bytes], t("cardFile") + ".png", { type: "image/png" });
     }
-    function record(btn) {
+    function makeJob(btn) {
       const c = document.createElement("canvas"), top = kit.layers(kit.W, kit.H);
       c.width = kit.W;
       c.height = kit.H;
-      const x = c.getContext("2d"), job = { btn, c, x, top, paper: pick.paper, n: Math.round(kit.LOOP * kit.FPS / 1000) };
       kit.layer(top, 1, texts(), pick);
-      if (!codec) return live(job);
-      return encode(job).catch((e) => (vidType ? live(job) : Promise.reject(e)));
+      return { btn: btn || null, c, x: c.getContext("2d"), top, paper: pick.paper, n: Math.round(kit.LOOP * kit.FPS / 1000), p: 0, stop: false };
     }
-    async function encode({ btn, c, x, top, paper, n }) {
+    function progress(job, p) {
+      job.p = p;
+      if (job.btn) job.btn.textContent = t("cardRecording", p);
+    }
+    function record(job, allowLive) {
+      if (!codec) return live(job);
+      return encode(job).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : live(job)));
+    }
+    async function encode(job) {
+      const { c, x, top, paper, n } = job;
       const step = 1e6 / kit.FPS, samples = [];
       let avcc = null, failure = null;
       const enc = new VideoEncoder({
@@ -6213,11 +6529,12 @@
         enc.configure(codec);
         for (let i = 0; i < n; i++) {
           if (failure) throw failure;
+          if (job.stop) throw new Error("stop");
           kit.frame(x, 1, paper, top, i / n);
           const f = new VideoFrame(c, { timestamp: Math.round(i * step), duration: Math.round(step) });
           enc.encode(f, { keyFrame: i % (kit.FPS * 2) === 0 });
           f.close();
-          btn.textContent = t("cardRecording", Math.round(i / n * 100));
+          progress(job, Math.round(i / n * 100));
           while (enc.encodeQueueSize > 2 && !failure) await new Promise((r) => setTimeout(r, 4));
           if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
         }
@@ -6228,7 +6545,8 @@
       if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
       return new File(mp4File(samples, avcc, kit.W, kit.H, kit.FPS), t("cardFile") + ".mp4", { type: "video/mp4" });
     }
-    function live({ btn, c, x, top, paper, n }) {
+    function live(job) {
+      const { c, x, top, paper, n } = job;
       return new Promise((res, rej) => {
         kit.frame(x, 1, paper, top, 0);
         const stream = c.captureStream(kit.FPS), chunks = [];
@@ -6255,7 +6573,7 @@
           if (i !== last) {
             last = i;
             kit.frame(x, 1, paper, top, i / n);
-            btn.textContent = t("cardRecording", Math.round(i / n * 100));
+            progress(job, Math.round(i / n * 100));
           }
           requestAnimationFrame(tick);
         }
@@ -6269,7 +6587,13 @@
       cancelAnimationFrame(anim);
       anim = 0;
       $("cdShare").disabled = $("cdSave").disabled = true;
-      record(btn).then((file) => {
+      let made;
+      if (pre) {
+        pre.job.btn = btn;
+        progress(pre.job, pre.job.p);
+        made = pre.promise.catch(() => record(makeJob(btn), true));
+      } else made = record(makeJob(btn), true);
+      made.then((file) => {
         if (at === ver) { vid = file; vidVer = at; }
         fallback(file, btn);
       }, () => toast(t("cardRecFail"))).finally(() => {
@@ -6277,6 +6601,7 @@
         $("cdShare").disabled = $("cdSave").disabled = false;
         btn.textContent = t(btn.dataset.i18n);
         if (pick.animated && !anim) anim = requestAnimationFrame(spin);
+        schedule();
       });
     }
     function canShare(file) {
@@ -6326,7 +6651,6 @@
         img.alt = t("cardAlt");
       }
       $("cdOutTitle").textContent = t(moving ? "cardOutTitleVid" : "cardOutTitle");
-      $("cdOutHint").textContent = t(moving ? "cardOutHintVid" : "cardOutHint");
       $("cdOutSave").textContent = t(moving ? "cardSaveVid" : "cardSave");
       $("cdOutShare").classList.toggle("hidden", !canShare(file));
       $("cdOutSave").href = outUrl;
