@@ -1372,7 +1372,7 @@ begin
   insert into public.push_queue (endpoint, p256dh, auth, topic, payload)
   select s.endpoint, s.p256dh, s.auth, 'wish' || gv.seq,
     jsonb_build_object(
-      'title', coalesce(nullif(g.name, ''), s.texts->>'app'),
+      'title', coalesce(nullif(g.name, ''), s.texts->>'app') || ' 🎁',
       'body', s.texts->>'wish',
       'url', '#u=' || gv.key,
       'tag', 'wish-' || gv.seq)
@@ -1431,7 +1431,7 @@ begin
   insert into public.push_queue (endpoint, p256dh, auth, topic, payload)
   select cand.endpoint, cand.p256dh, cand.auth, cand.kind || cand.pseq,
     jsonb_build_object(
-      'title', coalesce(nullif(cand.gname, ''), cand.texts->>'app'),
+      'title', coalesce(nullif(cand.gname, ''), cand.texts->>'app') || ' 🎁',
       'body', cand.texts->>cand.kind,
       'url', '#u=' || cand.pkey || case when cand.kind in ('tree', 'gift7', 'gift2') then '&v=tree' else '' end,
       'tag', cand.kind || '-' || cand.pseq)

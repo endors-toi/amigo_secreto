@@ -218,6 +218,7 @@
   [data-ico="check"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E"); }
   [data-ico="open"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8 7h9v9'/%3E%3C/svg%3E"); }
   [data-ico="key"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='4.5'/%3E%3Cpath d='M10.8 12.2L20 3M16 7l3 3M18.5 4.5l2 2'/%3E%3C/svg%3E"); }
+  [data-ico="list"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6h11M9.5 12h11M9.5 18h11'/%3E%3Cpath d='M4 5.5l1.2 1.2L7 4.5M4 11.5l1.2 1.2L7 10.5M4 17.5l1.2 1.2L7 16.5'/%3E%3C/svg%3E"); }
   [data-ico="bell"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z'/%3E%3Cpath d='M10 21.2h4M12 2.5V5'/%3E%3C/svg%3E"); }
   [data-ico="calendar"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
 
@@ -389,8 +390,20 @@
   .stage.shake.nogl:not(.open) .namecard { display: none; }
   #rvClosed .big { margin-top: 12px; }
   #rvOpen .hint { text-align: center; margin: 16px 0 14px; }
-  #rvTreeBtn, #rvCardBtn, #rvCal { margin-top: 12px; }
-  #myWish { margin-top: 16px; }
+  #rvTreeBtn, #rvCardBtn { margin-top: 12px; }
+  button.card-btn { color: var(--ink); background: var(--sun); }
+  button.wish-btn { color: var(--ink); background: var(--leaf); }
+  button.fold { margin-top: 12px; }
+  button.fold::after {
+    content: ""; flex: none; width: 16px; height: 16px; background: currentColor; transition: transform .2s;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  button.fold[aria-expanded="true"]::after { transform: rotate(180deg); }
+  .card.fold-panel { margin: 10px 0 0; }
+  #rvCal .label { margin: 0 0 10px; }
+  #pushPart:not(.hidden) ~ #rvCal { margin-top: 18px; padding-top: 16px; border-top: 2.5px dashed var(--ink); }
+  @media (prefers-reduced-motion: reduce) { button.fold::after { transition: none; } }
 
   .cd-preview { display: grid; grid-template-columns: minmax(0, max-content) 62px; justify-content: center; align-items: start; gap: 8px; margin: 6px 0 16px; }
   #cdCanvas {
@@ -784,14 +797,10 @@
         <button type="button" class="big ghost" id="rvReseal" data-i18n="reseal"></button>
       </div>
       <button type="button" class="big tree-btn hidden" id="rvTreeBtn" data-ico="tree" data-i18n="treeOpen"></button>
-      <button type="button" class="big ghost hidden" id="rvCardBtn" data-ico="card" data-i18n="cardOpen"></button>
-      <div class="actions hidden" id="rvCal">
-        <button type="button" class="small ghost" id="calGoogle" data-ico="calendar" data-i18n="calGoogle"></button>
-        <button type="button" class="small ghost" id="calIcs" data-ico="calendar" data-i18n="calIcs"></button>
-      </div>
+      <button type="button" class="big card-btn hidden" id="rvCardBtn" data-ico="card" data-i18n="cardOpen"></button>
     </div>
-    <div class="card hidden" id="myWish">
-      <h2 data-i18n="myWishTitle"></h2>
+    <button type="button" class="big fold wish-btn hidden" id="myWishBtn" data-ico="list" aria-expanded="false" aria-controls="myWish" data-i18n="myWishTitle"></button>
+    <div class="card fold-panel hidden" id="myWish">
       <p class="hint" data-i18n="myWishHint"></p>
       <div class="notice hidden" id="myWishBudget"></div>
       <ul class="wishes" id="myWishList"></ul>
@@ -801,8 +810,9 @@
         <span class="status" id="wishStatus" role="status"></span>
       </div>
     </div>
-    <div class="card hidden" id="myPush">
-      <h2 data-ico="bell" data-i18n="pushTitle"></h2>
+    <button type="button" class="big ghost fold hidden" id="myPushBtn" data-ico="bell" aria-expanded="false" aria-controls="myPush" data-i18n="pushTitle"></button>
+    <div class="card fold-panel hidden" id="myPush">
+      <div class="hidden" id="pushPart">
       <p class="hint" id="pushHint"></p>
       <button type="button" class="hidden" id="pushEnable" data-ico="bell" data-i18n="pushEnable"></button>
       <div class="hidden" id="pushRows">
@@ -813,6 +823,14 @@
       </div>
       <button type="button" class="small ghost hidden" id="pushOff" data-i18n="pushOff"></button>
       <p class="status" id="pushNote" role="status"></p>
+      </div>
+      <div class="hidden" id="rvCal">
+        <h3 class="label" data-i18n="calTitle"></h3>
+        <div class="actions">
+          <button type="button" class="small ghost" id="calGoogle" data-ico="calendar" data-i18n="calGoogle"></button>
+          <button type="button" class="small ghost" id="calIcs" data-ico="calendar" data-i18n="calIcs"></button>
+        </div>
+      </div>
     </div>
     <div class="card reveal hidden" id="rvError">
       <h2 data-i18n="badLinkTitle"></h2>
@@ -1136,14 +1154,16 @@
       pushAndroidHint: "Abre este link en Chrome para recibir recordatorios.",
       pushFailed: "No se pudieron activar. Inténtalo de nuevo.",
       pushSaveFailed: "No se pudo guardar. Inténtalo de nuevo.",
-      pushOnTitle: "Recordatorios activados",
-      pushOnBody: "Así se verán nuestros avisos.",
+      pushOnTitle: "¡Recordatorios activados! 🎁",
+      pushOnBody: (a) => `Así se verán los recordatorios de ${a}.`,
       nWish: "La persona a la que le regalas actualizó su lista de deseos.",
-      nTree: "Tus adornos de hoy te esperan en el árbol.",
+      nTree: "¡Hora de decorar! Tus adornos de hoy te esperan en el árbol.",
       nGift7: "Falta una semana para el intercambio. ¿Ya tienes el regalo?",
-      nGift2: "Faltan 2 días para el intercambio y tu regalo aún no está bajo el árbol.",
-      nEve: "Mañana es el intercambio. No olvides el regalo.",
-      nDay: "Hoy es el intercambio.",
+      nGift2: "¡Quedan 2 días para el intercambio! Envuelve tu regalo y déjalo bajo el árbol.",
+      nEve: "¡Mañana es el gran día! Que no se te olvide el regalo.",
+      nDay: "¡Llegó el día del intercambio! Que lo disfrutes.",
+      pushGoogleOff: "Tu navegador no permite usar los servicios de Google para las notificaciones push.",
+      calTitle: "Agregar al calendario",
       calGoogle: "Google Calendar",
       calIcs: "Otro calendario (.ics)",
       calBudget: (v) => "Presupuesto: " + v,
@@ -1511,14 +1531,16 @@
       pushAndroidHint: "Open this link in Chrome to get reminders.",
       pushFailed: "Couldn't turn them on. Try again.",
       pushSaveFailed: "Couldn't save. Try again.",
-      pushOnTitle: "Reminders on",
-      pushOnBody: "This is how our reminders will look.",
+      pushOnTitle: "Reminders on! 🎁",
+      pushOnBody: (a) => `This is how ${a} reminders will look.`,
       nWish: "Your giftee updated their wishlist.",
-      nTree: "Today's decorations are waiting on the tree.",
+      nTree: "Time to decorate! Today's decorations are waiting for you on the tree.",
       nGift7: "One week to the exchange. Got the present yet?",
-      nGift2: "Two days to the exchange and your present isn't under the tree yet.",
-      nEve: "The exchange is tomorrow. Don't forget the present.",
-      nDay: "The exchange is today.",
+      nGift2: "Just 2 days to the exchange! Wrap your present and leave it under the tree.",
+      nEve: "Tomorrow's the big day! Don't forget the present.",
+      nDay: "It's exchange day! Enjoy it.",
+      pushGoogleOff: "Your browser does not allow using Google services for push messaging.",
+      calTitle: "Add to calendar",
       calGoogle: "Google Calendar",
       calIcs: "Other calendar (.ics)",
       calBudget: (v) => "Budget: " + v,
@@ -2036,8 +2058,11 @@
       else if (ok && syncedLang !== lang) resync();
     };
 
+    let calOk = false;
     const paint = () => {
-      $("myPush").classList.toggle("hidden", state === "hidden");
+      pushFold.set(state !== "hidden" || calOk);
+      $("rvCal").classList.toggle("hidden", !calOk);
+      $("pushPart").classList.toggle("hidden", state === "hidden");
       if (state === "hidden") return;
       const on = state === "on";
       $("pushHint").textContent = t(state === "hint" ? "pushAndroidHint" : "pushHint");
@@ -2093,7 +2118,10 @@
         }
         await navigator.serviceWorker.register("sw.js");
         const reg = await navigator.serviceWorker.ready;
-        const s = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey() }));
+        const s = (await reg.pushManager.getSubscription()) || (await Promise.race([
+          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey() }),
+          new Promise((_, fail) => setTimeout(() => fail(new Error("timeout")), 30000)),
+        ]));
         const l = lang;
         const r = await run(() => api("push_subscribe", { person_key: key, sub: s.toJSON(), tz: browserTz(), texts: texts(), prefs: { wish: true, tree: true, gift: true, date: true } }));
         if (!r || !r.ok) throw new Error((r && r.error) || "subscribe");
@@ -2101,10 +2129,10 @@
         prefs = r.prefs;
         syncedLang = l;
         state = "on";
-        reg.showNotification(t("pushOnTitle"), { body: t("pushOnBody") }).catch(() => {});
+        reg.showNotification(t("pushOnTitle"), { body: t("pushOnBody", t("appName")) }).catch(() => {});
       } catch (e) {
         state = "off";
-        noteKey = "pushFailed";
+        noteKey = navigator.brave && e && e.name === "AbortError" && /push service error/i.test(e.message) ? "pushGoogleOff" : "pushFailed";
       } finally {
         busy = false;
         paint();
@@ -2155,7 +2183,7 @@
     $("pushEnable").addEventListener("click", enable);
     $("pushOff").addEventListener("click", off);
     for (const [k, id] of Object.entries(SWITCHES)) $(id).addEventListener("click", () => toggle(k));
-    return { start, paint };
+    return { start, paint, cal(v) { calOk = v; paint(); } };
   }
 
   function showPersonal(key) {
@@ -2170,8 +2198,7 @@
       $("rvEvent").textContent = me.details.name || t("partOfGeneric");
       mine.render();
       gift.paint();
-      push.paint();
-      $("rvCal").classList.toggle("hidden", !WHEN_RE.test(me.details.date || ""));
+      push.cal(WHEN_RE.test(me.details.date || ""));
       const d = me.details;
       if (!me.drawn) {
         const info = $("rvInfo");
@@ -2392,6 +2419,20 @@
     load();
   }
 
+  function fold(btnId, panelId) {
+    const btn = $(btnId), panel = $(panelId);
+    let avail = false, open = false;
+    const paint = () => {
+      btn.classList.toggle("hidden", !avail);
+      panel.classList.toggle("hidden", !avail || !open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", () => { open = !open; paint(); });
+    return { set(v) { if (avail !== v) { avail = v; paint(); } } };
+  }
+  const wishFold = fold("myWishBtn", "myWish");
+  const pushFold = fold("myPushBtn", "myPush");
+
   function wishEditor(key, budget) {
     const list = $("myWishList"), saveBtn = $("wishSaveBtn"), addBtn = $("wishAddBtn");
     let status = "", loaded = false, shown = false;
@@ -2474,7 +2515,7 @@
       show() {
         if (shown) return;
         shown = true;
-        $("myWish").classList.remove("hidden");
+        wishFold.set(true);
         load();
       },
       busy() {
