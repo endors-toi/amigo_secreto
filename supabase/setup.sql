@@ -134,8 +134,8 @@ alter table public.decorations add column if not exists rot real not null defaul
 create table if not exists public.presents (
   person_id uuid primary key references public.people on delete cascade,
   game_id uuid not null references public.games on delete cascade,
-  paper smallint not null check (paper between 0 and 44),
-  ribbon smallint not null check (ribbon between 0 and 6),
+  paper smallint not null check (paper between 0 and 199),
+  ribbon smallint not null check (ribbon between 0 and 49),
   created_at timestamptz not null default now()
 );
 
@@ -145,9 +145,9 @@ alter table public.presents add column if not exists ry real;
 alter table public.presents add column if not exists moved_at timestamptz;
 alter table public.presents add column if not exists neg boolean not null default false;
 alter table public.presents drop constraint if exists presents_paper_check;
-alter table public.presents add constraint presents_paper_check check (paper between 0 and 44);
+alter table public.presents add constraint presents_paper_check check (paper between 0 and 199);
 alter table public.presents drop constraint if exists presents_ribbon_check;
-alter table public.presents add constraint presents_ribbon_check check (ribbon between 0 and 6);
+alter table public.presents add constraint presents_ribbon_check check (ribbon between 0 and 49);
 
 alter table public.decorations enable row level security;
 alter table public.presents enable row level security;
@@ -902,14 +902,7 @@ declare
   gm public.games;
   today date;
 begin
-  if hang_decoration.kind is null or hang_decoration.kind not in (
-    'red', 'gold', 'blue', 'green', 'pink', 'purple', 'stripe', 'dots', 'light',
-    'star', 'bell', 'cane', 'flake', 'heart', 'gift', 'candy', 'lollipop', 'gem',
-    'drop', 'icicle', 'snowman', 'ginger', 'cookie', 'donut', 'stocking', 'mitten', 'bow',
-    'holly', 'pinecone', 'acorn', 'mushroom', 'moon', 'pickle', 'fir', 'bird',
-    'crew', 'triforce', 'mallow', 'caco', 'joker', 'creeper', 'helmet', 'fungus', 'eye',
-    'chip', 'isaac', 'badge', 'feather', 'lazy'
-  ) then
+  if hang_decoration.kind is null or hang_decoration.kind !~ '^[a-z]{2,16}$' then
     raise exception 'invalid kind';
   end if;
   if hang_decoration.rot is null or abs(hang_decoration.rot) > 7 then
@@ -1027,8 +1020,8 @@ declare
   gid uuid;
   gm public.games;
 begin
-  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 44
-    or leave_present.ribbon is null or leave_present.ribbon < 0 or leave_present.ribbon > 6 then
+  if leave_present.paper is null or leave_present.paper < 0 or leave_present.paper > 199
+    or leave_present.ribbon is null or leave_present.ribbon < 0 or leave_present.ribbon > 49 then
     raise exception 'invalid wrap';
   end if;
   if (leave_present.x is null) <> (leave_present.z is null)
@@ -1097,8 +1090,8 @@ declare
   gid uuid;
   gm public.games;
 begin
-  if rewrap_present.paper is null or rewrap_present.paper < 0 or rewrap_present.paper > 44
-    or rewrap_present.ribbon is null or rewrap_present.ribbon < 0 or rewrap_present.ribbon > 6 then
+  if rewrap_present.paper is null or rewrap_present.paper < 0 or rewrap_present.paper > 199
+    or rewrap_present.ribbon is null or rewrap_present.ribbon < 0 or rewrap_present.ribbon > 49 then
     raise exception 'invalid wrap';
   end if;
   select p.id, p.game_id into pid, gid from public.people p where p.key = rewrap_present.person_key;

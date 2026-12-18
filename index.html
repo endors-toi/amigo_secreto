@@ -6,7 +6,13 @@
 <title>Amigo Secreto</title>
 <meta name="description" content="Sortea el amigo secreto en segundos y envíale a cada uno su link privado. Sin cuentas, sin apps. / Draw Secret Santa names in seconds and send everyone a private link.">
 <meta property="og:title" content="Amigo Secreto · Secret Santa">
-<meta property="og:description" content="Te invitaron a un amigo secreto. Abre tu link privado para ver a quién le regalas.">
+<meta property="og:description" content="Sortea el amigo secreto y envíale a cada uno su link privado. Sin cuentas, sin apps.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://endors-toi.github.io/amigo_secreto/assets/og-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Amigo Secreto">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g stroke='%23141414' stroke-width='6' stroke-linejoin='round'><rect x='12' y='40' width='76' height='54' rx='4' fill='%23ff5a3c'/><rect x='6' y='26' width='88' height='18' rx='4' fill='%23ff5a3c'/><rect x='43' y='26' width='14' height='68' fill='%2300b2a9'/><path d='M50 26C44 10 22 8 24 21c1 6 16 6 26 5zM50 26c6-16 28-18 26-5-1 6-16 6-26 5z' fill='%2300b2a9'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2502,6 +2508,8 @@
       try { r = await api("get_join", { join_key: joinKey }); }
       catch (e) { return showStatus("offlineTitle", "offlineHint", load, false); }
       if (!r || r.error) return showStatus("notFoundJoinTitle", "notFoundJoinHint", null, false);
+      const here = joinedHere(joinKey);
+      if (r.closed && here.length === 1) return location.replace("#u=" + here[0].key);
       ev = r;
       lang = pickLang(r.lang);
       applyStatic();
@@ -2646,10 +2654,12 @@
     writeJson(GAMES_KEY, myGames().filter((g) => g.k !== k));
   }
 
-  const pageUrl = () => location.origin + location.pathname;
-  const orgUrl = (k) => `${pageUrl()}#o=${k}`;
-  const groupUrl = (k) => `${pageUrl()}#j=${k}`;
-  const personalUrl = (k) => `${pageUrl()}#u=${k}`;
+  const linkUrl = (kind, k) => location.protocol === "file:"
+    ? `${location.origin}${location.pathname}#${kind}=${k}`
+    : `${location.origin}${location.pathname.replace(/[^/]*$/, "")}${lang}/${kind}/#${k}`;
+  const orgUrl = (k) => linkUrl("o", k);
+  const groupUrl = (k) => linkUrl("j", k);
+  const personalUrl = (k) => linkUrl("u", k);
 
   function showView(id) {
     for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView", "demoView", "cardView"]) $(v).classList.toggle("hidden", v !== id);
@@ -3676,7 +3686,7 @@
   }
   const swatches = {};
   function swatch(i, neg) {
-    const key = i + (neg ? "n" : ""), p = PAPERS[i];
+    const key = i + (neg ? "n" : ""), p = PAPERS[i] || PAPERS[0];
     if (swatches[key]) return swatches[key];
     const c = paperCanvas(p.pattern, p.paper, p.ink, 128), url = (neg ? negCanvas(c) : c).toDataURL();
     if (p.pattern !== "crest" || logo()) swatches[key] = url;
@@ -4457,7 +4467,7 @@
   function paperMat(i, neg) {
     const k = giftKit(), key = i + (neg ? "n" : "");
     if (!k.paper[key]) {
-      const p = PAPERS[i], S = p.pattern === "crest" ? 512 : 256, c = paperCanvas(p.pattern, p.paper, p.ink, S);
+      const p = PAPERS[i] || PAPERS[0], S = p.pattern === "crest" ? 512 : 256, c = paperCanvas(p.pattern, p.paper, p.ink, S);
       const tex = new THREE.CanvasTexture(neg ? negCanvas(c) : c);
       if (p.pattern === "crest" && !logo()) logoWait.push(() => { const c2 = paperCanvas(p.pattern, p.paper, p.ink, S); tex.image = neg ? negCanvas(c2) : c2; tex.needsUpdate = true; });
       tex.anisotropy = 4;
@@ -4470,7 +4480,8 @@
   function ribbonMat(i, neg) {
     const k = giftKit(), key = i + (neg ? "n" : "");
     if (!k.ribbon[key]) {
-      k.ribbon[key] = new THREE.MeshToonMaterial({ color: neg ? invHex(RIBBONS[i]) : RIBBONS[i] });
+      const c = RIBBONS[i] || RIBBONS[0];
+      k.ribbon[key] = new THREE.MeshToonMaterial({ color: neg ? invHex(c) : c });
       KEEP.add(k.ribbon[key]);
     }
     return k.ribbon[key];
@@ -4989,7 +5000,7 @@
       const m = new THREE.Matrix4().makeTranslation(ct.x, ct.y, ct.z).multiply(new THREE.Matrix4().makeScale(...s)).multiply(new THREE.Matrix4().makeTranslation(-ct.x, -ct.y, -ct.z));
       return [pt.g, ol, o.clone().multiply(m)];
     };
-    const out = {};
+    const out = Object.create(null);
     ORN_IDS.forEach((id) => {
       const parts = defs[id];
       const list = parts.map((pt) => [pt.g, pt.m, pt.o || new THREE.Matrix4()]).concat(parts.map(edgeOf).filter(Boolean));
@@ -5011,7 +5022,7 @@
   let THUMBS = null;
   function ornThumbs(kinds) {
     if (THUMBS) return THUMBS;
-    const r = ensureR(), ts = new THREE.Scene(), out = {};
+    const r = ensureR(), ts = new THREE.Scene(), out = Object.create(null);
     ts.add(new THREE.HemisphereLight("#ffffff", "#9fc3e6", .5), new THREE.AmbientLight("#ffffff", .2));
     const dl = new THREE.DirectionalLight("#ffffff", .55);
     dl.position.set(1, 2, 3);
