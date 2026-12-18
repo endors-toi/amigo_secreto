@@ -367,6 +367,7 @@
   .meter { position: absolute; z-index: 2; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 8px; transition: opacity .3s; pointer-events: none; }
   .meter i { width: 18px; height: 18px; border-radius: 6px; border: 3px solid var(--ink); background: #fff; transition: background .15s, transform .2s; }
   .meter i.on { background: var(--tom); transform: scale(1.15) rotate(8deg); }
+  .meter i.on:nth-child(even) { background: var(--teal); }
   .shake-hint { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 12px; margin: 0; text-align: center; transition: opacity .3s; pointer-events: none; }
   .shake-hint span { display: inline-block; background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font: 800 15px/1.3 var(--body); }
   .stage.shake:not(.live) .meter, .stage.shake:not(.live) .shake-hint, .stage.open .meter, .stage.open .shake-hint { opacity: 0; }
@@ -2038,7 +2039,7 @@
       $("rvReseal").addEventListener("click", () => {
         opened = false;
         $("rvOpen").classList.add("hidden");
-        gift.arm(data.r);
+        gift.reseal(data.r);
         window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
       });
     } else {
@@ -2309,14 +2310,14 @@
       addEventDetails(det, d.budget, d.date, d.msg);
     };
 
-    const reset = () => {
+    const reset = (reseal) => {
       opened = false;
       theirs = null;
       const ready = me.drawn && !!me.recipient;
       $("rvOpen").classList.add("hidden");
       $("rvShake").classList.toggle("hidden", !ready);
       $("rvPending").classList.toggle("hidden", me.drawn);
-      if (ready) gift.arm(me.recipient.name);
+      if (ready) (reseal ? gift.reseal : gift.arm)(me.recipient.name);
       else gift.disarm();
       mine.show();
       render();
@@ -2328,7 +2329,7 @@
     $("calGoogle").addEventListener("click", () => { if (me && WHEN_RE.test(me.details.date || "")) googleCal(me, key); });
     $("calIcs").addEventListener("click", () => { if (me && WHEN_RE.test(me.details.date || "")) downloadIcs(me, key).catch(() => {}); });
     $("rvReseal").addEventListener("click", () => {
-      reset();
+      reset(true);
       window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
     });
     const gift = giftStage(() => {
@@ -3984,7 +3985,17 @@
       lidM.material = pm;
       ribs.forEach((m) => { m.material = rm; });
     };
-    return { g, o, lid, ly, bow, dress };
+    let flat = false, btok = 0;
+    const bowOn = (v) => {
+      if (flat === !v) return;
+      flat = !v;
+      const tok = ++btok, s0 = bow.scale.clone(), s1 = flat ? new THREE.Vector3(1.3, .06, 1.3) : new THREE.Vector3(1, 1, 1);
+      if (REDUCED) { bow.scale.copy(s1); return; }
+      const step = (e) => { if (tok === btok) bow.scale.lerpVectors(s0, s1, e); };
+      if (flat) tween(.2, step, EASE.out);
+      else tween(1, step, EASE.elastic, .3);
+    };
+    return { g, o, lid, ly, bow, dress, bowOn };
   }
   function cardTex(name) {
     const cv = document.createElement("canvas");
@@ -4079,7 +4090,7 @@
     const fixBows = () => {
       boxes.forEach((b) => {
         const p = b.slot;
-        b.bow.visible = !boxes.some((o) => o !== b && o.slot.y > p.y + .3 && Math.abs(o.slot.x - p.x) < .85);
+        b.bowOn(!boxes.some((o) => o !== b && o.landed && o.slot.y > p.y + .3 && Math.abs(o.slot.x - p.x) < .85));
       });
     };
     const fit = (now) => {
@@ -4098,16 +4109,18 @@
     const settle = (b, to, how, delay) => {
       const tok = b.tok = (b.tok || 0) + 1;
       b.slot = to;
-      if (how === "snap") { b.g.position.set(to.x, to.y, to.z); return Promise.resolve(); }
+      b.landed = false;
+      const land = () => { if (b.tok !== tok) return; b.landed = true; fixBows(); };
+      if (how === "snap") { b.g.position.set(to.x, to.y, to.z); b.landed = true; return Promise.resolve(); }
       if (how === "drop") {
         b.g.position.set(to.x, to.y + 4.6, to.z);
         const y0 = b.g.position.y;
-        return tween(.9, (e) => { if (b.tok === tok) b.g.position.y = y0 + (to.y - y0) * e; }, EASE.bounce, delay);
+        return tween(.9, (e) => { if (b.tok === tok) b.g.position.y = y0 + (to.y - y0) * e; }, EASE.bounce, delay).then(land);
       }
       const p0 = b.g.position.clone(), p1 = new THREE.Vector3(to.x, to.y, to.z);
-      if (p0.distanceToSquared(p1) < 1e-6) return Promise.resolve();
+      if (p0.distanceToSquared(p1) < 1e-6) { b.landed = true; return Promise.resolve(); }
       const arc = Math.max(.35, Math.abs(p1.y - p0.y) * .5 + .35);
-      return tween(.6, (e) => { if (b.tok !== tok) return; b.g.position.lerpVectors(p0, p1, e); b.g.position.y += Math.sin(e * Math.PI) * arc; }, EASE.inOut, delay);
+      return tween(.6, (e) => { if (b.tok !== tok) return; b.g.position.lerpVectors(p0, p1, e); b.g.position.y += Math.sin(e * Math.PI) * arc; }, EASE.inOut, delay).then(land);
     };
     const relayoutNow = (drops) => {
       const pos = pyramid(boxes.length);
@@ -4119,7 +4132,6 @@
       fixBows();
       return Promise.all(done);
     };
-    const relayout = (drops) => { relayoutNow(drops).then(fixBows); };
     const add = () => {
       const i = boxes.length, look = PILE_LOOK[i];
       const b = makeToy(i % TOY.length, { w: look.w, d: look.d, pairs: 1 });
@@ -4144,7 +4156,7 @@
       let k = 0;
       while (boxes.length > n) remove();
       while (boxes.length < n) drops.set(add(), (first ? .15 : .25) + k++ * .12);
-      relayout(drops);
+      relayoutNow(drops);
       fit(first);
       first = false;
     };
@@ -4175,10 +4187,10 @@
         b.slot = s;
         boxes[ia] = b;
         boxes[ib] = a;
+        fixBows();
       }
       const turns = boxes.map((b) => { const r0 = b.g.rotation.y, r1 = b.look.ry + Math.round((r0 - b.look.ry) / (Math.PI * 2)) * Math.PI * 2; return [b, r0, r1]; });
       await Promise.all([relayoutNow(), tween(.5, (e) => turns.forEach(([b, r0, r1]) => { b.g.rotation.y = r0 + (r1 - r0) * e; }), EASE.inOut)]);
-      fixBows();
       await Promise.all(boxes.map((p, i) => hop(p.g, .4, .45, i * .05)));
       fit(false);
       shuffling = false;
@@ -4204,6 +4216,7 @@
     const pivot = new THREE.Group();
     s.add(pivot);
     const pr = makeToy(0, { w: 1.3, h: .95, d: 1.3, lid: .28, rw: .17, tube: .045, ol: .028, open: true });
+    pr.dress(paperMat(PAPER_ORDER[Math.floor(Math.random() * PAPER_ORDER.length)]), ribbonMat(Math.floor(Math.random() * RIBBONS.length)));
     pivot.add(pr.g);
     const card = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshBasicMaterial({ map: cardTex(name), side: THREE.DoubleSide }));
     card.position.set(0, pr.o.h * .5, 0);
@@ -4211,7 +4224,9 @@
     card.scale.setScalar(.58);
     pr.g.add(card);
     const spin = spinner(pivot, { auto: .35, yaw: .55, pitch: true });
-    let sh = null, shakes = 0, parts = null;
+    const home = { cy: card.position.y, ty: st.target.y, fh: st.fitH };
+    let sh = null, shakes = 0, parts = null, conf = null, anim = 0;
+    st.name = name;
     st.opened = false;
     const rattle = () => {
       const l = pr.lid, y = pr.ly, dir = shakes % 2 ? 1 : -1;
@@ -4222,17 +4237,19 @@
       st.opened = true;
       sh = null;
       spin.lockTo();
+      const my = ++anim;
       const x0 = pivot.position.x, r0 = pivot.rotation.z;
-      tween(.5, (e) => { pivot.position.x = x0 * (1 - e); pivot.rotation.z = r0 * (1 - e); });
+      tween(.5, (e) => { if (my === anim) { pivot.position.x = x0 * (1 - e); pivot.rotation.z = r0 * (1 - e); } });
       const l = pr.lid, ly = l.position.y;
-      tween(1.3, (e) => { l.position.y = ly + e * 3.2; l.position.x = e * 1.4; l.rotation.x = e * 4; l.rotation.z = -e * 3; }, EASE.out, .1);
+      tween(1.3, (e) => { if (my === anim) { l.position.y = ly + e * 3.2; l.position.x = e * 1.4; l.rotation.x = e * 4; l.rotation.z = -e * 3; } }, EASE.out, .1);
       const cy = card.position.y;
-      tween(1.1, (e) => { card.position.y = cy + e * 1.25; card.rotation.x = -.3 + e * .18; }, EASE.elastic, .15);
-      tween(.7, (e) => { card.scale.setScalar(.58 + .42 * e); }, EASE.back, .2);
+      tween(1.1, (e) => { if (my === anim) { card.position.y = cy + e * 1.25; card.rotation.x = -.3 + e * .18; } }, EASE.elastic, .15);
+      tween(.7, (e) => { if (my === anim) card.scale.setScalar(.58 + .42 * e); }, EASE.back, .2);
       const ty = st.target.y, h0 = st.fitH;
-      tween(1.2, (e) => { st.target.y = ty + e * .6; st.fitH = h0 + e * .4; }, EASE.inOut, .2);
+      tween(1.2, (e) => { if (my === anim) { st.target.y = ty + e * .6; st.fitH = h0 + e * .4; } }, EASE.inOut, .2);
       parts = [];
       const geo = new THREE.PlaneGeometry(.07, .11), mats = CONFETTI.map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+      conf = { geo, mats, parts };
       for (let i = 0; i < (REDUCED ? 50 : 170); i++) {
         const m = new THREE.Mesh(geo, mats[i % mats.length]), a = Math.random() * Math.PI * 2, v = .6 + Math.random() * 2;
         m.position.set((Math.random() - .5) * .6, pr.o.h, (Math.random() - .5) * .6);
@@ -4242,6 +4259,33 @@
         parts.push(m);
       }
       st.openT = setTimeout(cb.open, 650);
+    };
+    st.close = () => {
+      if (!st.opened || st.closing) return Promise.resolve();
+      st.closing = true;
+      clearTimeout(st.openT);
+      const a = ++anim;
+      const gone = conf;
+      parts = conf = null;
+      if (gone) {
+        tween(.35, (e) => { gone.parts.forEach((m) => m.scale.setScalar(Math.max(.001, 1 - e))); }, EASE.inOut).then(() => {
+          gone.parts.forEach((m) => s.remove(m));
+          gone.geo.dispose();
+          gone.mats.forEach((m) => m.dispose());
+        });
+      }
+      const cy = card.position.y, cr = card.rotation.x, cs = card.scale.x;
+      tween(.55, (e) => { if (a === anim) { card.position.y = cy + (home.cy - cy) * e; card.rotation.x = cr + (-.3 - cr) * e; card.scale.setScalar(cs + (.58 - cs) * e); } }, EASE.inOut);
+      const ty = st.target.y, h0 = st.fitH;
+      tween(1, (e) => { if (a === anim) { st.target.y = ty + (home.ty - ty) * e; st.fitH = h0 + (home.fh - h0) * e; } }, EASE.inOut);
+      const l = pr.lid, p0 = l.position.clone(), q0 = l.rotation.clone();
+      return tween(.75, (e) => { if (a === anim) { l.position.set(p0.x * (1 - e), p0.y + (pr.ly - p0.y) * e, p0.z * (1 - e)); l.rotation.set(q0.x * (1 - e), q0.y * (1 - e), q0.z * (1 - e)); } }, EASE.inOut, .3).then(() => {
+        if (a !== anim) return;
+        squash(pr.g);
+        shakes = 0;
+        st.opened = st.closing = false;
+        spin.locked = false;
+      });
     };
     st.down = (p) => {
       if (st.opened) return;
@@ -4334,8 +4378,17 @@
       if (st && !st.opened) st.pop();
       else if (!st) done();
     });
-    return {
+    const api = {
       paint,
+      reseal(name) {
+        if (!st || !st.opened || st.name !== name) return api.arm(name);
+        opened = false;
+        el.classList.remove("open");
+        $("rvClosed").classList.remove("hidden");
+        pips.forEach((p) => p.classList.remove("on"));
+        paint();
+        st.close();
+      },
       arm(name) {
         const my = ++gen;
         opened = false;
@@ -4364,6 +4417,7 @@
         st = null;
       }
     };
+    return api;
   }
   function starShape(ro2, ri) {
     const s = new THREE.Shape();
