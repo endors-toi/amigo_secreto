@@ -129,6 +129,7 @@ create table if not exists public.decorations (
 create index if not exists decorations_person_day on public.decorations (person_id, day);
 alter table public.decorations drop constraint if exists decorations_kind_check;
 alter table public.decorations add constraint decorations_kind_check check (kind ~ '^[a-z]{2,16}$');
+alter table public.decorations add column if not exists rot real not null default 0;
 
 create table if not exists public.presents (
   person_id uuid primary key references public.people on delete cascade,
@@ -802,7 +803,7 @@ begin
     'star_at', gm.star_at,
     'starred', starred,
     'decor', coalesce((
-      select jsonb_agg(jsonb_build_array(d.kind, d.spot) order by d.spot)
+      select jsonb_agg(jsonb_build_array(d.kind, d.spot, d.rot) order by d.spot)
       from public.decorations d where d.game_id = gm.id), '[]'::jsonb),
     'mine', mine,
     'left', case when tree_payload.pid is null then 0 else greatest(0, 3 - jsonb_array_length(mine)) end,
@@ -887,7 +888,9 @@ begin
 end;
 $$;
 
-create or replace function public.hang_decoration(person_key text, kind text, spot int)
+drop function if exists public.hang_decoration(text, text, int);
+
+create or replace function public.hang_decoration(person_key text, kind text, spot int, rot real default 0)
 returns jsonb
 language plpgsql
 security definer
@@ -903,9 +906,14 @@ begin
     'red', 'gold', 'blue', 'green', 'pink', 'purple', 'stripe', 'dots', 'light',
     'star', 'bell', 'cane', 'flake', 'heart', 'gift', 'candy', 'lollipop', 'gem',
     'drop', 'icicle', 'snowman', 'ginger', 'cookie', 'donut', 'stocking', 'mitten', 'bow',
-    'holly', 'pinecone', 'acorn', 'mushroom', 'moon', 'pickle', 'fir', 'bird'
+    'holly', 'pinecone', 'acorn', 'mushroom', 'moon', 'pickle', 'fir', 'bird',
+    'crew', 'triforce', 'mallow', 'caco', 'joker', 'creeper', 'helmet', 'fungus', 'eye',
+    'chip', 'isaac', 'badge', 'feather', 'lazy'
   ) then
     raise exception 'invalid kind';
+  end if;
+  if hang_decoration.rot is null or abs(hang_decoration.rot) > 7 then
+    raise exception 'invalid rot';
   end if;
   select p.id, p.game_id into pid, gid from public.people p where p.key = hang_decoration.person_key;
   if pid is null then
@@ -927,13 +935,15 @@ begin
     or exists (select 1 from public.decorations d where d.game_id = gid and d.spot = hang_decoration.spot) then
     return jsonb_build_object('error', 'taken');
   end if;
-  insert into public.decorations (game_id, spot, kind, person_id, day)
-  values (gid, hang_decoration.spot, hang_decoration.kind, pid, today);
+  insert into public.decorations (game_id, spot, kind, person_id, day, rot)
+  values (gid, hang_decoration.spot, hang_decoration.kind, pid, today, hang_decoration.rot);
   return public.tree_payload(gid, pid);
 end;
 $$;
 
-create or replace function public.move_decoration(person_key text, from_spot int, to_spot int)
+drop function if exists public.move_decoration(text, int, int);
+
+create or replace function public.move_decoration(person_key text, from_spot int, to_spot int, rot real default null)
 returns jsonb
 language plpgsql
 security definer
@@ -945,6 +955,9 @@ declare
   gm public.games;
   today date;
 begin
+  if abs(coalesce(move_decoration.rot, 0)) > 7 then
+    raise exception 'invalid rot';
+  end if;
   select p.id, p.game_id into pid, gid from public.people p where p.key = move_decoration.person_key;
   if pid is null then
     return jsonb_build_object('error', 'not_found');
@@ -960,10 +973,11 @@ begin
     return jsonb_build_object('error', 'not_yours');
   end if;
   if move_decoration.to_spot is null or move_decoration.to_spot < 0 or move_decoration.to_spot >= gm.tree_cap
-    or exists (select 1 from public.decorations d where d.game_id = gid and d.spot = move_decoration.to_spot) then
+    or (move_decoration.to_spot <> move_decoration.from_spot
+      and exists (select 1 from public.decorations d where d.game_id = gid and d.spot = move_decoration.to_spot)) then
     return jsonb_build_object('error', 'taken');
   end if;
-  update public.decorations d set spot = move_decoration.to_spot
+  update public.decorations d set spot = move_decoration.to_spot, rot = coalesce(move_decoration.rot, d.rot)
   where d.game_id = gid and d.spot = move_decoration.from_spot;
   return public.tree_payload(gid, pid);
 end;
@@ -1488,8 +1502,8 @@ revoke execute on function public.get_me(text) from public;
 revoke execute on function public.mark_opened(text) from public;
 revoke execute on function public.get_tree(text, text) from public;
 revoke execute on function public.get_game_tree(text, text) from public;
-revoke execute on function public.hang_decoration(text, text, int) from public;
-revoke execute on function public.move_decoration(text, int, int) from public;
+revoke execute on function public.hang_decoration(text, text, int, real) from public;
+revoke execute on function public.move_decoration(text, int, int, real) from public;
 revoke execute on function public.remove_decoration(text, int) from public;
 revoke execute on function public.leave_present(text, int, int, real, real, real, boolean) from public;
 revoke execute on function public.move_present(text, real, real, real) from public;
@@ -1517,8 +1531,8 @@ grant execute on function public.get_me(text) to anon, authenticated;
 grant execute on function public.mark_opened(text) to anon, authenticated;
 grant execute on function public.get_tree(text, text) to anon, authenticated;
 grant execute on function public.get_game_tree(text, text) to anon, authenticated;
-grant execute on function public.hang_decoration(text, text, int) to anon, authenticated;
-grant execute on function public.move_decoration(text, int, int) to anon, authenticated;
+grant execute on function public.hang_decoration(text, text, int, real) to anon, authenticated;
+grant execute on function public.move_decoration(text, int, int, real) to anon, authenticated;
 grant execute on function public.remove_decoration(text, int) to anon, authenticated;
 grant execute on function public.leave_present(text, int, int, real, real, real, boolean) to anon, authenticated;
 grant execute on function public.move_present(text, real, real, real) to anon, authenticated;

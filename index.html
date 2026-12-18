@@ -518,13 +518,66 @@
     font: 800 13px/1.2 var(--body); text-decoration: none; padding: 6px 12px;
   }
   #treeView .t-top { top: 54px; left: 20px; right: 20px; text-align: center; }
-  #treeView .t-kicker { margin: 0; font: 800 11px/1.3 var(--body); text-transform: uppercase; letter-spacing: .14em; overflow-wrap: anywhere; }
-  #treeView .t-kicker.mute { color: var(--t-mute); }
-  #treeView .t-count { margin: 6px 0 2px; font: 800 40px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  #treeView .t-count.soon { color: #d8341a; animation: t-beat 1s ease-in-out infinite; }
-  #treeView .t-root.star .t-count { color: #d8341a; }
-  @keyframes t-beat { 50% { transform: scale(1.07); } }
-  #treeView .t-when { margin: 8px 0 0; font: 700 12.5px/1.4 var(--body); }
+  #treeView .t-title { margin: 0; font: 800 24px/1.1 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  #treeView .t-goal { display: flex; align-items: center; gap: 8px; border-top: 2px dashed var(--t-line); padding: 6px 4px 0; }
+  #treeView .t-count { flex: none; font: 800 22px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  #treeView .t-track { flex: 1; min-width: 0; display: flex; align-items: flex-end; position: relative; }
+  #treeView .t-track::before { content: ""; position: absolute; left: 6px; right: 30px; bottom: 15px; height: 2px; border-radius: 2px; background: rgba(20,20,20,.16); }
+  #treeView .t-gifts {
+    position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 9px; padding: 20px 6px 6px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  #treeView .t-gifts::-webkit-scrollbar { display: none; }
+  #treeView .t-gifts.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+  #treeView .t-gifts i {
+    --pp: transparent; --ik: transparent; --rb: transparent;
+    flex: none; position: relative; width: 26px; height: 19px; box-sizing: border-box; margin: 0 auto;
+    border: 2px dashed rgba(20,20,20,.3); border-radius: 3px; background: rgba(255,255,255,.35);
+  }
+  #treeView .t-gifts i::before {
+    content: ""; position: absolute; left: -4px; right: -4px; top: -10px; height: 6px;
+    border: 2px dashed rgba(20,20,20,.3); border-radius: 3px; background: rgba(255,255,255,.35);
+  }
+  #treeView .t-gifts i.on {
+    border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+    background:
+      linear-gradient(90deg, transparent 38%, var(--rb) 38% 62%, transparent 62%),
+      linear-gradient(transparent 36%, var(--rb) 36% 64%, transparent 64%),
+      radial-gradient(circle, var(--ik) 1.1px, transparent 1.5px) 1px 1px / 6px 6px,
+      var(--pp);
+  }
+  #treeView .t-gifts i.on::before {
+    border: 2px solid var(--ink);
+    background: linear-gradient(90deg, transparent 38%, var(--rb) 38% 62%, transparent 62%), var(--pp);
+  }
+  #treeView .t-gifts b { position: absolute; left: 50%; top: -18px; width: 0; height: 0; }
+  #treeView .t-gifts b::before, #treeView .t-gifts b::after {
+    content: ""; position: absolute; top: 0; width: 6px; height: 5px;
+    border: 2px solid var(--ink); border-radius: 50%; background: var(--rb);
+  }
+  #treeView .t-gifts b::before { left: -10px; transform: rotate(-24deg); }
+  #treeView .t-gifts b::after { left: 0; transform: rotate(24deg); }
+  #treeView .t-gifts i.drop { animation: t-drop .55s cubic-bezier(.3,1.5,.6,1) both; }
+  #treeView .t-gifts i.mine, #treeView .t-gifts i.mine::before { border-color: var(--tom); }
+  #treeView .t-gifts i.mine { animation: t-mine 1.4s ease-in-out infinite; }
+  @keyframes t-drop { 0% { transform: translateY(-16px) scale(.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+  @keyframes t-mine { 50% { transform: translateY(-3px); background: rgba(255,90,60,.18); } }
+  #treeView .t-goal-star { position: relative; flex: none; width: 60px; height: 60px; overflow: visible; margin: -5px -6px -10px -6px; }
+  #treeView .t-goal-star .sh { fill: var(--ink); }
+  #treeView .t-goal-star .bd { fill: #fff3cf; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; transition: fill .4s; }
+  #treeView .t-goal-star .gl { fill: #fff; opacity: .9; }
+  #treeView .t-goal-star .sp { fill: var(--sun); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  #treeView .t-goal.soon .t-goal-star .bd, #treeView .t-root.star .t-goal-star .bd { fill: url(#tStarG); }
+  #treeView .t-goal.soon .t-goal-star .sp, #treeView .t-root.star .t-goal-star .sp { animation: t-twinkle 1.6s ease-in-out infinite; }
+  #treeView .t-goal-star .sp:nth-of-type(2) { animation-delay: .5s; }
+  #treeView .t-goal-star .sp:nth-of-type(3) { animation-delay: 1s; }
+  #treeView .t-goal.soon .t-goal-star .st { animation: t-beat 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes t-beat { 50% { transform: scale(1.14) rotate(10deg); } }
+  @keyframes t-twinkle { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    #treeView .t-gifts i.drop, #treeView .t-gifts i.mine, #treeView .t-goal.soon .t-goal-star .st { animation: none; }
+    #treeView .t-goal.soon .t-goal-star .sp, #treeView .t-root.star .t-goal-star .sp { animation: none; opacity: 1; transform: none; }
+  }
   #treeView .t-cam { position: absolute; right: 12px; top: 46%; transform: translateY(-50%); z-index: 3; display: grid; gap: 8px; }
   #treeView .t-cam button {
     width: 40px; height: 40px; padding: 0; border-radius: 12px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink);
@@ -540,10 +593,17 @@
   #treeView .t-day, #treeView .t-sublabel { font: 800 11px/1.3 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--t-mute); }
   #treeView .t-sublabel { margin: 0; padding: 0 4px; }
   #treeView .t-pips { display: flex; gap: 6px; align-items: center; }
-  #treeView .t-pips i { width: 13px; height: 13px; border-radius: 5px; border: 2.5px solid var(--ink); background: #fff; transition: background .2s; }
-  #treeView .t-pips i.on { background: var(--tom); }
+  #treeView .t-pips > * { flex: none; width: 34px; height: 34px; box-sizing: border-box; border-radius: 10px; }
+  #treeView .t-pips i { display: grid; place-items: center; }
+  #treeView .t-pips i::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(20,20,20,.3); }
+  #treeView .t-pips i.on::before { width: 14px; height: 14px; border: 2.5px solid var(--ink); background: var(--tom); }
+  #treeView .t-pips button {
+    padding: 3px; border: 2.5px solid var(--ink); background: #fff; box-shadow: 0 2px 0 var(--ink);
+    cursor: pointer; display: grid; place-items: center;
+  }
+  #treeView .t-pips button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   #treeView .t-hint { margin: 0; padding: 0 4px; font: 700 13.5px/1.4 var(--body); }
-  #treeView .t-gift { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 2px dashed var(--t-line); padding: 12px 4px 0; font: 700 13px/1.3 var(--body); }
+  #treeView .t-gift { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; font: 700 13px/1.3 var(--body); }
   #treeView .t-mini {
     background: var(--sun); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink);
     padding: 6px 11px; font: 800 12.5px/1.2 var(--body); cursor: pointer; white-space: nowrap;
@@ -892,10 +952,7 @@
           </div>
         </div>
         <div class="ovl t-top">
-          <p class="t-kicker" id="tKicker"></p>
-          <p class="t-count" id="tCount"></p>
-          <p class="t-kicker mute" id="tCountL"></p>
-          <p class="t-when" id="tWhen"></p>
+          <p class="t-title" id="tKicker"></p>
         </div>
         <div class="t-cam" id="tCam">
           <button type="button" data-cam="in" data-i18n-aria="treeZoomIn">+</button>
@@ -908,7 +965,24 @@
         </div>
         <p class="nogl hidden" id="tNoGL"></p>
         <div class="t-sheet" id="tSheet">
-          <div class="t-row"><span class="t-day" id="tDay"></span><span class="t-pips" id="tPips" role="img" data-i18n-aria="treePipsAria"><i></i><i></i><i></i></span></div>
+          <div class="t-row"><span class="t-day" id="tDay"></span><span class="t-pips" id="tPips" role="group" data-i18n-aria="treePipsAria"></span></div>
+          <div class="t-goal" id="tGoal" role="img">
+            <span class="t-count" id="tCount" aria-hidden="true"></span>
+            <div class="t-track">
+            <div class="t-gifts" id="tGifts"></div>
+            <svg class="t-goal-star" viewBox="0 0 40 40" aria-hidden="true">
+              <defs><linearGradient id="tStarG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffab1f"/></linearGradient></defs>
+              <g class="st">
+                <path class="sh" d="M20 7.5L23.9 15.2 32.4 16.5 26.3 22.5 27.6 31 20 27.1 12.4 31 13.7 22.5 7.6 16.5 16.1 15.2Z" transform="translate(0 2.6)" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/>
+                <path class="bd" d="M20 7.5L23.9 15.2 32.4 16.5 26.3 22.5 27.6 31 20 27.1 12.4 31 13.7 22.5 7.6 16.5 16.1 15.2Z"/>
+                <ellipse class="gl" cx="16.6" cy="17.6" rx="2.3" ry="1.25" transform="rotate(-28 16.6 17.6)"/>
+              </g>
+              <path class="sp" d="M34 3.5Q34.6 6.4 37.5 7Q34.6 7.6 34 10.5Q33.4 7.6 30.5 7Q33.4 6.4 34 3.5Z"/>
+              <path class="sp" d="M5 26Q5.5 28 7.5 28.5Q5.5 29 5 31Q4.5 29 2.5 28.5Q4.5 28 5 26Z"/>
+              <path class="sp" d="M34.5 30Q35 32 37 32.5Q35 33 34.5 35Q34 33 32 32.5Q34 32 34.5 30Z"/>
+            </svg>
+            </div>
+          </div>
           <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button><button type="button" class="t-mini hidden" id="treeEdit" data-i18n="treeEdit"></button></div>
         </div>
         <div class="t-sheet hidden" id="tWrap">
@@ -950,7 +1024,6 @@
   const $ = (id) => document.getElementById(id);
   const LANG_KEY = "secret-santa-lang";
   const GAMES_KEY = "secret-santa-games-v1";
-  const STARS_KEY = "secret-santa-stars-v1";
   const MINE_KEY = "secret-santa-mine-v1";
   const OBF_KEY = "ho-ho-ho-merry-xmas";
   const API_URL = "https://fonjfgmtmyqekczyhnkp.supabase.co";
@@ -1204,10 +1277,10 @@
       treeOrgOpen: "Ver el árbol",
       treeBackMe: "← Mi página",
       treeBackOrg: "← Organizar",
-      treeKicker: (e) => `El árbol · ${e}`,
       treeKickerGeneric: "El árbol",
       treeDay: (d) => `Día ${d}`,
-      treePipsAria: "Adornos que te quedan hoy",
+      treePipsAria: "Tus adornos de hoy",
+      treeFindDecor: "Ver este adorno en el árbol",
       treeSameSpot: "Arrástralo a otro lugar del árbol, o a la caja para quitarlo.",
       treeToBox: "Para quitarlo, suéltalo en la caja.",
       treeNotYours: "Solo puedes mover los adornos que colgaste hoy.",
@@ -1219,9 +1292,7 @@
       treeZoomIn: "Acercar",
       treeZoomOut: "Alejar",
       treeRecenter: "Recentrar la vista",
-      treeGoalLabel: "regalos bajo el árbol",
-      treeGoalHint: "Cuando todos dejen su regalo, sube la estrella.",
-      treeStarSoon: "¡Están todos! Ahí viene la estrella…",
+      treeGoalAria: (n, m) => `${n} de ${m} regalos bajo el árbol`,
       treeMineIn: "Tu regalo ya está bajo el árbol.",
       treeMineMissing: "Todavía no dejas tu regalo.",
       treeBought: "Ya compré mi regalo",
@@ -1240,8 +1311,6 @@
       treeRewrapHint: "Cambia el papel o la cinta de tu regalo. Nadie sabrá cuál es el tuyo.",
       treeRewrapOk: "Guardar el envoltorio",
       treeRewrapDone: "Listo, tu regalo tiene envoltorio nuevo.",
-      treeMerry: "Feliz Navidad",
-      treeOpenGifts: "Todos dejaron su regalo",
       starSetupProgress: (n, m) => `El árbol: ${n} de ${m} regalos. La estrella sube cuando estén todos.`,
       starSetupDone: "El árbol: la estrella ya subió.",
       treeNoGL: "Este navegador no puede mostrar el árbol en 3D. Igual puedes dejar tu regalo.",
@@ -1283,6 +1352,20 @@
       ornPickle: "Pepinillo",
       ornFir: "Arbolito",
       ornBird: "Pajarito",
+      ornCrew: "Tripulante",
+      ornTriforce: "Trifuerza",
+      ornMallow: "Malvavisco",
+      ornCaco: "Cacodemonio",
+      ornJoker: "Comodín",
+      ornCreeper: "Creeper",
+      ornHelmet: "Casco de guerrero",
+      ornFungus: "Hongos brillantes",
+      ornEye: "Ojo con venas",
+      ornChip: "Biochip",
+      ornIsaac: "Niño llorón",
+      ornBadge: "Insignia de cumbre",
+      ornFeather: "Pluma",
+      ornLazy: "Flojito",
       paper0: "Rayas",
       paper1: "Lunares",
       paper2: "Estrellas",
@@ -1581,10 +1664,10 @@
       treeOrgOpen: "See the tree",
       treeBackMe: "← My page",
       treeBackOrg: "← Organizer",
-      treeKicker: (e) => `The tree · ${e}`,
       treeKickerGeneric: "The tree",
       treeDay: (d) => `Day ${d}`,
-      treePipsAria: "Decorations you have left today",
+      treePipsAria: "Your decorations today",
+      treeFindDecor: "Show this decoration on the tree",
       treeSameSpot: "Drag it to another spot on the tree, or to the box to take it down.",
       treeToBox: "To take it down, drop it in the box.",
       treeNotYours: "You can only move the decorations you hung today.",
@@ -1596,9 +1679,7 @@
       treeZoomIn: "Zoom in",
       treeZoomOut: "Zoom out",
       treeRecenter: "Recenter the view",
-      treeGoalLabel: "presents under the tree",
-      treeGoalHint: "When everyone has left their present, the star goes up.",
-      treeStarSoon: "Everyone's in! Here comes the star…",
+      treeGoalAria: (n, m) => `${n} of ${m} presents under the tree`,
       treeMineIn: "Your present is under the tree.",
       treeMineMissing: "You haven't left your present yet.",
       treeBought: "I've bought my present",
@@ -1617,8 +1698,6 @@
       treeRewrapHint: "Change your present's paper or ribbon. Nobody will know which one is yours.",
       treeRewrapOk: "Save the wrapping",
       treeRewrapDone: "Done, your present has new wrapping.",
-      treeMerry: "Merry Christmas",
-      treeOpenGifts: "Everyone left their present",
       starSetupProgress: (n, m) => `The tree: ${n} of ${m} presents. The star goes up when they're all in.`,
       starSetupDone: "The tree: the star is up.",
       treeNoGL: "This browser can't show the tree in 3D. You can still leave your present.",
@@ -1660,6 +1739,20 @@
       ornPickle: "Pickle",
       ornFir: "Little tree",
       ornBird: "Bird",
+      ornCrew: "Crewmate",
+      ornTriforce: "Triforce",
+      ornMallow: "Marshmallow",
+      ornCaco: "Cacodemon",
+      ornJoker: "Joker",
+      ornCreeper: "Creeper",
+      ornHelmet: "Warrior's helmet",
+      ornFungus: "Glowing mushrooms",
+      ornEye: "Bloodshot eye",
+      ornChip: "Biochip",
+      ornIsaac: "Crying kid",
+      ornBadge: "Summit badge",
+      ornFeather: "Feather",
+      ornLazy: "Lazy guy",
       paper0: "Stripes",
       paper1: "Polka dots",
       paper2: "Stars",
@@ -2536,12 +2629,6 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
   }
 
-  const starSeen = (room) => (readJson(STARS_KEY) || []).includes(room);
-  function markStar(room) {
-    const list = (readJson(STARS_KEY) || []).filter((r) => r !== room);
-    list.push(room);
-    writeJson(STARS_KEY, list.slice(-50));
-  }
   function myGames() {
     const v = readJson(GAMES_KEY);
     return Array.isArray(v) ? v.filter((g) => g && typeof g.k === "string" && g.k) : [];
@@ -3135,7 +3222,7 @@
     load();
   }
 
-  const ORN_IDS = ["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "star", "bell", "cane", "flake", "heart", "gift", "candy", "lollipop", "gem", "drop", "icicle", "snowman", "ginger", "cookie", "donut", "stocking", "mitten", "bow", "holly", "pinecone", "acorn", "mushroom", "moon", "pickle", "fir", "bird"];
+  const ORN_IDS = ["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "star", "bell", "cane", "flake", "heart", "gift", "candy", "lollipop", "gem", "drop", "icicle", "snowman", "ginger", "cookie", "donut", "stocking", "mitten", "bow", "holly", "pinecone", "acorn", "mushroom", "moon", "pickle", "fir", "bird", "crew", "triforce", "mallow", "caco", "joker", "creeper", "helmet", "fungus", "eye", "chip", "isaac", "badge", "feather", "lazy"];
   const ornKey = (id) => "orn" + id[0].toUpperCase() + id.slice(1);
   const PAPERS = [
     { pattern: "stripes", paper: "#00b2a9", ink: "#ffffff" },
@@ -3182,7 +3269,7 @@
     { pattern: "streamers", paper: "#fbf9f4", ink: ["#e8432e", "#f5c33b", "#3fb8b0", "#7b4bc4", "#ff8fb1"] },
     { pattern: "canes", paper: "#1f7a4d", ink: ["#fbf3e6", "#e8432e"] },
     { pattern: "baubles", paper: "#c8302a", ink: ["#f5c33b", "#fbf3e6", "#1f7a4d", "#3fb8b0"] },
-    { pattern: "crest", paper: "#fbf6ea", ink: "#e3a92b" }
+    { pattern: "crest", paper: "#fbf6ea", ink: "#e3a92b", retired: true }
   ];
   const RIBBONS = ["#00b2a9", "#ff5a3c", "#2fbf71", "#ffd23f", "#7b4bc4", "#ff8fb1", "#3d7bff"];
   const PAPER_ORDER = (() => {
@@ -4377,9 +4464,18 @@
     bow.position.y = o.lid;
     lid.add(bow);
     g.traverse((m) => { if (m.isMesh && m.material !== inkBack()) { m.castShadow = true; m.receiveShadow = m === body || m === lidM; } });
+    let flat = false, btok = 0;
     const gift = {
       g, w: w.slice(),
-      bowOn(v) { bow.visible = v; },
+      bowOn(v, snap) {
+        if (flat === !v) return;
+        flat = !v;
+        const tok = ++btok, s0 = bow.scale.clone(), s1 = flat ? new THREE.Vector3(1.3, .06, 1.3) : new THREE.Vector3(1, 1, 1);
+        if (snap || REDUCED) { bow.scale.copy(s1); return; }
+        const step = (e) => { if (tok === btok) bow.scale.lerpVectors(s0, s1, e); };
+        if (flat) tween(.2, step, EASE.out, .25);
+        else tween(1, step, EASE.elastic, .3);
+      },
       set(nw) {
         gift.w = nw.slice();
         const pm = paperMat(nw[0], nw[2]);
@@ -4445,6 +4541,227 @@
     const bowLoop = (s) => ({ g: torus(.028, .011), m: mat(C.red), o: M([s * .03, .006, 0], [1.3, .8, .6], [0, 0, s * .45]), ol: torus(.028, .017) });
     const capOnDots = [[0, 1, 0], [.75, .55, .35], [-.75, .55, .35], [0, .5, .9], [.5, .5, -.75], [-.55, .5, -.65], [.35, .25, .9], [-.35, .25, .9]].map(([a, b, c]) => { const l = Math.hypot(a, b, c); return [a / l * .05, .018 + b / l * .031, c / l * .05]; });
     const sprinkles = [C.sun, C.teal, C.white, C.grape, C.sun, C.teal].map((c, i) => { const a = i * Math.PI / 3 + .3; return { g: new THREE.BoxGeometry(.013, .004, .004), m: mat(c), o: M([Math.cos(a) * .035, Math.sin(a) * .035, .0185], 1, [0, 0, a * 2.3]), ol: false }; });
+    const pix = (rows, pal, seed) => {
+      const t = tex((x, w) => {
+        const r = rng(seed), s = w / 8;
+        for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = rows && rows[j][i] === "X" ? "#151515" : pal[Math.floor(r() * pal.length)]; x.fillRect(i * s, j * s, s, s); }
+      }, 64, 64);
+      t.magFilter = t.minFilter = THREE.NearestFilter;
+      t.generateMipmaps = false;
+      return t;
+    };
+    const creeperPal = ["#5dbb4c", "#4aa63c", "#6fcf5c", "#3e8f33", "#58b347"];
+    const creeperSide = pix(null, creeperPal, 11);
+    const creeperFace = pix(["........", "........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X.."], creeperPal, 12);
+    const jokerTex = (() => {
+      const lo = document.createElement("canvas");
+      lo.width = 32; lo.height = 44;
+      const x = lo.getContext("2d"), r = rng(31);
+      const gr = x.createLinearGradient(0, 0, 0, 44);
+      gr.addColorStop(0, "#bfe06a"); gr.addColorStop(1, "#f6f1d8");
+      x.fillStyle = gr; x.fillRect(0, 0, 32, 44);
+      x.fillStyle = "rgba(255,255,255,.45)";
+      for (let j = 0; j < 11; j++) for (let i = 0; i < 8; i++) if ((i + j) % 2 && r() > .3) x.fillRect(i * 4 + 1, j * 4 + 1, 2, 2);
+      const dot = (px, py, rad, c) => { x.fillStyle = c; for (let yy = -rad; yy <= rad; yy++) for (let xx = -rad; xx <= rad; xx++) if (xx * xx + yy * yy <= rad * rad + .6) x.fillRect(Math.round(px) + xx, Math.round(py) + yy, 1, 1); };
+      const at = (t) => [(1 - t) * (1 - t) * 15 + 2 * (1 - t) * t * 25 + t * t * 13, (1 - t) * (1 - t) * 7 + 2 * (1 - t) * t * 22 + t * t * 38];
+      const thick = (t) => Math.round(1 + 2.4 * Math.sin(Math.PI * t));
+      for (let t = 0; t <= 1; t += .02) { const [px, py] = at(t); dot(px, py, thick(t) + 1, "#2f3324"); }
+      for (let t = 0; t <= 1; t += .02) { const [px, py] = at(t); dot(px, py, thick(t), t < .1 || t > .93 ? "#86c443" : "#f5d33a"); }
+      for (let t = .2; t <= .8; t += .03) { const [px, py] = at(t); dot(px - 1, py, 0, "#d9a92a"); }
+      [[.3, 1], [.46, -1], [.62, 0], [.74, 1]].forEach(([t, o]) => { const [px, py] = at(t); dot(px + o, py, 0, "#8a5a2b"); });
+      const [sx, sy] = at(0); dot(sx - 1, sy - 2, 1, "#5a4a2a");
+      return tex((h, w, H) => {
+        h.imageSmoothingEnabled = false;
+        h.fillStyle = "#fbfaf6"; h.fillRect(0, 0, w, H);
+        h.drawImage(lo, 8, 8, w - 16, H - 16);
+        h.strokeStyle = "#c9d3e0"; h.lineWidth = 4; h.strokeRect(9, 9, w - 18, H - 18);
+        h.fillStyle = "#3d4a5c"; h.font = "bold 15px monospace"; h.textAlign = "center"; h.textBaseline = "middle";
+        "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
+        h.save(); h.translate(w, H); h.rotate(Math.PI);
+        "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
+        h.restore();
+      }, 128, 176);
+    })();
+    const cardBack = tex((x, w, h) => {
+      x.fillStyle = "#d8322f"; x.fillRect(0, 0, w, h);
+      x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20);
+      x.fillStyle = "#b8201d";
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { const cx = 20 + i * 18 + (j % 2) * 9, cy = 22 + j * 19; x.beginPath(); x.moveTo(cx, cy - 6); x.lineTo(cx + 5, cy); x.lineTo(cx, cy + 6); x.lineTo(cx - 5, cy); x.closePath(); x.fill(); }
+    }, 128, 176);
+    const crLoop = (pts, n) => pts.flatMap((p1, i) => {
+      const m = pts.length, p0 = pts[(i + m - 1) % m], p2 = pts[(i + 1) % m], p3 = pts[(i + 2) % m];
+      return Array.from({ length: n }, (_, k) => { const t = k / n, t2 = t * t, t3 = t2 * t; return [0, 1].map((q) => .5 * (2 * p1[q] + (p2[q] - p0[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t2 + (3 * p1[q] - p0[q] - 3 * p2[q] + p3[q]) * t3)); });
+    });
+    const pathOf = (x, pts) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
+    const peakO = crLoop([[275, 106], [330, 116], [352, 138], [372, 128], [420, 58], [468, 34], [520, 44], [562, 98], [650, 272], [740, 440], [784, 560], [790, 640], [760, 690], [640, 716], [420, 730], [200, 726], [60, 702], [14, 660], [12, 600], [50, 480], [120, 330], [190, 180], [222, 128]], 8);
+    const peakN = crLoop([[285, 160], [330, 180], [362, 228], [400, 170], [440, 108], [478, 84], [512, 98], [600, 256], [690, 450], [740, 586], [740, 650], [700, 674], [400, 678], [98, 674], [60, 650], [60, 600], [110, 470], [180, 300], [240, 186]], 8), peakF = crLoop([[290, 193], [330, 215], [360, 258], [374, 274], [388, 255], [420, 190], [460, 128], [482, 114], [500, 128], [560, 240], [640, 400], [700, 560], [706, 616], [690, 638], [600, 642], [300, 642], [112, 638], [94, 620], [100, 580], [160, 440], [230, 280], [266, 215]], 8), peakS = crLoop([[150, 340], [205, 340], [250, 420], [285, 472], [310, 480], [338, 460], [400, 380], [438, 350], [460, 360], [490, 400], [515, 408], [545, 390], [600, 320], [720, 300], [720, 100], [150, 100]], 8);
+    const badgeTex = tex((x) => {
+      x.scale(.64, .64);
+      pathOf(x, peakO); x.fillStyle = "#bf8e3f"; x.fill();
+      pathOf(x, peakO); x.lineWidth = 20; x.strokeStyle = "#846835"; x.stroke();
+      x.save(); pathOf(x, [[0, 760], [800, 0], [0, 0]]); x.clip(); pathOf(x, peakO); x.strokeStyle = "#b8a77c"; x.stroke(); x.restore();
+      pathOf(x, peakN); x.lineWidth = 30; x.strokeStyle = "#846835"; x.stroke();
+      x.lineWidth = 12; x.strokeStyle = "#ae9a71"; x.stroke();
+      x.save(); pathOf(x, peakO); x.clip(); x.fillStyle = "rgba(255,236,190,.5)";
+      [[[236, 640], [282, 640], [334, 740], [288, 740]], [[318, 640], [372, 640], [420, 740], [372, 740]], [[506, 30], [546, 30], [640, 300], [606, 300]], [[180, 120], [240, 100], [150, 330], [110, 330]]].forEach((q) => { pathOf(x, q); x.fill(); });
+      x.restore();
+      pathOf(x, peakN); x.fillStyle = "#1a3b52"; x.fill();
+      pathOf(x, peakF); x.lineWidth = 18; x.strokeStyle = "#103249"; x.stroke();
+      x.fillStyle = "#387cb0"; x.fill();
+      x.save(); x.clip();
+      x.strokeStyle = "rgba(255,255,255,.07)"; x.lineWidth = 7;
+      for (let d = -400; d < 900; d += 24) { x.beginPath(); x.moveTo(d, 700); x.lineTo(d + 500, 360); x.stroke(); }
+      pathOf(x, peakS); x.fillStyle = "#dccdba"; x.fill();
+      x.restore();
+    }, 512, 512);
+    badgeTex.wrapS = badgeTex.wrapT = THREE.ClampToEdgeWrapping;
+    badgeTex.repeat.set(1 / 800, 1 / 800);
+    badgeTex.offset.set(.5, .5225);
+    const peakShape = new THREE.Shape(peakO.map(([a, b]) => new THREE.Vector2(a - 400, 382 - b)));
+    const peakG = new THREE.ExtrudeGeometry(peakShape, { depth: 90, bevelEnabled: false }), peakFace = new THREE.ShapeGeometry(peakShape);
+    peakG.translate(0, 0, -45);
+    peakG.scale(.000135, .000135, .000135);
+    peakFace.scale(.000135, .000135, 1);
+    peakFace.translate(0, 0, .0064);
+    const peakOl = (() => {
+      const n = peakO.length, sg = Math.sign(peakO.reduce((a, p, i) => a + p[0] * peakO[(i + 1) % n][1] - peakO[(i + 1) % n][0] * p[1], 0));
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(peakO.map((p, i) => { const a = peakO[(i + n - 1) % n], b = peakO[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return new THREE.Vector2(p[0] + sg * dy / l * 30 - 400, 382 - p[1] + sg * dx / l * 30); })), { depth: 150, bevelEnabled: false });
+      g.translate(0, 0, -75);
+      g.scale(.000135, .000135, .000135);
+      return g;
+    })();
+    const eyeTex = tex((x, w, h) => {
+      const r = rng(21);
+      x.fillStyle = "#f4f4f2"; x.fillRect(0, 0, w, h);
+      x.strokeStyle = "#d4141c"; x.lineCap = "round";
+      const vein = (x0, y0, a, len, lw, depth) => {
+        let px = x0, py = y0;
+        x.lineWidth = lw;
+        x.beginPath(); x.moveTo(px, py);
+        for (let s = 0; s < len; s += 6) {
+          a += (r() - .5) * .9;
+          px += Math.cos(a) * 6; py += Math.sin(a) * 6;
+          x.lineTo(px, py);
+          if (depth < 2 && r() < .3) { x.stroke(); vein(px, py, a + (r() < .5 ? .9 : -.9), len * .45, Math.max(1.2, lw * .6), depth + 1); x.lineWidth = lw; x.beginPath(); x.moveTo(px, py); }
+        }
+        x.stroke();
+      };
+      x.fillStyle = "#c8141e"; x.fillRect(0, 0, 18, h); x.fillRect(w - 18, 0, 18, h);
+      for (let i = 0; i < 16; i++) { vein(0, 4 + i * 8, (r() - .5) * .8, 44 + r() * 40, 2.2, 0); vein(w, 8 + i * 8, Math.PI + (r() - .5) * .8, 44 + r() * 40, 2.2, 0); }
+      for (let i = 0; i < 18; i++) vein(r() < .5 ? 20 + r() * 50 : w - 20 - r() * 50, r() * h, r() * Math.PI * 2, 16 + r() * 18, 1.3, 1);
+    }, 256, 128);
+    const extA = (shape, d) => { const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: .003, bevelSize: .002, bevelSegments: 1, curveSegments: 8 }); g.translate(0, 0, -d / 2); return g; };
+    const poly = (pts) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => s.lineTo(p[0], p[1])); s.closePath(); return s; };
+    const tri = (cx, cy, a) => { const s = new THREE.Shape(), ha = a * Math.sqrt(3) / 2; s.moveTo(cx - a / 2, cy - ha / 2); s.lineTo(cx + a / 2, cy - ha / 2); s.lineTo(cx, cy + ha / 2); s.closePath(); return s; };
+    const triS = .13, triH = triS * Math.sqrt(3) / 2, triA = triS / 2 - .005;
+    const helmHalf = (pts, slit, ry) => {
+      const sg = extA(poly(slit), .004);
+      sg.translate(0, 0, .0105);
+      return [{ g: extA(poly(pts), .014), m: mat("#d9a04a"), o: M(0, 1, [0, ry, 0]) }, { g: sg, m: mat("#3a2414"), o: M(0, 1, [0, ry, 0]), ol: false }];
+    };
+    const helmet = helmHalf([[0, .035], [-.02, .046], [-.04, .064], [-.05, .032], [-.043, .02], [-.052, .004], [-.045, -.01], [-.05, -.026], [-.03, -.05], [0, -.064]], [[-.006, .004], [-.04, .016], [-.043, .005], [-.012, -.008]], -.4)
+      .concat(helmHalf([[0, .035], [.022, .05], [.052, .078], [.056, .03], [.051, -.02], [.03, -.05], [0, -.064]], [[.006, .004], [.042, .018], [.045, .007], [.012, -.008]], .4));
+    const shroomP = [[.0001, .1], [.4, .05], [.85, -.01], [1, 0], [1, .06], [.96, .17], [.86, .3], [.74, .43], [.56, .57], [.39, .7], [.24, .8], [.15, .88], [.1, .91], [.09, .96], [.05, 1], [.0001, 1.01]];
+    const shroomTex = tex((x, w, h) => {
+      const gr = x.createLinearGradient(0, h, 0, 0);
+      [[0, "#003a30"], [.133, "#003a30"], [.2, "#187b63"], [.267, "#187b63"], [.333, "#1b8165"], [.4, "#248967"], [.467, "#43a16f"], [.533, "#4fa560"], [.6, "#67b66c"], [.667, "#8ec27b"], [.733, "#aac98c"], [1, "#aacb8c"]].forEach(([o, c]) => gr.addColorStop(o, c));
+      x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      const r = rng(12);
+      for (let i = 0; i < 34; i++) { x.fillStyle = r() < .4 ? "rgba(120,200,140,.45)" : "rgba(20,110,90,.55)"; x.fillRect(r() * w, h * (.45 + r() * .25), 6 + r() * 12, 3 + r() * 5); }
+    }, 64, 64);
+    shroomTex.wrapT = THREE.ClampToEdgeWrapping;
+    const stemTex = tex((x, w, h) => {
+      x.fillStyle = "#164a47"; x.fillRect(0, 0, w, h);
+      const r = rng(5);
+      for (let i = 0; i < 18; i++) { x.fillStyle = r() < .55 ? "#245e5a" : "#0c3836"; x.fillRect(0, r() * h, w, 1 + r() * 3); }
+    }, 32, 32);
+    const pxV = (x, y, z) => V((x - 64) * .001, (66 - y) * .001, z);
+    const taper = (curve, r0, r1) => {
+      const g = new THREE.TubeGeometry(curve, 24, 1, 10, false), p = g.attributes.position, c = V(0, 0, 0), q = V(0, 0, 0);
+      for (let i = 0; i <= 24; i++) {
+        curve.getPointAt(i / 24, c);
+        const rr = r0 + (r1 - r0) * i / 24;
+        for (let j = 0; j <= 10; j++) { const n = i * 11 + j; q.fromBufferAttribute(p, n).sub(c).multiplyScalar(rr).add(c); p.setXYZ(n, q.x, q.y, q.z); }
+      }
+      return g;
+    };
+    const fungus = [
+      [[[41, 49, -.008], [37, 72, -.006], [45, 92, -.003], [59, 107, 0], [66, 121, 0]], .013, .006],
+      [[[87, 59, .012], [82, 82, .01], [76, 97, .006], [70, 110, .002], [67, 121, 0]], .015, .006],
+      [[[50, 76, .006], [52, 89, .004], [55, 100, .002], [61, 112, 0]], .0045, .0035]
+    ].map(([pts, r0, r1]) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => pxV(...p))); return { g: taper(cv, r0, r1), m: mat(C.white, { map: stemTex }), ol: taper(cv, r0 + .003, r1 + .003) }; })
+      .concat([[[42, 51, -.008], .025, .04, [-.08, 0, -.22]], [[88, 63, .012], .023, .036, [-.1, 0, .16]], [[50, 78, .006], .011, .013, [-.1, 0, .15]]]
+        .map(([at, rad, ht, rot]) => ({ g: lathe(shroomP.map(([a, b]) => [a * rad, b * ht]), 24), m: mat(C.white, { map: shroomTex }), o: M(pxV(...at).toArray(), 1, rot), ol: lathe(shroomP.map(([a, b]) => [a * (rad + .0035), b * (ht + .004) - .002]), 24) })));
+    const eyeA = 1.1, eyeP = (r, y, side) => [Math.cos(eyeA) * r - Math.sin(eyeA) * (side || 0), y || 0, Math.sin(eyeA) * r + Math.cos(eyeA) * (side || 0)];
+    const tendrils = [[-.024, .006], [-.014, -.008], [-.004, .01], [.006, -.006], [.016, .008], [.026, -.002]].map(([yo, so], k) => {
+      const curve = new THREE.CatmullRomCurve3([0, .02, .04, .06].map((t, i) => V(...eyeP(-.04 - t, yo + Math.sin(i * 1.7 + k) * .006 * (i ? 1 : 0), so + (i ? Math.cos(i * 2.1 + k) * .006 : 0)))));
+      return { g: new THREE.TubeGeometry(curve, 20, .0028, 6, false), m: mat("#d4141c"), ol: false };
+    });
+    const shard = (pts, d) => { const g = new THREE.ExtrudeGeometry(poly(pts.map(([x, y]) => [(x - 124) * .00065, (128 - y) * .00065])), { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; };
+    const grow = (pts, r) => {
+      const n = pts.length, s = Math.sign(pts.reduce((a, p, i) => a + p[0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * p[1], 0));
+      const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [s * dy / l, -s * dx / l]; };
+      return pts.map((p, i) => {
+        const n1 = nrm(pts[(i + n - 1) % n], p), n2 = nrm(p, pts[(i + 1) % n]), mx = n1[0] + n2[0], my = n1[1] + n2[1], ml = Math.hypot(mx, my) || 1;
+        const k = Math.min(r * ml / Math.max(mx * n1[0] + my * n1[1], .01), r * 2.5);
+        return [p[0] + mx / ml * k, p[1] + my / ml * k];
+      });
+    };
+    const feather = [
+      [[[23, 15], [70, 20], [115, 33], [116, 36], [122, 90], [119, 88], [86, 56], [54, 34], [82, 115], [80, 119], [74, 122]], [
+        ["#666774", [[23, 15], [70, 20], [115, 33], [86, 56], [54, 34]]],
+        ["#3c3b43", [[86, 56], [115, 33], [116, 36], [113, 41], [119, 88]]],
+        ["#5c4780", [[113, 41], [116, 36], [122, 90], [119, 88]]],
+        ["#2f303c", [[23, 15], [54, 34], [82, 115], [80, 119], [74, 122]]]]],
+      [[[136, 47], [169, 77], [157, 123], [130, 96]], [["#2d2e3b", [[136, 47], [157, 123], [130, 96]]], ["#3c3b43", [[136, 47], [169, 77], [157, 123]]]]],
+      [[[167, 84], [182, 89], [178, 146], [165, 133]], [["#6d559b"]]],
+      [[[226, 125], [207, 178], [194, 163]], [["#6d559a"]]],
+      [[[142, 122], [150, 124], [220, 205], [211, 240], [188, 204]], [["#6d6aaa", [[142, 122], [150, 124], [198, 180], [177, 185]]], ["#b7b2d1", [[177, 185], [198, 180], [220, 205], [211, 240], [188, 204]]]]],
+      [[[74, 123], [77, 116], [88, 113], [128, 119], [139, 133], [118, 128], [95, 126]], [["#8987bc"]]],
+      [[[94, 150], [144, 145], [161, 171], [115, 172]], [["#6d559b", [[94, 150], [144, 145], [152, 161], [105, 160]]], ["#9a98d0", [[105, 160], [152, 161], [161, 171], [115, 172]]]]],
+      [[[127, 183], [164, 177], [174, 192], [136, 193]], [["#9581b3"]]],
+      [[[135, 214], [168, 197], [181, 208], [158, 214]], [["#adaad1"]]]
+    ].flatMap(([sil, fs]) => fs.map(([c, p], i) => ({ g: shard(p || sil, .005), m: mat(c), ol: i ? false : shard(grow(sil, 6), .009) }))).concat({ g: shard(grow([[54, 34], [86, 56], [119, 88], [82, 115]], 3), .004), m: mat("#141414"), ol: false });
+    const tilt = .5, along = (t, dx) => [-Math.sin(tilt) * t + Math.cos(tilt) * (dx || 0), Math.cos(tilt) * t + Math.sin(tilt) * (dx || 0), 0];
+    const mallowG = lathe([[.0001, -.026], [.019, -.026], [.024, -.023], [.0255, -.015], [.0255, .015], [.024, .023], [.019, .026], [.0001, .026]], 20);
+    const stickC = new THREE.CatmullRomCurve3([[-.09, .003], [-.055, -.0015], [-.02, .0015], [.03, 0], [.062, 0]].map(([t, w]) => V(...along(t, w))));
+    const isaacRows = "18.12s|14.2s16p2s|14.2s16p2s|11.s24ps|11.s24ps|9.2s26p2s|9.2s26p2s|7.2s30p2s|7.34p|7.34p|5.2s34p2s|5.2s34p2s|5.38p|5.38p|4.s38ps|4.s2p2s7k2s12p2s7k2s2ps|4.s2p2s7k2s12p2s7k2s2ps|4.s2p2k3w6k12p2k4w5k2ps|4.s2p2k3w6k12p2k4w5k2ps|4.3s2k3w6k12p2k4w5k3s|4.3s2k3w6k12p2k4w5k3s|4.d2s11k3p6k3p11k2sd|5.2s11k2p8k2p11k2s|5.2s11k2p8k2p11k2s|5.2d2s7k2s2pk6wk2p2s7k2s2d|5.2d2s7k2s2pk6wk2p2s7k2s2d|7.2s5t2s4p8k4p2s5t2s|7.2s5t2s4p8k4p2s5t2s|7.2d5t20p5t2d|9.2u3t20p3t2u|9.2u3t20p3t2u|11.u2t2s16p2s2tu|11.u2t2s16p2s2tu|14.2u2s12p2s2u|14.2u2s12p2s2u|18.2d8s2d".split("|").map((r) => r.replace(/(\d*)(\D)/g, (_, n, c) => c.repeat(+n || 1)));
+    const isaacPal = { p: "#73625f", s: "#69504d", d: "#5e3a39", w: "#8b8a88", t: "#4f6669", u: "#344d50", k: "#040303" };
+    const isaacTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 48;
+      const x = c.getContext("2d");
+      x.fillStyle = isaacPal.p;
+      x.fillRect(0, 0, 48, 48);
+      isaacRows.forEach((r, j) => [...r].forEach((ch, i) => { if (isaacPal[ch]) { x.fillStyle = isaacPal[ch]; x.fillRect(i, j + 6, 1, 1); } }));
+      const t = new THREE.CanvasTexture(c);
+      t.magFilter = t.minFilter = THREE.NearestFilter;
+      t.generateMipmaps = false;
+      return t;
+    })();
+    const isaacG = sphere(.05, 40, 28);
+    isaacG.scale(1, .9, .9);
+    {
+      const p = isaacG.attributes.position, uv = isaacG.attributes.uv;
+      for (let n = 0; n < p.count; n++) {
+        const px = p.getX(n), py = p.getY(n), l = Math.hypot(px, py) || 1;
+        if (p.getZ(n) >= 0) uv.setXY(n, px / .12 + .5, py / .12 + .5); else uv.setXY(n, .5 + px / l * .45, .5 + py / l * .45);
+      }
+    }
+    const isaac = [{ g: isaacG, m: new THREE.MeshToonMaterial({ map: isaacTex, emissive: "#ffffff", emissiveMap: isaacTex, emissiveIntensity: .8 }) }];
+    const lzS = .9, lzP = (x, y, z) => [(x - .005) * lzS, y * lzS, z * lzS];
+    const limb = (pts, r) => {
+      const ps = pts.map((p) => lzP(...p)), rr = r * lzS, cv = new THREE.CatmullRomCurve3(ps.map((p) => V(...p)));
+      return [{ g: new THREE.TubeGeometry(cv, 20, rr, 12, false), m: mat(C.leaf), ol: false }].concat([ps[0], ps[ps.length - 1]].map((p) => ({ g: sphere(rr, 14, 10), m: mat(C.leaf), o: M(p), ol: false })));
+    };
+    const lazy = [
+      { g: sphere(.021 * lzS, 20, 14), m: mat(C.leaf), o: M(lzP(.058, .008, 0)), ol: false },
+      ...limb([[-.012, 0, 0], [.032, .001, 0]], .017),
+      ...limb([[-.074, .007, .004], [-.04, .007, .004], [-.008, .006, .004]], .0115),
+      ...limb([[-.072, -.008, -.004], [-.04, -.008, -.004], [-.008, -.007, -.004]], .0115),
+      ...limb([[.034, .017, .005], [.004, .023, .007], [-.03, .02, .007]], .0085),
+      ...limb([[.034, -.01, -.002], [.064, -.017, 0], [.082, -.007, -.002], [.085, .006, -.006]], .0085)
+    ];
     const defs = {
       red: bauble(C.tom),
       gold: bauble(C.sun),
@@ -4553,7 +4870,58 @@
         { g: new THREE.BoxGeometry(.04, .012, .022), m: mat(C.red), o: M([-.048, .012, 0], 1, [0, 0, .5]) },
         { g: sphere(.014), m: mat("#d82a3a"), o: M([-.006, 0, .027], [1.4, .8, .4]), ol: false },
         tiny(C.ink, [.04, .026, .016], .0038), tiny(C.ink, [.04, .026, -.016], .0038)
-      ]
+      ],
+      crew: [
+        { g: sphere(.04), m: mat("#e8322f"), o: M([0, .006, 0], [1, 1.35, .95]) },
+        { g: cyl(.014, .03, 12), m: mat("#e8322f"), o: M([-.017, -.047, 0]) },
+        { g: cyl(.014, .03, 12), m: mat("#e8322f"), o: M([.017, -.047, 0]) },
+        { g: new THREE.BoxGeometry(.05, .056, .026), m: mat("#c42326"), o: M([0, -.002, -.04]) },
+        { g: sphere(.03), m: mat("#a8e6ff"), o: M([0, .024, .032], [1.15, .62, .55]) },
+        { g: sphere(.008), m: mat(C.white), o: M([.014, .031, .046], [1.4, .7, .5]), ol: false }
+      ],
+      triforce: [{ g: ext([tri(0, triH / 4, triA), tri(-triS / 4, -triH / 4, triA), tri(triS / 4, -triH / 4, triA)], .02), m: mat("#ffcf3f") }],
+      mallow: [
+        { g: new THREE.TubeGeometry(stickC, 32, .0045, 7, false), m: mat("#8f8a84"), ol: new THREE.TubeGeometry(stickC, 32, .0075, 7, false) },
+        { g: new THREE.ConeGeometry(.0045, .014, 7), m: mat("#8f8a84"), o: M(along(.068), 1, [0, 0, tilt]) },
+        { g: mallowG, m: mat("#f5f2ea"), o: M(along(.03), 1, [0, 0, tilt]) },
+        tiny("#6f6a64", along(-.05, .0035), .0028), tiny("#6f6a64", along(-.022, -.0035), .0028)
+      ],
+      caco: [
+        { g: sphere(.052, 22, 16), m: mat("#d8322f") },
+        { g: new THREE.ConeGeometry(.009, .03, 8), m: mat("#6f86d8"), o: M([-.024, .05, 0], 1, [0, 0, .4]) },
+        { g: new THREE.ConeGeometry(.009, .03, 8), m: mat("#6f86d8"), o: M([.024, .05, 0], 1, [0, 0, -.4]) },
+        { g: sphere(.022), m: mat(C.white), o: M([0, .012, .045], [1, 1, .5]) },
+        { g: sphere(.012), m: mat("#3fd24f"), o: M([0, .012, .054], [1, 1, .4]), ol: false },
+        { g: sphere(.005), m: mat("#151515"), o: M([0, .012, .059]), ol: false },
+        { g: sphere(.02), m: mat("#5a0d12"), o: M([0, -.026, .043], [1.35, .6, .4]), ol: false }
+      ].concat([-.016, -.006, .006, .016].map((xx) => ({ g: new THREE.ConeGeometry(.004, .009, 6), m: mat(C.white), o: M([xx, -.021, .049], 1, [Math.PI, 0, 0]), ol: false }))),
+      joker: [
+        { g: new THREE.BoxGeometry(.072, .1, .006), m: mat(C.white) },
+        { g: new THREE.PlaneGeometry(.068, .096), m: mat(C.white, { map: jokerTex }), o: M([0, 0, .0032]), ol: false },
+        { g: new THREE.PlaneGeometry(.068, .096), m: mat(C.white, { map: cardBack }), o: M([0, 0, -.0032], 1, [0, Math.PI, 0]), ol: false }
+      ],
+      creeper: [
+        { g: new THREE.BoxGeometry(.075, .075, .075), m: mat(C.white, { map: creeperSide }) },
+        { g: new THREE.PlaneGeometry(.075, .075), m: mat(C.white, { map: creeperFace }), o: M([0, 0, .0378]), ol: false }
+      ],
+      helmet,
+      fungus,
+      eye: [
+        { g: sphere(.048, 24, 18), m: mat(C.white, { map: eyeTex }), o: M(0, 1, [0, -eyeA, 0]) },
+        { g: sphere(.024, 20, 14), m: mat("#2f5fd8"), o: M(eyeP(.043), [.32, 1, 1], [0, -eyeA, 0]) },
+        { g: sphere(.016, 16, 12), m: mat("#7d7a2a"), o: M(eyeP(.0468), [.32, 1, 1], [0, -eyeA, 0]), ol: false },
+        { g: sphere(.009, 12, 10), m: mat("#151515"), o: M(eyeP(.0505), [.32, 1, 1], [0, -eyeA, 0]), ol: false }
+      ].concat(tendrils),
+      chip: [
+        { g: new THREE.BoxGeometry(.08, .05, .01), m: mat("#fcee0a") },
+        { g: new THREE.BoxGeometry(.032, .024, .006), m: mat("#1b1b24"), o: M([0, 0, .007]) },
+        { g: new THREE.BoxGeometry(.066, .0025, .002), m: mat("#2ef2ff", { emissive: "#2ef2ff", ei: .6 }), o: M([0, .017, .0062]), ol: false },
+        { g: new THREE.BoxGeometry(.066, .0025, .002), m: mat("#2ef2ff", { emissive: "#2ef2ff", ei: .6 }), o: M([0, -.017, .0062]), ol: false }
+      ].concat([0, 1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((s) => ({ g: new THREE.BoxGeometry(.006, .012, .004), m: mat("#9aa3ad"), o: M([-.03 + i * .012, s * .031, 0]), ol: false })))),
+      isaac,
+      badge: [{ g: peakG, m: mat("#bf8e3f"), ol: peakOl }, { g: peakFace, m: mat(C.white, { map: badgeTex }), ol: false }],
+      feather,
+      lazy
     };
     const ol = new THREE.MeshBasicMaterial({ color: "#141414", side: THREE.BackSide }), box = new THREE.Box3(), sz = new THREE.Vector3(), ct = new THREE.Vector3();
     const edgeOf = (pt) => {
@@ -4665,7 +5033,7 @@
         return { mesh, off };
       });
     };
-    const taken = new Uint8Array(cap), kindOf = {}, idxOf = {}, hidden = new Map(), ghosts = new Map(), aims = new Set();
+    const taken = new Uint8Array(cap), kindOf = {}, idxOf = {}, rotOf = {}, hidden = new Map(), ghosts = new Map(), aims = new Set();
     const blocked = (i) => taken[i] || hidden.has(i) || aims.has(i);
     const hp = new Float32Array(Math.max(1, cap) * 3);
     slots.forEach((v, i) => { hp[i * 3] = v.x; hp[i * 3 + 1] = v.y; hp[i * 3 + 2] = v.z; });
@@ -4674,17 +5042,22 @@
     const hintPts = new THREE.Points(hgeo, new THREE.PointsMaterial({ size: .05, map: softDot(), color: TS.halo, transparent: true, opacity: 0, depthWrite: false }));
     hintPts.visible = false;
     pivot.add(hintPts);
-    const M = new THREE.Matrix4(), Tm = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), SC = new THREE.Vector3();
+    const M = new THREE.Matrix4(), Tm = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), SC = new THREE.Vector3();
     const ryOf = (slot) => Math.atan2(slots[slot].x, slots[slot].z) + ((slot * .618) % 1 - .5) * .7;
-    const writeInst = (k, idx, pos, ry, sc) => {
+    const rotNum = (v) => (Number.isFinite(v) ? clamp(v, -7, 7) : 0);
+    const wrapRot = (v) => Math.atan2(Math.sin(v), Math.cos(v));
+    const writeInst = (k, idx, pos, ry, sc, rot) => {
       Q.setFromAxisAngle(Y, ry);
+      if (rot) Q.multiply(Q2.setFromAxisAngle(Z, rot));
       SC.set(sc, sc, sc);
       M.compose(pos, Q, SC);
       k.parts.forEach((pt) => { Tm.multiplyMatrices(M, pt.off); pt.mesh.setMatrixAt(idx, Tm); pt.mesh.instanceMatrix.needsUpdate = true; });
     };
-    const addDecor = (id, slot, delay) => {
+    const addDecor = (id, slot, delay, rot) => {
       const k = kinds[id];
       if (!k || slot < 0 || slot >= cap || taken[slot]) return false;
+      const r = rot == null ? rotOf[slot] || 0 : rot;
+      rotOf[slot] = r;
       room(k, k.n + 1);
       const idx = k.n++;
       k.slots[idx] = slot;
@@ -4695,21 +5068,29 @@
       hp[slot * 3 + 1] = -99;
       hgeo.attributes.position.needsUpdate = true;
       const pos = slots[slot], ry = ryOf(slot);
-      if (delay == null) { writeInst(k, idx, pos, ry, 1); return true; }
-      writeInst(k, idx, pos, ry, .001);
+      if (delay == null) { writeInst(k, idx, pos, ry, 1, r); return true; }
+      writeInst(k, idx, pos, ry, .001, r);
       const p2 = new THREE.Vector3();
       tween(.55, (e) => {
         if (kindOf[slot] !== id) return;
         p2.set(pos.x, pos.y + (1 - Math.min(1, e)) * .2, pos.z);
-        writeInst(k, idxOf[slot], p2, ry, Math.max(.001, e));
+        writeInst(k, idxOf[slot], p2, ry, Math.max(.001, e), rotOf[slot]);
       }, EASE.back, delay);
       return true;
+    };
+    const turnDecor = (slot, rot) => {
+      const id = kindOf[slot];
+      if (id == null) { rotOf[slot] = rot; return; }
+      const k = kinds[id], r0 = rotOf[slot] || 0, r1 = r0 + wrapRot(rot - r0);
+      rotOf[slot] = rot;
+      if (REDUCED) { writeInst(k, idxOf[slot], slots[slot], ryOf(slot), 1, rot); return; }
+      tween(.45, (e) => { if (kindOf[slot] === id) writeInst(k, idxOf[slot], slots[slot], ryOf(slot), 1, r0 + (r1 - r0) * e); }, EASE.back);
     };
     const removeDecor = (slot) => {
       const id = kindOf[slot];
       if (id == null) return;
       const k = kinds[id], idx = idxOf[slot], last = k.n - 1;
-      if (idx !== last) { const ls = k.slots[last]; k.slots[idx] = ls; idxOf[ls] = idx; writeInst(k, idx, slots[ls], ryOf(ls), 1); }
+      if (idx !== last) { const ls = k.slots[last]; k.slots[idx] = ls; idxOf[ls] = idx; writeInst(k, idx, slots[ls], ryOf(ls), 1, rotOf[ls] || 0); }
       k.slots.length = last;
       k.n = last;
       k.parts.forEach((pt) => { pt.mesh.count = k.n; pt.mesh.visible = k.n > 0; });
@@ -4722,7 +5103,7 @@
     const want = {};
     cfg.decor.forEach((d) => { want[d[0]] = (want[d[0]] || 0) + 1; });
     Object.keys(want).forEach((id) => { if (kinds[id]) room(kinds[id], want[id]); });
-    cfg.decor.forEach((d) => addDecor(d[0], d[1]));
+    cfg.decor.forEach((d) => addDecor(d[0], d[1], null, rotNum(d[2])));
 
     const own = new Set(cfg.own || []);
     const halo = new Float32Array(9), haloGeo = new THREE.BufferGeometry();
@@ -4774,14 +5155,43 @@
       const d = has ? null : defaultSpot(k < 1e6 ? k - 1 : i);
       return { w: [a[0], a[1], a[6] ? 1 : 0], x: has ? a[2] : d[0], z: has ? a[3] : d[1], ry: Number.isFinite(a[4]) ? a[4] : d ? d[2] : 0, k, mine: mineRec };
     };
+    const HB = .2;
+    const axes = (ry) => { const c = Math.cos(ry), s = Math.sin(ry); return [[c, -s], [s, c]]; };
+    const reach = (u, A) => HB * (Math.abs(u[0] * A[0][0] + u[1] * A[0][1]) + Math.abs(u[0] * A[1][0] + u[1] * A[1][1]));
+    const hits = (a, b) => {
+      const dx = b.x - a.x, dz = b.z - a.z;
+      if (dx * dx + dz * dz >= 8 * HB * HB) return false;
+      const A = axes(a.ry), B = axes(b.ry);
+      return A.concat(B).every((u) => Math.abs(dx * u[0] + dz * u[1]) < reach(u, A) + reach(u, B));
+    };
+    const blocker = (q, placed) => placed.find((o) => o.y < 1e-6 && hits(q, o));
+    const freeNear = (x, z, ry, placed) => {
+      const b = blocker({ x, z, ry }, placed);
+      if (!b) return [x, z];
+      const a0 = Math.hypot(x - b.x, z - b.z) > 1e-4 ? Math.atan2(z - b.z, x - b.x) : Math.atan2(z, x);
+      for (let ring = 1; ring <= 50; ring++) {
+        const d = ring * .04, n = Math.max(8, Math.ceil(2 * Math.PI * d / .05));
+        for (let j = 0; j < n; j++) {
+          const a = a0 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) / n * Math.PI * 2;
+          const cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, r = Math.hypot(cx, cz);
+          if (r < minR || r > maxR) continue;
+          if (!blocker({ x: cx, z: cz, ry }, placed)) return [cx, cz];
+        }
+      }
+      return [x, z];
+    };
+    const settle = (x0, z0, ry, placed) => {
+      let [x, z] = fitR(x0, z0), sup = null;
+      placed.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
+      if (sup && roomy(sup)) return { q: { x: sup.x, y: sup.y + TOP, z: sup.z, ry, covered: false }, sup };
+      [x, z] = freeNear(x, z, ry, placed);
+      return { q: { x, y: 0, z, ry, covered: false }, sup: null };
+    };
     const layout = (recs) => {
       const out = new Map(), placed = [];
       recs.slice().sort((a, b) => a.k - b.k).forEach((r) => {
-        let [x, z] = fitR(r.x, r.z), y = 0, sup = null;
-        placed.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
-        if (sup && !roomy(sup)) sup = null;
-        if (sup) { x = sup.x; z = sup.z; y = sup.y + TOP; sup.covered = true; }
-        const q = { x, y, z, ry: r.ry, covered: false };
+        const { q, sup } = settle(r.x, r.z, r.ry, placed);
+        if (sup) sup.covered = true;
         placed.push(q);
         out.set(r, q);
       });
@@ -4822,19 +5232,20 @@
         let gf;
         if (bi >= 0) { gf = pool[bi]; pool[bi] = null; place(gf, q, animate ? "glide" : "snap"); }
         else { gf = mkGift(r.w); place(gf, q, animate ? "drop" : "snap"); }
-        gf.bowOn(!q.covered);
+        gf.bowOn(!q.covered, !animate);
         return gf;
       });
       pool.forEach((g) => { if (g) pivot.remove(g.g); });
       if (cfg.readOnly || wrapping) return;
       if (mineRec) {
         const q = pos.get(mineRec);
-        if (!mineG) { mineG = mkGift(mineRec.w); place(mineG, q, "snap"); }
+        let snapBow = !animate;
+        if (!mineG) { mineG = mkGift(mineRec.w); place(mineG, q, "snap"); snapBow = true; }
         else {
           if (!editing && !sameWrap(mineG.w, mineRec.w)) mineG.set(mineRec.w);
           if (!giftDrag) place(mineG, q, animate ? "glide" : "snap");
         }
-        mineG.bowOn(!q.covered);
+        mineG.bowOn(!q.covered, snapBow);
       } else if (mineG) { pivot.remove(mineG.g); mineG = null; }
     };
     syncGifts(cfg.presents || [], cfg.mine, false);
@@ -4861,7 +5272,7 @@
     st.zoomBy = (f) => { interacted = true; if (camBusy) return; const z0 = cam.zoom, z1 = clamp(z0 * f, ZMIN, ZMAX); tween(.3, (e) => { cam.zoom = z0 + (z1 - z0) * e; }); };
     let wrapView = null;
     st.resetCam = () => { interacted = true; camTo((wrapping || editing) && wrapView ? wrapView : HOME, .9); };
-    st.wheel = (e) => { interacted = true; if (camBusy) return; const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); cam.zoom = clamp(cam.zoom * Math.exp(dy * .0012), ZMIN, ZMAX); };
+    st.wheel = (e) => { interacted = true; if (mode === "drag" && held.g) { held.rot -= e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .004; held.turned = true; carry(); return; } if (giftDrag && mineG) { turnGift(giftDrag.ry - e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .004); return; } if (camBusy) return; const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); cam.zoom = clamp(cam.zoom * Math.exp(dy * .0012), ZMIN, ZMAX); };
 
     const freeSpot = () => {
       const near = gifts.map((gf) => gf.to);
@@ -4920,11 +5331,19 @@
     const pickMine = (p) => !!mineG && ray(p).intersectObject(mineG.g, true).length > 0;
     const giftAt = (p) => {
       if (!ray(p).ray.intersectPlane(ground, gp)) return null;
-      const [x, z] = fitR(gp.x, gp.z);
-      let sup = null;
-      giftDrag.base.forEach((q) => { if (Math.hypot(q.x - x, q.z - z) < NEAR && (!sup || q.y > sup.y)) sup = q; });
-      if (sup && !roomy(sup)) sup = null;
-      return sup ? { x: sup.x, y: sup.y + TOP, z: sup.z, ry: giftDrag.ry, covered: false } : { x, y: 0, z, ry: giftDrag.ry, covered: false };
+      giftDrag.raw = [gp.x, gp.z];
+      return settle(gp.x, gp.z, giftDrag.ry, giftDrag.base).q;
+    };
+    const turnGift = (ry) => {
+      const d = giftDrag;
+      d.ry = ry;
+      d.turned = true;
+      const [x, z] = d.raw || [mineG.to.x, mineG.to.z];
+      d.pos = settle(x, z, ry, d.base).q;
+    };
+    const twistAngle = (pid) => {
+      const a = ptrs.get(pid), b = [...ptrs.entries()].find(([id]) => id !== pid);
+      return a && b ? Math.atan2(b[1].y - a.y, b[1].x - a.x) : null;
     };
     const giftEnd = (cancel) => {
       const d = giftDrag;
@@ -4933,12 +5352,21 @@
       justDragged = true;
       cb.drag(null);
       if (!mineG) return;
-      if (cancel || !d.pos || Math.hypot(d.pos.x - mineG.to.x, d.pos.z - mineG.to.z) < .04) { place(mineG, mineG.to, "glide"); return; }
-      place(mineG, d.pos, "glide");
+      if (!cancel && !d.turned && d.travel < 8 && performance.now() - d.t0 < 450) {
+        giftDrag = d;
+        d.raw = null;
+        turnGift(mineG.to.ry + Math.PI / 4);
+        giftDrag = null;
+      }
+      const moved = d.pos && (Math.hypot(d.pos.x - mineG.to.x, d.pos.z - mineG.to.z) >= .04 || Math.abs(d.pos.ry - mineG.to.ry) > .01);
+      if (cancel || !moved) { place(mineG, mineG.to, "glide"); return; }
+      const ry = Math.atan2(Math.sin(d.pos.ry), Math.cos(d.pos.ry));
+      mineG.g.rotation.y += ry - d.pos.ry;
       const r3 = (v) => Math.round(v * 1000) / 1000;
-      cb.giftMoved(r3(d.pos.x), r3(d.pos.z), r3(d.pos.ry));
+      place(mineG, { ...d.pos, ry }, "glide");
+      cb.giftMoved(r3(d.pos.x), r3(d.pos.z), r3(ry));
     };
-    const carry = () => { cb.carry({ k: held.kind, from: held.from, s: held.slot, p: [held.goal.x, held.goal.y, held.goal.z] }); };
+    const carry = () => { cb.carry({ k: held.kind, from: held.from, s: held.slot, p: [held.goal.x, held.goal.y, held.goal.z], a: held.rot }); };
     const dragMove = (p) => {
       ray(p);
       const h = rc.intersectObjects(tierMeshes, false)[0];
@@ -4953,10 +5381,11 @@
       else { rc.ray.at(st.camera.position.distanceTo(st.target) * .8, held.goal); held.overBox = p.cx != null && cb.overBox(p.cx, p.cy); setState(held.overBox ? "box" : "free"); }
       carry();
     };
-    const startDrag = (kind, from, world, pid) => {
+    const startDrag = (kind, from, world, pid, rot, p0) => {
       held.g = buildOrn(kinds[kind]);
       held.g.position.copy(world);
       held.kind = kind; held.from = from; held.pid = pid; held.slot = -1; held.state = null; held.overBox = false;
+      held.rot = held.rot0 = rot || 0; held.turned = false; held.twist = null; held.p0 = p0 || null; held.t0 = performance.now(); held.travel = 0;
       held.goal.copy(world);
       held.goal.y += .3;
       s.add(held.g);
@@ -4970,17 +5399,22 @@
     };
     const dragEnd = (cancel) => {
       cb.release();
-      const g = held.g, k = held.kind, from = held.from;
-      let slot = held.slot;
-      held.g = null; mode = null; hintPts.visible = false; justDragged = true;
+      const g = held.g, k = held.kind, from = held.from, quick = !!held.p0 && held.travel < 8 && performance.now() - held.t0 < 450;
+      let slot = held.slot, rot = held.rot;
+      held.g = null; mode = null; hintPts.visible = false; justDragged = true; held.twist = null;
       if (slot >= 0 && blocked(slot)) slot = -1;
       if (!cancel && slot >= 0) {
         s.remove(g);
-        addDecor(k, slot, 0);
+        if (from === slot && !held.turned && quick) rot += Math.PI / 4;
+        rot = Math.round(wrapRot(rot) * 1000) / 1000;
+        const turned = Math.abs(wrapRot(rot - held.rot0)) > .01;
         own.add(slot);
-        if (from < 0) cb.placed(k, slot);
-        else if (from === slot) { cb.hint("treeSameSpot"); cb.dropped(); }
-        else cb.moved(from, slot);
+        if (from < 0) { addDecor(k, slot, 0, rot); cb.placed(k, slot, rot); }
+        else if (from === slot) {
+          addDecor(k, slot, null, held.rot0);
+          if (turned) { turnDecor(slot, rot); cb.moved(slot, slot, rot); }
+          else { cb.hint("treeSameSpot"); cb.dropped(); }
+        } else { addDecor(k, slot, 0, rot); cb.moved(from, slot, rot); }
       } else if (cancel && from >= 0) {
         s.remove(g);
         addDecor(k, from);
@@ -5004,6 +5438,8 @@
       ptrs.set(e.pointerId, { x: p.x, y: p.y });
       interacted = true;
       justDragged = false;
+      if (mode === "gift" && ptrs.size === 2) { const a = twistAngle(giftDrag.pid); if (a != null) giftDrag.twist = { a0: a, ry0: giftDrag.ry }; return; }
+      if (mode === "drag" && held.pid !== "ext" && ptrs.size === 2) { const a = twistAngle(held.pid); if (a != null) held.twist = { a0: a, r0: held.rot }; return; }
       if (camBusy || mode === "drag" || mode === "gift") return;
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; return; }
       if (ptrs.size > 2) return;
@@ -5015,12 +5451,12 @@
           removeDecor(sl2);
           own.delete(sl2);
           updateHalo();
-          startDrag(k, sl2, w, e.pointerId);
+          startDrag(k, sl2, w, e.pointerId, rotOf[sl2] || 0, { x: p.x, y: p.y });
           dragMove(p);
           return;
         }
         if (pickMine(p)) {
-          giftDrag = { pid: e.pointerId, ry: mineG.to.ry, pos: null, base: Array.from(layout(recsNow).values()) };
+          giftDrag = { pid: e.pointerId, ry: mineG.to.ry, pos: null, raw: null, base: Array.from(layout(recsNow).values()), p0: { x: p.x, y: p.y }, t0: performance.now(), travel: 0, turned: false, twist: null };
           mode = "gift";
           cb.drag("gift");
           return;
@@ -5033,8 +5469,20 @@
     st.move = (p, e) => {
       if (!ptrs.has(e.pointerId)) return;
       ptrs.set(e.pointerId, { x: p.x, y: p.y });
-      if (mode === "drag") { if (e.pointerId === held.pid) dragMove(p); return; }
-      if (mode === "gift") { if (e.pointerId === giftDrag.pid) giftDrag.pos = giftAt(p) || giftDrag.pos; return; }
+      if (mode === "drag") {
+        if (e.pointerId === held.pid) { if (held.p0) held.travel = Math.max(held.travel, Math.hypot(p.x - held.p0.x, p.y - held.p0.y)); dragMove(p); }
+        if (held.twist && ptrs.size >= 2) { const a = twistAngle(held.pid); if (a != null) { held.rot = held.twist.r0 - (a - held.twist.a0); held.turned = true; carry(); } }
+        return;
+      }
+      if (mode === "gift") {
+        const d = giftDrag;
+        if (e.pointerId === d.pid) {
+          d.travel = Math.max(d.travel, Math.hypot(p.x - d.p0.x, p.y - d.p0.y));
+          if (d.travel >= 8) d.pos = giftAt(p) || d.pos;
+        }
+        if (d.twist && ptrs.size >= 2) { const a = twistAngle(d.pid); if (a != null) turnGift(d.twist.ry0 - (a - d.twist.a0)); }
+        return;
+      }
       if (camBusy) return;
       if (mode === "pinch" && ptrs.size >= 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -5051,8 +5499,12 @@
     };
     st.up = (p, e) => {
       ptrs.delete(e.pointerId);
-      if (mode === "drag") { if (e.pointerId === held.pid) dragEnd(e.type === "pointercancel"); return; }
-      if (mode === "gift") { if (e.pointerId === giftDrag.pid) giftEnd(e.type === "pointercancel"); return; }
+      if (mode === "drag") { if (e.pointerId === held.pid) dragEnd(e.type === "pointercancel"); else held.twist = null; return; }
+      if (mode === "gift") {
+        if (e.pointerId === giftDrag.pid) giftEnd(e.type === "pointercancel");
+        else giftDrag.twist = null;
+        return;
+      }
       if (mode === "pinch") { if (ptrs.size === 1) { const v = [...ptrs.values()][0]; last = { x: v.x, y: v.y }; mode = "orbit"; vel = 0; } else if (!ptrs.size) mode = null; return; }
       if (!ptrs.size) mode = null;
     };
@@ -5069,7 +5521,7 @@
       ray(p);
       const w = rc.ray.at(st.camera.position.distanceTo(st.target) * .8, new THREE.Vector3());
       interacted = true;
-      startDrag(kind, -1, w, "ext");
+      startDrag(kind, -1, w, "ext", 0, null);
       held.goal.copy(w);
       dragMove(p);
       return true;
@@ -5078,16 +5530,26 @@
     st.dragDrop = (cx, cy, cancel) => { if (mode === "drag" && held.pid === "ext") { dragMove(toP(cx, cy)); dragEnd(!!cancel); } };
     st.busy = () => !!held.g || wrapping || !!editing || !!giftDrag;
     st.ownCount = () => own.size;
+    st.ownDecor = () => [...own].filter((sl) => kindOf[sl] != null).map((sl) => [sl, kindOf[sl]]);
+    st.focusSlot = (sl) => {
+      if (kindOf[sl] == null || wrapping || editing || camBusy) return;
+      interacted = true;
+      const w = pivot.localToWorld(slots[sl].clone());
+      camTo({ yaw: Math.atan2(w.x, w.z), pitch: .2, zoom: 1, target: [w.x, w.y, w.z], fitW: 1.3, fitH: 1.2, lift: .12 }, .9);
+    };
     st.freeCount = () => { let n = 0; for (let i = 0; i < cap; i++) if (!blocked(i)) n++; return n; };
     st.unplace = (slot) => { removeDecor(slot); own.delete(slot); updateHalo(); };
 
     st.sync = (d, animate) => {
-      const want = new Map();
-      d.decor.forEach(([k, sp]) => { if (sp >= 0 && sp < cap) want.set(sp, k); });
-      hidden.forEach((k, sp) => { if (want.has(sp)) { hidden.set(sp, want.get(sp)); want.delete(sp); } else hidden.delete(sp); });
-      Object.keys(kindOf).map(Number).forEach((sp) => { if (want.get(sp) !== kindOf[sp]) removeDecor(sp); });
+      const want = new Map(), wantR = new Map();
+      d.decor.forEach(([k, sp, r]) => { if (sp >= 0 && sp < cap) { want.set(sp, k); wantR.set(sp, rotNum(r)); } });
+      hidden.forEach((k, sp) => { if (want.has(sp)) { hidden.set(sp, want.get(sp)); rotOf[sp] = wantR.get(sp); want.delete(sp); } else hidden.delete(sp); });
+      Object.keys(kindOf).map(Number).forEach((sp) => {
+        if (want.get(sp) !== kindOf[sp]) removeDecor(sp);
+        else if (Math.abs(wrapRot((rotOf[sp] || 0) - wantR.get(sp))) > .005) turnDecor(sp, wantR.get(sp));
+      });
       let n = 0;
-      want.forEach((k, sp) => { if (kindOf[sp] == null && !taken[sp]) addDecor(k, sp, animate ? .05 + Math.min(n++, 24) * .04 : null); });
+      want.forEach((k, sp) => { if (kindOf[sp] == null && !taken[sp]) addDecor(k, sp, animate ? .05 + Math.min(n++, 24) * .04 : null, wantR.get(sp)); });
       own.clear();
       d.own.forEach((sp) => own.add(sp));
       updateHalo();
@@ -5117,6 +5579,7 @@
         s.add(g);
       }
       gh.last = performance.now();
+      gh.a = rotNum(f.a);
       gh.s = spotOk(f.s) ? f.s : -1;
       if (spotOk(f.from) && gh.from !== f.from) {
         if (gh.from >= 0) restoreSpot(gh.from);
@@ -5133,12 +5596,13 @@
       const gh = ghosts.get(h);
       if (!gh || !f) return;
       const r = f.r;
+      if ((r === "placed" || r === "moved") && spotOk(f.s) && f.s === gh.from) hidden.delete(f.s);
       if ((r === "placed" || r === "moved") && spotOk(f.s) && !taken[f.s] && !hidden.has(f.s)) {
         ghosts.delete(h);
         reaim();
         s.remove(gh.g);
         gh.g.traverse((m) => { if (m.material) m.material.dispose(); });
-        addDecor(gh.k, f.s, 0);
+        addDecor(gh.k, f.s, 0, Number.isFinite(f.a) ? rotNum(f.a) : gh.a || 0);
         if (gh.from >= 0) hidden.delete(gh.from);
         return;
       }
@@ -5187,14 +5651,15 @@
       st.fitH = cam.fitH;
       if (hintPts.visible) hintPts.material.opacity = .45 + .35 * Math.sin(tm * 4);
       haloPts.material.opacity = .35 + .3 * Math.sin(tm * 3);
-      if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = Math.sin(tm * 6) * .15; }
+      if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = held.rot + Math.sin(tm * 6) * .15; }
       if (giftDrag && giftDrag.pos && mineG) { spot.set(giftDrag.pos.x, giftDrag.pos.y + .06, giftDrag.pos.z); mineG.g.position.lerp(spot, 1 - Math.pow(.0005, dt)); }
+      if (giftDrag && mineG) mineG.g.rotation.y += (giftDrag.ry - mineG.g.rotation.y) * (1 - Math.pow(.0005, dt));
       const nowMs = performance.now();
       ghosts.forEach((gh) => {
         if (nowMs - gh.last > 30000) { dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }); return; }
         if (REDUCED) { gh.g.position.copy(gh.goal); return; }
         gh.g.position.lerp(gh.goal, 1 - Math.pow(.0005, dt));
-        gh.g.rotation.z = Math.sin(tm * 6) * .15;
+        gh.g.rotation.z = (gh.a || 0) + Math.sin(tm * 6) * .15;
       });
       if (st.starred && star.visible) star.rotation.y += dt * .5;
       if (burst) {
@@ -5270,7 +5735,7 @@
     function mount() {
       if (dead) return;
       try {
-        const play = p.starred && !starRun && !starSeen(p.room);
+        const play = p.starred && !starRun;
         st = stageTree({ cap: p.cap, people: p.people, decor: p.decor, own: p.mine, presents: p.presents, mine: p.my_present, starred: isStarred() && !play, readOnly: org }, stageCb);
         mountStage($("tStage"), st);
       } catch (e) {
@@ -5301,14 +5766,43 @@
     }
 
     const say = (key) => toast(t(key));
+    function drawPips(left) {
+      const box = $("tPips");
+      box.classList.toggle("hidden", org);
+      if (org) return;
+      const list = st && st.ownDecor ? st.ownDecor().slice(0, 3) : [];
+      const used = Math.max(list.length, 3 - left);
+      const sig = [list.map((x) => x.join(":")).join(","), used, !!st, t("treeFindDecor")].join("|");
+      if (box.dataset.sig === sig) return;
+      box.dataset.sig = sig;
+      box.textContent = "";
+      for (let i = 0; i < 3; i++) {
+        const it = list[i], src = it && st.thumbs && st.thumbs[it[1]];
+        if (src) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.slot = it[0];
+          b.setAttribute("aria-label", t("treeFindDecor"));
+          const img = document.createElement("img");
+          img.alt = "";
+          img.draggable = false;
+          img.src = src;
+          b.appendChild(img);
+          box.appendChild(b);
+        } else {
+          const s = document.createElement("i");
+          if (i < used) s.className = "on";
+          box.appendChild(s);
+        }
+      }
+    }
     function paint() {
       if (!p || dead) return;
       const starred = isStarred(), left = leftNow();
       $("tRoot").classList.toggle("star", starred);
-      $("tKicker").textContent = p.name ? t("treeKicker", p.name) : t("treeKickerGeneric");
+      $("tKicker").textContent = p.name || t("treeKickerGeneric");
       $("tDay").textContent = t("treeDay", p.day);
-      $("tPips").classList.toggle("hidden", org);
-      Array.from($("tPips").children).forEach((x, i) => x.classList.toggle("on", i < left));
+      drawPips(left);
       $("tGift").classList.toggle("hidden", org);
       $("tGiftCount").textContent = t(p.my_present ? "treeMineIn" : "treeMineMissing");
       $("treeBought").classList.toggle("hidden", org || !!p.my_present || wrapping);
@@ -5321,16 +5815,51 @@
       $("tWrap").classList.toggle("hidden", !wrapping);
       if (gl === false) $("tNoGL").textContent = t(org ? "treeNoGLOrg" : "treeNoGL");
     }
-    const show = (id, text) => { $(id).textContent = text; $(id).classList.toggle("hidden", !text); };
+    const goal = { sig: "", keys: [] };
+    const wrapKey = (a) => [a[0], a[1], a[6] ? 1 : 0].join(".");
+    function drawGoal(soon) {
+      const keys = p.presents.concat(p.my_present ? [p.my_present] : []).map(wrapKey)
+        .sort((a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+      const total = Math.max(keys.length, p.people), mine = !org && !p.my_present;
+      const sig = keys.join(",") + "|" + total + "|" + mine;
+      $("tCount").textContent = `${keys.length}/${p.people}`;
+      $("tGoal").classList.toggle("soon", soon);
+      $("tGoal").setAttribute("aria-label", t("treeGoalAria", keys.length, p.people));
+      if (sig === goal.sig) return fadeGifts();
+      const left = goal.keys.slice();
+      const fresh = keys.map((k) => { const i = left.indexOf(k); if (i >= 0) { left.splice(i, 1); return false; } return true; });
+      const step = Math.min(90, 1100 / Math.max(1, fresh.filter(Boolean).length));
+      goal.sig = sig;
+      goal.keys = keys;
+      const box = $("tGifts");
+      box.textContent = "";
+      let k = 0;
+      for (let i = 0; i < total; i++) {
+        const g = document.createElement("i");
+        if (i < keys.length) {
+          const [pi, ri, ng] = keys[i].split(".").map(Number), pa = PAPERS[pi] || PAPERS[0], rb = RIBBONS[ri] || RIBBONS[0];
+          const c = ng ? invHex : (h) => h;
+          g.className = "on";
+          g.style.setProperty("--pp", c(pa.paper));
+          g.style.setProperty("--ik", c(pa.ink));
+          g.style.setProperty("--rb", c(rb));
+          g.appendChild(document.createElement("b"));
+          if (fresh[i]) { g.classList.add("drop"); g.style.animationDelay = Math.round(k++ * step) + "ms"; }
+        } else if (mine && i === keys.length) g.className = "mine";
+        box.appendChild(g);
+      }
+      box.onscroll = fadeGifts;
+      fadeGifts();
+    }
+    function fadeGifts() {
+      const box = $("tGifts");
+      box.classList.toggle("more", box.scrollLeft + box.clientWidth < box.scrollWidth - 2);
+    }
     function tick() {
       if (!p || dead) return;
       const nw = now(), at = p.star_at ? Date.parse(p.star_at) : 0, up = isStarred() || (at && nw >= at);
       if (at && nw >= at && gl !== null && !starRun && !(st && st.starred)) runStar();
-      const n = p.presents.length + (p.my_present ? 1 : 0);
-      show("tCount", up ? t("treeMerry") : `${Math.min(n, p.people)}/${p.people}`);
-      show("tCountL", up ? t("treeOpenGifts") : t("treeGoalLabel"));
-      show("tWhen", up ? "" : at ? t("treeStarSoon") : t("treeGoalHint"));
-      $("tCount").classList.toggle("soon", !up && !!at);
+      drawGoal(!up && !!at);
       if (nw >= Date.parse(p.day_end)) fire("day:" + p.day_end);
       if (at && nw >= at && !p.starred) fire("star:" + p.star_at);
     }
@@ -5343,7 +5872,6 @@
     function runStar() {
       if (starRun) return;
       starRun = true;
-      if (p && p.room) markStar(p.room);
       if (wrapping) closeWrap(false);
       if (st && !st.starred) {
         st.starMoment();
@@ -5396,8 +5924,8 @@
       return r;
     }
     let carried = false;
-    function settle(r, ok, slot, had) {
-      room.handEnd(ok ? r : "cancel", slot, had);
+    function settle(r, ok, slot, had, a) {
+      room.handEnd(ok ? r : "cancel", slot, had, a);
       if (!ok) refresh();
       syncStage();
       paint();
@@ -5412,7 +5940,7 @@
         const r = b.getBoundingClientRect();
         return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10;
       },
-      canLift: () => !!p && !isStarred(),
+      canLift: () => !!p && !$("tRoot").classList.contains("starring"),
       carry: (f) => room.hand(f),
       release: () => { carried = room.release(); },
       dropped: () => { room.handEnd("cancel", -1, carried); syncStage(); paint(); },
@@ -5423,21 +5951,21 @@
         if (r && r.error === "star") runStar();
         if (r) refresh();
       },
-      placed: async (k, slot) => {
+      placed: async (k, slot, rot) => {
         const had = carried;
         paint();
-        const r = await save("hang_decoration", { kind: k, spot: slot });
-        if (r && !r.error) return settle("placed", true, slot, had);
+        const r = await save("hang_decoration", { kind: k, spot: slot, rot: rot || 0 });
+        if (r && !r.error) return settle("placed", true, slot, had, rot);
         if (r && r.error === "taken") { if (st) st.unplace(slot); say("treeTaken"); }
         else if (r && r.error === "limit") say("treeLimit");
         else if (r && r.error === "star") runStar();
         settle("placed", false, slot, had);
       },
-      moved: async (a, b) => {
+      moved: async (a, b, rot) => {
         const had = carried;
         paint();
-        const r = await save("move_decoration", { from_spot: a, to_spot: b });
-        if (r && !r.error) return settle("moved", true, b, had);
+        const r = await save("move_decoration", { from_spot: a, to_spot: b, rot: rot || 0 });
+        if (r && !r.error) return settle("moved", true, b, had, rot);
         if (r && r.error === "taken") { if (st) st.unplace(b); say("treeTaken"); }
         else if (r && r.error === "not_yours") say("treeNotYours");
         else if (r && r.error === "star") runStar();
@@ -5551,6 +6079,10 @@
         if (a === "in") st.zoomBy(.75);
         else if (a === "out") st.zoomBy(1.33);
         else st.resetCam();
+      });
+      $("tPips").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-slot]");
+        if (b && st && st.focusSlot) st.focusSlot(Number(b.dataset.slot));
       });
       const box = $("tBox");
       box.addEventListener("pointerdown", (e) => {
@@ -5862,6 +6394,7 @@
       hand(f) {
         if (mute) return;
         const frame = { h: hid, k: f.k, s: f.s, from: f.from };
+        if (Number.isFinite(f.a) && f.a) frame.a = Math.round(f.a * 100) / 100;
         if (f.s < 0) frame.p = f.p.map((v) => Math.round(v * 100) / 100);
         if (!carrying) {
           carrying = true;
@@ -5888,9 +6421,11 @@
         sentAny = false;
         return had;
       },
-      handEnd(r, s, had) {
+      handEnd(r, s, had, a) {
         if (mute || (r === "cancel" && !had)) return;
-        send("hand_end", { h: hid, r, s: r === "placed" || r === "moved" ? s : -1 });
+        const fr = { h: hid, r, s: r === "placed" || r === "moved" ? s : -1 };
+        if (Number.isFinite(a)) fr.a = Math.round(a * 1000) / 1000;
+        send("hand_end", fr);
       }
     };
     return room;
