@@ -586,7 +586,7 @@
   #treeView .t-sheet {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 34px max(16px, calc(50% - 280px)) 18px;
     background: linear-gradient(rgba(var(--t-sheet),0), rgba(var(--t-sheet),.94) 30%);
-    display: grid; gap: 10px; transition: opacity .5s, transform .5s;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; transition: opacity .5s, transform .5s;
   }
   #treeView .t-root.starring #tSheet { opacity: 0; transform: translateY(30px); pointer-events: none; }
   #treeView .t-row { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
