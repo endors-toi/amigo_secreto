@@ -429,6 +429,18 @@
   .st-skies button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5.5px var(--ink); transform: translateY(-2px); }
   .cd-actions { display: grid; gap: 10px; margin-bottom: 18px; }
   .cd-actions .ghost { font-size: 16px; }
+  .cd-actions .cd-wait {
+    display: grid; text-align: center; margin: 10px 0 4px; font: 800 19px/1.6 var(--display); color: var(--ink);
+  }
+  .cd-wait .ln { grid-area: 1 / 1; isolation: isolate; }
+  .cd-wait .ln-ink { filter: drop-shadow(0 .11em 0 var(--ink)); text-shadow: 0.330em 0em .05em var(--ink), 0.324em 0.064em .05em var(--ink), 0.305em 0.126em .05em var(--ink), 0.274em 0.183em .05em var(--ink), 0.233em 0.233em .05em var(--ink), 0.183em 0.274em .05em var(--ink), 0.126em 0.305em .05em var(--ink), 0.064em 0.324em .05em var(--ink), 0em 0.330em .05em var(--ink), -0.064em 0.324em .05em var(--ink), -0.126em 0.305em .05em var(--ink), -0.183em 0.274em .05em var(--ink), -0.233em 0.233em .05em var(--ink), -0.274em 0.183em .05em var(--ink), -0.305em 0.126em .05em var(--ink), -0.324em 0.064em .05em var(--ink), -0.330em 0em .05em var(--ink), -0.324em -0.064em .05em var(--ink), -0.305em -0.126em .05em var(--ink), -0.274em -0.183em .05em var(--ink), -0.233em -0.233em .05em var(--ink), -0.183em -0.274em .05em var(--ink), -0.126em -0.305em .05em var(--ink), -0.064em -0.324em .05em var(--ink), 0em -0.330em .05em var(--ink), 0.064em -0.324em .05em var(--ink), 0.126em -0.305em .05em var(--ink), 0.183em -0.274em .05em var(--ink), 0.233em -0.233em .05em var(--ink), 0.274em -0.183em .05em var(--ink), 0.305em -0.126em .05em var(--ink), 0.324em -0.064em .05em var(--ink), 0.218em 0em 0 var(--ink), 0.201em 0.083em 0 var(--ink), 0.154em 0.154em 0 var(--ink), 0.083em 0.201em 0 var(--ink), 0em 0.218em 0 var(--ink), -0.083em 0.201em 0 var(--ink), -0.154em 0.154em 0 var(--ink), -0.201em 0.083em 0 var(--ink), -0.218em 0em 0 var(--ink), -0.201em -0.083em 0 var(--ink), -0.154em -0.154em 0 var(--ink), -0.083em -0.201em 0 var(--ink), 0em -0.218em 0 var(--ink), 0.083em -0.201em 0 var(--ink), 0.154em -0.154em 0 var(--ink), 0.201em -0.083em 0 var(--ink), 0.110em 0em 0 var(--ink), 0.078em 0.078em 0 var(--ink), 0em 0.110em 0 var(--ink), -0.078em 0.078em 0 var(--ink), -0.110em 0em 0 var(--ink), -0.078em -0.078em 0 var(--ink), 0em -0.110em 0 var(--ink), 0.078em -0.078em 0 var(--ink); }
+  .cd-wait .ln-white { color: #fff; text-shadow: 0.260em 0em .05em #fff, 0.255em 0.051em .05em #fff, 0.240em 0.099em .05em #fff, 0.216em 0.144em .05em #fff, 0.184em 0.184em .05em #fff, 0.144em 0.216em .05em #fff, 0.099em 0.240em .05em #fff, 0.051em 0.255em .05em #fff, 0em 0.260em .05em #fff, -0.051em 0.255em .05em #fff, -0.099em 0.240em .05em #fff, -0.144em 0.216em .05em #fff, -0.184em 0.184em .05em #fff, -0.216em 0.144em .05em #fff, -0.240em 0.099em .05em #fff, -0.255em 0.051em .05em #fff, -0.260em 0em .05em #fff, -0.255em -0.051em .05em #fff, -0.240em -0.099em .05em #fff, -0.216em -0.144em .05em #fff, -0.184em -0.184em .05em #fff, -0.144em -0.216em .05em #fff, -0.099em -0.240em .05em #fff, -0.051em -0.255em .05em #fff, 0em -0.260em .05em #fff, 0.051em -0.255em .05em #fff, 0.099em -0.240em .05em #fff, 0.144em -0.216em .05em #fff, 0.184em -0.184em .05em #fff, 0.216em -0.144em .05em #fff, 0.240em -0.099em .05em #fff, 0.255em -0.051em .05em #fff, 0.172em 0em 0 #fff, 0.159em 0.066em 0 #fff, 0.121em 0.121em 0 #fff, 0.066em 0.159em 0 #fff, 0em 0.172em 0 #fff, -0.066em 0.159em 0 #fff, -0.121em 0.121em 0 #fff, -0.159em 0.066em 0 #fff, -0.172em 0em 0 #fff, -0.159em -0.066em 0 #fff, -0.121em -0.121em 0 #fff, -0.066em -0.159em 0 #fff, 0em -0.172em 0 #fff, 0.066em -0.159em 0 #fff, 0.121em -0.121em 0 #fff, 0.159em -0.066em 0 #fff, 0.087em 0em 0 #fff, 0.061em 0.061em 0 #fff, 0em 0.087em 0 #fff, -0.061em 0.061em 0 #fff, -0.087em 0em 0 #fff, -0.061em -0.061em 0 #fff, 0em -0.087em 0 #fff, 0.061em -0.061em 0 #fff; }
+  .cd-wait .ln-fill { color: var(--teal); text-shadow: 0.070em 0em .02em var(--ink), 0.065em 0.027em .02em var(--ink), 0.049em 0.049em .02em var(--ink), 0.027em 0.065em .02em var(--ink), 0em 0.070em .02em var(--ink), -0.027em 0.065em .02em var(--ink), -0.049em 0.049em .02em var(--ink), -0.065em 0.027em .02em var(--ink), -0.070em 0em .02em var(--ink), -0.065em -0.027em .02em var(--ink), -0.049em -0.049em .02em var(--ink), -0.027em -0.065em .02em var(--ink), 0em -0.070em .02em var(--ink), 0.027em -0.065em .02em var(--ink), 0.049em -0.049em .02em var(--ink), 0.065em -0.027em .02em var(--ink); }
+  .cd-wait .ln-fill .hi { color: var(--tom); }
+  .cd-wait .w { display: inline-block; white-space: nowrap; }
+  .cd-wait .w span { display: inline-block; animation: cd-wave 5s ease-in-out infinite; animation-delay: calc(var(--i) * 35ms); }
+  @keyframes cd-wave { 0%, 13%, 100% { transform: none; } 6% { transform: translateY(-7px) rotate(-5deg); } }
+  @media (prefers-reduced-motion: reduce) { .cd-wait .w span { animation: none; } }
   .cd-maker .label { margin: 22px 0 10px; }
   .cd-maker .label:first-child { margin-top: 0; }
   .cd-tpls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; padding-top: 8px; }
@@ -930,6 +942,7 @@
     <div class="cd-actions">
       <button type="button" class="big" id="cdShare" data-ico="share" data-i18n="cardSocials"></button>
       <button type="button" class="ghost" id="cdSave" data-ico="download" data-i18n="cardDownload"></button>
+      <p class="cd-wait hidden" id="cdWait"></p>
     </div>
     <div class="card cd-maker">
       <h3 class="label" data-i18n="cardPick"></h3>
@@ -958,6 +971,7 @@
     <div class="cd-actions">
       <button type="button" class="big" id="stShare" data-ico="share" data-i18n="cardSocials"></button>
       <button type="button" class="ghost" id="stSave" data-ico="download" data-i18n="cardDownload"></button>
+      <p class="cd-wait hidden" id="stWait"></p>
     </div>
   </section>
 
@@ -1292,6 +1306,7 @@
       cardGroupName: "Nombre del grupo",
       cardAnimated: "Animada",
       cardRecording: (p) => `Preparando… ${p}%`,
+      cardWait: "Estamos dibujando tu video en *alta calidad*. Ya casi.",
       cardRecFail: "No se pudo grabar el video",
       cardOutTitleVid: "Tu video está listo",
       cardSaveVid: "Guardar video",
@@ -1687,6 +1702,7 @@
       cardGroupName: "Group name",
       cardAnimated: "Animated",
       cardRecording: (p) => `Preparing… ${p}%`,
+      cardWait: "Drawing your video in *high quality*. Almost there.",
       cardRecFail: "Couldn't record the video",
       cardOutTitleVid: "Your video is ready",
       cardSaveVid: "Save video",
@@ -1893,6 +1909,7 @@
     if (l === lang || !isLang(l)) return;
     lang = l;
     applyStatic();
+    document.querySelectorAll(".cd-wait:not(.hidden)").forEach(renderWait);
     rerender();
   }
 
@@ -3834,11 +3851,13 @@
   function placeCam(st) {
     const c = st.camera, tn = Math.tan(c.fov * Math.PI / 360);
     const d = Math.max(st.fitH / 2 / tn, st.fitW / 2 / (tn * c.aspect)) * st.zoom;
-    const ly = (st.lift || 0) * 2 * d * tn, lv = st._lv || (st._lv = new THREE.Vector3());
+    const ly = (st.lift || 0) * 2 * d * tn, lx = (st.pan || 0) * 2 * d * tn * c.aspect, lv = st._lv || (st._lv = new THREE.Vector3());
     c.position.copy(st.target).addScaledVector(st.dir, d);
     c.position.y -= ly;
+    c.position.x += lx;
     lv.copy(st.target);
     lv.y -= ly;
+    lv.x += lx;
     c.lookAt(lv);
   }
   function loop(tm) {
@@ -6644,16 +6663,16 @@
     return room;
   }
 
-  const STAR_INTRO = 4.4, STAR_LOOP = 24;
+  const STAR_INTRO = 3, STAR_LOOP = 17, STAR_SPIN = 24, STAR_FPS = 60;
   const STORY_RUGS = ["#5c1d2a", "#5e4415", "#6b2b1e", "#4b2a1d", "#1e3f2c"];
   const STORY_SKIES = [["#162f7a", "#1f3f9e", "#3d7bff"], ["#24104a", "#4b2a8a", "#8a5cd6"], ["#06323a", "#0b5c63", "#13a39a"], ["#2d1650", "#a8366a", "#ff8a5c"], ["#4a0d12", "#9e1f22", "#ff5a3c"]];
   function storyTree(tr) {
     const presents = (Array.isArray(tr.presents) ? tr.presents : []).concat(Array.isArray(tr.my_present) ? [tr.my_present] : []);
     const st = stageTree({ cap: tr.cap, people: tr.people, decor: Array.isArray(tr.decor) ? tr.decor : [], own: [], presents, mine: null, starred: true, readOnly: true, still: true }, {});
-    const P = st.parts, s = st.scene, TAU = Math.PI * 2, LOOP = STAR_LOOP;
+    const P = st.parts, s = st.scene, TAU = Math.PI * 2;
     s.traverse((o) => { if (o.material && o.material.isShadowMaterial) o.visible = false; });
     const rnd = rng(7);
-    const gs = P.gifts().map((gf, i) => ({ gf, i, home: gf.to, base: null, top: null, ph: rnd() * TAU, hopAt: rnd() }));
+    const gs = P.gifts().map((gf, i) => ({ gf, i, home: gf.to, base: null, top: null }));
     const same = (a, b) => Math.abs(a.home.x - b.home.x) < 1e-4 && Math.abs(a.home.z - b.home.z) < 1e-4;
     gs.forEach((a) => {
       if (a.home.y < 1e-6) return;
@@ -6661,20 +6680,164 @@
       if (below) { a.base = below; below.top = a; }
     });
     const rOf = (x, z) => Math.hypot(x, z);
-    const dist = (a, b) => rOf(a.home.x - b.home.x, a.home.z - b.home.z);
-    const outside = (g, m) => rOf(g.home.x, g.home.z) - m >= P.Rr;
-    const single = (g) => !g.base && !g.top;
-    const farR = Math.max(P.Rr + .2, ...gs.map((g) => rOf(g.home.x, g.home.z)));
-    let ring = null;
-    const runners = gs.filter((g) => single(g) && outside(g, .1));
-    if (runners.length >= 2) {
-      const lead = runners[Math.floor(rnd() * runners.length)];
-      const chaser = runners.filter((g) => g !== lead).sort((a, b) => dist(a, lead) - dist(b, lead))[0];
-      let R = null;
-      for (let r = P.Rr + .45; r <= farR + .45 && R === null; r += .05) if (gs.every((g) => Math.abs(rOf(g.home.x, g.home.z) - r) >= .4)) R = r;
-      ring = { R: R === null ? farR + .45 : R, lead, chaser, t0: .3 + rnd() * 1.2 };
+    const wang = (a) => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
+    const Q = TAU / 4, square = (ry, to) => ry + ((((to - ry + Q / 2) % Q) + Q) % Q) - Q / 2;
+    const turn = (t) => TAU * (t - STAR_INTRO) / STAR_SPIN;
+    const tS = .3, dS = 1.5, tL = tS + dS, LIT = STAR_INTRO - tL, SQ = .2, PITCH = .2;
+    const X = P.Rr + .7, GAP = .5;
+
+    const per = Math.floor(2 * X / GAP) + 1, slots = [], rowsN = Math.ceil(gs.length / per);
+    for (let k = 0, left = gs.length; left > 0; k++) {
+      const z = P.Rr + .38 + k * .5, m = Math.ceil(left / (rowsN - k)), s = m > 1 ? Math.min(GAP * 1.3, 2 * X / (m - 1)) : 0, off = rowsN > 1 ? (k % 2 ? 1 : -1) * s / 4 : 0;
+      for (let j = 0; j < m; j++) { const x = (j - (m - 1) / 2) * s + off; slots.push({ x, z, phi: Math.atan2(x, z), R: Math.hypot(x, z), row: k }); }
+      left -= m;
     }
-    const discR = Math.max(P.Rr + .6, ring ? ring.R + .4 : 0, ...gs.map((g) => rOf(g.home.x, g.home.z) + .42));
+
+    const startW = (g) => wang(Math.atan2(g.home.x, g.home.z) + turn(tL));
+    slots.sort((a, b) => a.x - b.x || a.R - b.R);
+    gs.slice().sort((a, b) => startW(a) - startW(b)).forEach((g, i) => { g.slot = slots[i]; g.covers = []; g.lands = []; g.reach = slots[i].R; });
+    gs.forEach((g) => { g.t0 = tL + rnd() * .12; });
+    gs.forEach((g) => {
+      if (g.base) g.t0 = g.base.t0;
+      const r0 = rOf(g.home.x, g.home.z), a0 = Math.atan2(g.home.x, g.home.z) + turn(g.t0);
+      g.hw = { x: Math.sin(a0) * r0, z: Math.cos(a0) * r0, y: g.home.y };
+      g.ry0 = g.home.ry + turn(g.t0);
+      g.ryW = square(g.ry0, 0) + (rnd() - .5) * .6;
+    });
+    const lerp = (a, b, e) => a + (b - a) * e;
+    const ease = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
+    const arc = (p, q, e, peak) => {
+      const m = ease(e), b = Math.sin(Math.PI * clamp(e, 0, 1));
+      return { x: lerp(p.x, q.x, m), z: lerp(p.z, q.z, m), y: lerp(p.y || 0, q.y || 0, m) + b * peak, ry: lerp(p.ry, q.ry, m), sy: 1 + .05 * b };
+    };
+    const toss = (g, to, dur, peak, turns) => {
+      const a = Math.atan2(g.hw.x, g.hw.z), r = rOf(g.hw.x, g.hw.z), d = wang(Math.atan2(to.x, to.z) - a), R = rOf(to.x, to.z), end = g.t0 + dur;
+      g.lands.push(end);
+      return (t) => {
+        const e = clamp((t - g.t0) / dur, 0, 1), ang = a + d * e, rr = lerp(r, R, e);
+        return { x: Math.sin(ang) * rr, z: Math.cos(ang) * rr, y: lerp(g.hw.y, 0, e) + 4 * peak * e * (1 - e), ry: lerp(g.ry0, g.ryW + turns * TAU, e), sy: e < 1 ? 1 + .04 * Math.sin(Math.PI * e) : squash(t - end) };
+      };
+    };
+    let sky = () => {}, tower = null;
+    const plan = () => {
+      const n = gs.length, flier = gs[Math.floor(rnd() * n)], floor = gs.filter((g) => g !== flier);
+      let b = 1;
+      while (b < 4 && (b + 1) * (b + 2) / 2 <= n) b++;
+      const m = b * (b + 1) / 2, W = .42, Tx = P.Rr + .3 + (4 - b) * .12, Tz = .5, spots = [];
+      for (let L = 0; L < b; L++) for (let j = 0; j < b - L; j++) spots.push({ x: Tx + (j - (b - L - 1) / 2) * W, z: Tz, y: L * P.TOP, L });
+      tower = { x0: Tx - b * W / 2, x1: Tx + b * W / 2, z: Tz };
+      const side = Math.atan2(Tx, Tz), near = (g) => Math.abs(wang(startW(g) - side));
+      const apex = spots[m - 1], builders = floor.slice().sort((p, q) => near(p) - near(q)).slice(0, m - 1);
+      const fans = floor.filter((g) => !builders.includes(g)), pads = [], seats = [];
+      for (let k = 0; k < 6; k++) for (let j = -4; j <= 4; j++) pads.push({ x: Tx + j * .46 + (k % 2) * .23, z: Tz + .62 + k * .48 });
+      for (let k = 0; k < 10; k++) for (let j = -8; j <= 8; j++) seats.push({ x: j * .48 + (k % 2) * .24, z: P.Rr + .38 + k * .5 });
+      const cost = (p) => (p.z - Tz) + Math.abs(p.x - Tx) * .5;
+      const landAt = pads.filter((p) => p.x > tower.x0 - .1).sort((p, q) => cost(p) - cost(q)).slice(0, builders.length).sort((p, q) => Math.atan2(p.x, p.z) - Math.atan2(q.x, q.z));
+      builders.slice().sort((p, q) => startW(p) - startW(q)).forEach((g, i) => { g.pad = landAt[i]; });
+      const around = [];
+      for (let k = 0; k < 7; k++) for (let j = -7; j <= 7; j++) around.push({ x: Tx + j * .46 + (k % 2) * .23, z: Tz + .6 + k * .46 });
+      for (let j = 0; j < 4; j++) around.push({ x: tower.x0 - .32 - j * .46, z: Tz }, { x: tower.x1 + .32 + j * .46, z: Tz });
+      const crowd = around.filter((p) => Math.hypot(p.x, p.z) > P.Rr + .28 && p.x < tower.x1 + .6).sort((p, q) => Math.hypot(p.x - Tx, (p.z - Tz) * 1.3) - Math.hypot(q.x - Tx, (q.z - Tz) * 1.3)).slice(0, fans.length).sort((p, q) => p.x - q.x || p.z - q.z);
+      const chosen = seats.filter((s) => s.x < tower.x0 - .35).sort((p, q) => (p.z + Math.abs(p.x + .2) * .6) - (q.z + Math.abs(q.x + .2) * .6)).slice(0, fans.length).sort((p, q) => p.x - q.x || p.z - q.z);
+      const CS = 3.6, gapB = m > 2 ? Math.min(.45, 3.4 / (m - 2)) : 0, built = CS + Math.max(0, m - 2) * gapB + .75;
+      const OUT = P.starY + 4.5, D = .62 + P.TOP;
+      const sway = (L, t) => .02 * (L + 1) * Math.sin(TAU * (t - built) / 2.6) * ease((t - built) / 1);
+      let q = 0;
+      for (let L = 0; L < b; L++) {
+        const lv = spots.filter((s) => s.L === L && s !== apex).sort((p, r) => p.x - r.x), who = builders.slice(q, q + lv.length).sort((p, r) => p.pad.x - r.pad.x);
+        who.forEach((g, j) => { g.spot = lv[j]; g.order = q + j; });
+        q += lv.length;
+      }
+      const under = builders.filter((g) => g.spot.L === apex.L - 1 && Math.abs(g.spot.x - apex.x) < .3).map((g) => CS + g.order * gapB + .75);
+      const DROP = Math.max(flier.t0 + 1.2, (under.length ? Math.max(...under) : 0) - 1), TOUCH = DROP + 4.2;
+      builders.forEach((g) => {
+        const s = g.spot, a = CS + g.order * gapB, land = { x: g.pad.x, z: g.pad.z, y: 0, ry: g.ryW }, top = { x: s.x, z: s.z, y: s.y, ry: g.ryW };
+        const fly = toss(g, land, 1.15 + rnd() * .25, 1 + rnd() * .5 + g.hw.y, (rnd() < .5 ? -1 : 1) * (1 + Math.floor(rnd() * 2)));
+        g.a = a;
+        g.reach = Math.max(Math.hypot(land.x, land.z), Math.hypot(s.x, s.z));
+        g.lands.push(a + .75);
+        g.move = (t) => {
+          if (t < a) return fly(t);
+          if (t < a + .75) return arc(land, top, (t - a) / .75, .22 + s.y * .4);
+          const w = sway(s.L, t);
+          return { x: s.x + w, z: s.z, y: s.y, ry: g.ryW + w * 1.5, sy: squash(t - a - .75) };
+        };
+      });
+      builders.forEach((g) => {
+        const on = builders.filter((o) => o.spot.L === g.spot.L + 1 && Math.abs(o.spot.x - g.spot.x) < .3).map((o) => o.a + .75);
+        if (apex.L === g.spot.L + 1 && Math.abs(apex.x - g.spot.x) < .3) on.push(TOUCH);
+        if (on.length) g.covers.push([Math.min(...on), Infinity]);
+      });
+      fans.sort((p, r) => p.slot.x - r.slot.x).forEach((g, i) => {
+        const s = chosen[i], land = { x: s.x, z: s.z }, c = crowd[i];
+        const fly = toss(g, land, 1.15 + rnd() * .25, 1 + rnd() * .5 + g.hw.y, (rnd() < .5 ? -1 : 1) * (1 + Math.floor(rnd() * 2)));
+        const go = built + .2 + i * Math.min(.12, 1.2 / fans.length), len = Math.hypot(c.x - s.x, c.z - s.z), dur = Math.max(.6, len / 1.1), hops = Math.max(1, Math.round(len / .45));
+        g.lands.push(go + dur);
+        g.reach = Math.max(Math.hypot(s.x, s.z), Math.hypot(c.x, c.z));
+        g.move = (t) => {
+          if (t < g.lands[0] + .3) return fly(t);
+          if (t < go) return { x: s.x, z: s.z, y: 0, ry: g.ryW, sy: 1 };
+          if (t < go + dur) {
+            const e = (t - go) / dur, k = ease(e), hb = Math.abs(Math.sin(Math.PI * e * hops));
+            return { x: lerp(s.x, c.x, k), z: lerp(s.z, c.z, k), y: .09 * hb, ry: g.ryW, sy: 1 + .04 * hb };
+          }
+          const u = t - TOUCH - 1.2 - i * Math.min(.05, .6 / fans.length), hop = u > 0 && u < .5 ? Math.sin(Math.PI * u / .5) : 0;
+          return { x: c.x, z: c.z, y: .12 * hop, ry: g.ryW, sy: (1 + .04 * hop) * squash(t - go - dur) * squash(u - .5) };
+        };
+      });
+
+      const ch = new THREE.Group(), stripes = liveTex(() => {
+        const c = document.createElement("canvas");
+        c.width = 256; c.height = 16;
+        const x = c.getContext("2d");
+        for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#fff6cf" : "#ff5a3c"; x.fillRect(i * 32, 0, 32, 16); }
+        return c;
+      });
+      const CR = .46, CT = Math.PI / 2.3, cm = new THREE.MeshToonMaterial({ map: stripes, side: THREE.DoubleSide, transparent: true });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(CR, 24, 8, 0, TAU, 0, CT), cm);
+      dome.scale.y = .55;
+      ch.add(dome);
+      const rimY = CR * Math.cos(CT) * .55, pts = [], lm = new THREE.LineBasicMaterial({ color: 0x141414, transparent: true });
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; pts.push(Math.cos(a) * CR * Math.sin(CT), rimY, Math.sin(a) * CR * Math.sin(CT), 0, -.62, 0); }
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      ch.add(new THREE.LineSegments(lg, lm));
+      ch.visible = false;
+      P.pivot.add(ch);
+      const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(0, 0, 1);
+      const drop = (t) => {
+        const e = clamp((t - DROP) / (TOUCH - DROP), 0, 1), y = lerp(OUT, apex.y, 1 - (1 - e) * (1 - e)), s = .36 * Math.sin(TAU * (t - DROP) / 2.4) * (1 - e * e * e);
+        const cx = apex.x + sway(apex.L, t), cy = y + D;
+        return { cx, cy, s, e, x: cx + D * Math.sin(s), y: cy - D * Math.cos(s) };
+      };
+      const hw0 = { x: flier.hw.x, z: flier.hw.z, y: flier.hw.y };
+      flier.lands.push(TOUCH, TOUCH + 1.55);
+      flier.reach = Math.hypot(apex.x, apex.z);
+      flier.move = (t) => {
+        const u = t - flier.t0;
+        if (u < 1.1) {
+          const e = u / 1.1, k = 1 - Math.pow(1 - e, 2.6), m2 = ease(e);
+          return { x: lerp(hw0.x, apex.x, m2), z: lerp(hw0.z, apex.z, m2), y: lerp(hw0.y, OUT, k), ry: flier.ry0 + 4 * TAU * k, sy: 1 + .12 * Math.sin(Math.PI * e) };
+        }
+        if (t < DROP) return { x: apex.x, z: apex.z, y: OUT, ry: flier.ryW, sy: 1 };
+        if (t < TOUCH) { const d = drop(t); return { x: d.x, z: apex.z, y: d.y, ry: flier.ryW + .25 * Math.sin(TAU * (t - DROP) / 3.1) * (1 - d.e), rz: d.s, sy: 1 }; }
+        const w = sway(apex.L, t), v = t - TOUCH - 1, j = v > 0 && v < .55 ? Math.sin(Math.PI * v / .55) : 0;
+        return { x: apex.x + w, z: apex.z, y: apex.y + .32 * j, ry: flier.ryW + w * 1.5, sy: squash(t - TOUCH) * squash(v - .55) * (1 + .05 * j) };
+      };
+      sky = (t, th) => {
+        const u = t - TOUCH;
+        ch.visible = t >= DROP && u < .8;
+        if (!ch.visible) return;
+        const d = drop(Math.min(t, TOUCH)), k = u > 0 ? u / .8 : 0, a = Math.atan2(d.cx, apex.z) - th, R = Math.hypot(d.cx, apex.z);
+        ch.position.set(Math.sin(a) * R, d.cy - k * .25, Math.cos(a) * R);
+        ch.quaternion.copy(qa.setFromAxisAngle(UP, -th)).multiply(qb.setFromAxisAngle(FW, d.s));
+        dome.scale.set(1 + k * .5, .55 * (1 - .8 * k), 1 + k * .5);
+        cm.opacity = lm.opacity = 1 - k;
+      };
+    };
+    plan();
+
+    const discR = Math.max(P.Rr + .6, ...slots.map((s) => s.R + .4), ...gs.map((g) => g.reach + .4), ...gs.map((g) => rOf(g.home.x, g.home.z) + .42));
     const shade = (hex, to, k) => new THREE.Color(hex).lerp(new THREE.Color(to), k);
     const rugTex = new Map(), rugTop = new THREE.MeshToonMaterial(), rugRim = new THREE.MeshToonMaterial();
     let rugAt = -1;
@@ -6708,195 +6871,28 @@
     edge(disc, .03);
     P.pivot.add(disc);
 
-    const HOP = .75, SQ = .2, END = LOOP - .25, PITCH = .2, OUT = .6, LAP = 5.2;
-    const busy = new Map(gs.map((g) => [g, []])), uses = new Map(gs.map((g) => [g, 0])), spots = [], acts = [];
-    const free = (g, a, b) => busy.get(g).every(([x, y]) => b + .3 <= x || a - .3 >= y);
-    const claim = (g, a, b) => { busy.get(g).push([a, b]); uses.set(g, uses.get(g) + 1); };
-    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const runs = [];
-    const groundFree = (x, z, a, b, self) => gs.every((g) => g === self || g.base || rOf(g.home.x - x, g.home.z - z) >= .44)
-      && spots.every((p) => b <= p.a || a >= p.b || rOf(p.x - x, p.z - z) >= .44)
-      && runs.every((u) => b <= u.a || a >= u.b || Math.abs(rOf(x, z) - u.R) >= .4);
-    const spotOk = (x, z) => rOf(x, z) - .2 >= P.Rr && rOf(x, z) <= discR - .3;
-    const groundNear = (g, a, b) => {
-      const a0 = Math.atan2(g.home.x, g.home.z);
-      for (let i = 0; i < 12; i++) {
-        const ang = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5, x = g.home.x + Math.sin(ang) * .5, z = g.home.z + Math.cos(ang) * .5;
-        if (spotOk(x, z) && groundFree(x, z, a, b, g)) return { x, y: 0, z, ry: g.home.ry };
-      }
-      return null;
-    };
-    const tripWindow = (t, dwell, dur) => { const t2 = t + (dur || HOP) + dwell; return { t2, b: t2 + (dur || HOP) + SQ }; };
-    const make = {
-      off(g, t) {
-        if (!g.base || !outside(g, .1)) return null;
-        const { t2, b } = tripWindow(t, .9 + rnd() * .9);
-        if (b > END || !free(g.base, t, b)) return null;
-        const dest = groundNear(g, t, b);
-        return dest && { kind: "trip", g, a: t, b, t1: t, t2, dest, peak: .38, under: g.base, with: [g.base], spot: true };
-      },
-      stack(g, t) {
-        if (!single(g) || !outside(g, .1)) return null;
-        const { t2, b } = tripWindow(t, .9 + rnd() * .9);
-        if (b > END) return null;
-        const hs = gs.filter((h) => h !== g && single(h) && outside(h, .2) && free(h, t, b) && dist(g, h) < 1.5);
-        if (!hs.length) return null;
-        const h = hs[Math.floor(rnd() * hs.length)];
-        return { kind: "trip", g, a: t, b, t1: t, t2, dest: { x: h.home.x, y: P.TOP, z: h.home.z, ry: h.home.ry }, peak: .38, host: h, with: [h] };
-      },
-      frog(g, t) {
-        if (!single(g) || !outside(g, .1)) return null;
-        const { t2, b } = tripWindow(t, .6 + rnd() * .6);
-        if (b > END) return null;
-        for (const o of shuffle(gs.filter((o) => o !== g && single(o) && free(o, t, b) && dist(g, o) >= .3 && dist(g, o) <= 1.05))) {
-          const x = 2 * o.home.x - g.home.x, z = 2 * o.home.z - g.home.z;
-          if (spotOk(x, z) && groundFree(x, z, t, b, g)) return { kind: "trip", g, a: t, b, t1: t, t2, dest: { x, y: 0, z, ry: g.home.ry }, peak: .62, over: o, with: [o], spot: true };
-        }
-        return null;
-      },
-      twirl(g, t) {
-        if (g.top) return null;
-        const b = t + 1.1;
-        return b <= END && { kind: "twirl", g, a: t, b, peak: outside(g, .1) ? .34 : .12, dir: rnd() < .5 ? -1 : 1, with: [] };
-      },
-      scoot(g, t) {
-        if (!single(g) || !outside(g, .1)) return null;
-        const { t2, b } = tripWindow(t, .5 + rnd() * .6);
-        if (b > END) return null;
-        const dest = groundNear(g, t, b);
-        return dest && { kind: "trip", g, a: t, b, t1: t, t2, dest, peak: .3, with: [], spot: true };
-      },
-      hide(g, t) {
-        if (!single(g) || !outside(g, .1)) return null;
-        const r = rOf(g.home.x, g.home.z), dur = .5 + (r - P.Rr * .55) * .35, { t2, b } = tripWindow(t, 1.2 + rnd() * 1.1, dur);
-        if (b > END) return null;
-        const ang = Math.atan2(g.home.x, g.home.z);
-        for (let i = 0; i < 7; i++) {
-          const a2 = ang + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .35, rh = Math.max(P.Rr * .14 + .32, P.Rr * .55), x = Math.sin(a2) * rh, z = Math.cos(a2) * rh;
-          if (groundFree(x, z, t, b, g)) return { kind: "trip", g, a: t, b, t1: t, t2, dur, hops: Math.max(2, Math.round((r - rh) / .35)), dest: { x, y: 0, z, ry: g.home.ry + (rnd() - .5) * .8 }, peak: .1, with: [], spot: true };
-        }
-        return null;
-      }
-    };
-    if (ring) [[ring.lead, ring.t0], [ring.chaser, ring.t0 + .45]].forEach(([g, t]) => {
-      const b = t + OUT + LAP + OUT + SQ, a0 = Math.atan2(g.home.x, g.home.z);
-      const act = { kind: "run", g, a: t, b, a0, R: ring.R, with: [] };
-      acts.push(act);
-      claim(g, t, b);
-      runs.push({ R: ring.R, a: t, b });
-    });
-    for (let t = .25; t < END - 1; t += .45) {
-      const key = new Map(gs.map((g) => [g, rnd()]));
-      const pool = gs.filter((g) => free(g, t, t + 1)).sort((a, b) => uses.get(a) - uses.get(b) || key.get(a) - key.get(b));
-      let made = 0;
-      for (const g of pool) {
-        if (made >= Math.max(1, Math.round(gs.length / 6))) break;
-        if (!free(g, t, t + 1)) continue;
-        const games = g.base ? ["off"] : shuffle(["hide", "frog", "stack", "hide"]);
-        for (const k of games.concat(shuffle(["scoot", "twirl"]))) {
-          const act = make[k](g, t);
-          if (!act) continue;
-          acts.push(act);
-          claim(g, act.a, act.b);
-          act.with.forEach((o) => claim(o, act.a, act.b));
-          if (act.spot) spots.push({ x: act.dest.x, z: act.dest.z, a: act.a, b: act.b });
-          made++;
-          break;
-        }
-      }
-    }
-    const mine = new Map(gs.map((g) => [g, []]));
-    acts.forEach((act) => [act.g].concat(act.with).forEach((g) => mine.get(g).push(act)));
-    const bowEv = new Map(gs.map((g) => [g, []])), lands = new Map(gs.map((g) => [g, []]));
-    acts.forEach((act) => {
-      if (act.kind === "trip") {
-        lands.get(act.g).push(act.t1 + (act.dur || HOP), act.t2 + (act.dur || HOP));
-        if (act.host) bowEv.get(act.host).push({ t: act.t1 + HOP, cov: true }, { t: act.t2, cov: false });
-        if (act.under) bowEv.get(act.under).push({ t: act.t1, cov: false }, { t: act.t2 + HOP, cov: true });
-      } else if (act.kind === "twirl") lands.get(act.g).push(act.a + .8);
-      else lands.get(act.g).push(act.b - SQ);
-    });
-    bowEv.forEach((ev) => ev.sort((a, b) => a.t - b.t));
-    const bowAt = (g, lt) => {
-      const ev = bowEv.get(g);
-      let f = g.top ? 1 : 0;
-      if (ev.length) {
-        let last = null;
-        ev.forEach((e) => { if (e.t <= lt) last = e; });
-        const e = last || ev[ev.length - 1], u = lt - (last ? e.t : e.t - LOOP);
-        f = e.cov ? EASE.out(Math.min(1, u / .18)) : 1 - EASE.elastic(Math.min(1, u));
-      }
-      if (f < .5) lands.get(g).forEach((L) => { const u = ((lt - L) % LOOP + LOOP) % LOOP; if (u < .8) f += .3 * (1 - EASE.elastic(u / .8)); });
+    const smooth = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
+    const squash = (v) => (v >= 0 && v < SQ ? 1 - .08 * Math.sin(Math.PI * v / SQ) : 1);
+    const bowAt = (g, t) => {
+      let f = g.top ? 1 - smooth((t - g.top.t0) / .5) : 0;
+      g.covers.forEach(([on, off]) => { f = Math.max(f, smooth((t - on) / .15) * (1 - smooth((t - off) / .25))); });
+      if (f < .5) g.lands.forEach((L) => { const u = t - L; if (u >= 0 && u < .6) f += .12 * Math.sin(Math.PI * u / .6); });
       return f;
     };
-
-    const smooth = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
-    const gap = (g, lt) => {
-      let d = Infinity;
-      busy.get(g).forEach(([a, b]) => { d = Math.min(d, lt < a ? Math.min(a - lt, lt + LOOP - b) : lt > b ? Math.min(lt - b, a + LOOP - lt) : 0); });
-      return d;
-    };
-    const arcPose = (a, b, e, peak, n) => ({
-      x: a.x + (b.x - a.x) * e, z: a.z + (b.z - a.z) * e,
-      y: a.y + (b.y - a.y) * e + Math.abs(Math.sin(Math.PI * e * (n || 1))) * (peak + Math.abs(b.y - a.y) * .4),
-      ry: a.ry + (b.ry - a.ry) * e, sy: 1 + .1 * Math.abs(Math.sin(Math.PI * e * (n || 1))), at: "air"
-    });
-    const flex = (g) => !g.top;
-    function pose(g, lt) {
-      const h = g.home, p = { x: h.x, y: h.y, z: h.z, ry: h.ry, sy: 1, at: "home" };
-      const act = mine.get(g).find((a) => lt >= a.a && lt <= a.b);
-      if (!act) {
-        const w = smooth(gap(g, lt) / .35);
-        p.ry += w * .1 * Math.sin(TAU * 2 * lt / LOOP + g.ph);
-        if (flex(g)) {
-          const u = ((lt / 4 + g.hopAt) % 1) * 4;
-          if (u < .4) p.y += w * .07 * Math.sin(Math.PI * u / .4);
-          else if (u < .6) p.sy -= w * .1 * Math.sin(Math.PI * (u - .4) / .2);
-        }
-        return p;
-      }
-      const env = smooth(Math.min(lt - act.a, act.b - lt) / .3);
-      if (act.kind === "twirl") {
-        const u = lt - act.a;
-        if (u < .8) { const e = u / .8; p.y += Math.sin(Math.PI * e) * act.peak; p.ry += act.dir * TAU * EASE.inOut(e); p.sy = 1 + .1 * Math.sin(Math.PI * e); }
-        else if (u < 1) p.sy = 1 - .16 * Math.sin(Math.PI * (u - .8) / .2);
-        return p;
-      }
-      if (act.kind === "run") {
-        const u = lt - act.a, a0 = act.a0, on = { x: Math.sin(a0) * act.R, y: 0, z: Math.cos(a0) * act.R, ry: h.ry };
-        if (u < OUT) return arcPose(h, on, u / OUT, .3);
-        if (u < OUT + LAP) {
-          const q = ((u - OUT) / LAP + smooth((u - OUT) / LAP)) / 2, n = Math.round(act.R * TAU / .45), b = Math.abs(Math.sin(Math.PI * n * q)), ang = a0 + TAU * q;
-          return { x: Math.sin(ang) * act.R, y: .14 * b, z: Math.cos(ang) * act.R, ry: h.ry + TAU * q, sy: 1 + .06 * b, at: "air" };
-        }
-        if (u < OUT + LAP + OUT) return arcPose(Object.assign({}, on, { ry: h.ry + TAU }), Object.assign({}, h, { ry: h.ry + TAU }), (u - OUT - LAP) / OUT, .3);
-        const v = u - OUT - LAP - OUT;
-        p.sy = v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1;
-        return p;
-      }
-      if (act.kind === "trip" && act.g === g) {
-        const u1 = lt - act.t1, u2 = lt - act.t2, d = act.dest, D = act.dur || HOP;
-        if (u1 < D) return arcPose(h, d, u1 / D, act.peak, act.hops);
-        if (u2 < 0) {
-          const v = u1 - D;
-          return { x: d.x, y: d.y, z: d.z, ry: d.ry + .15 * Math.sin(TAU * 1.2 * v) * smooth(v / .3), sy: v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1, at: "away", host: act.host };
-        }
-        if (u2 < D) return arcPose(d, h, u2 / D, act.peak, act.hops);
-        const v = u2 - D;
-        p.sy = v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1;
-        return p;
-      }
-      if (act.kind === "trip") {
-        p.ry += env * .08 * Math.sin(TAU * 1.1 * lt + g.ph);
-        if (act.over === g) [act.t1, act.t2].forEach((t0) => { const e = (lt - t0) / HOP; if (e > .25 && e < .75) p.sy -= .22 * Math.sin(Math.PI * (e - .25) / .5); });
-        return p;
-      }
-      return p;
+    function worldPose(g, t) {
+      const p = g.move(t);
+      return { phi: Math.atan2(p.x, p.z), R: Math.hypot(p.x, p.z), y: p.y, ry: p.ry, rz: p.rz || 0, sy: p.sy };
+    }
+    function pose(g, t, th) {
+      const h = g.home;
+      if (t < g.t0) return { x: h.x, y: h.y, z: h.z, ry: h.ry, sy: 1, at: "home" };
+      const w = worldPose(g, t), a = w.phi - th;
+      return { x: Math.sin(a) * w.R, y: w.y, z: Math.cos(a) * w.R, ry: w.ry - th, rz: w.rz, ryW: w.ry, sy: w.sy, at: "air" };
     }
 
-    const tS = .5, dS = 1.9, tL = tS + dS, FADE = 1.6, BN = 180, KD = -Math.log(.45), GR = 1.1;
-    const light = (t) => (t < tL ? 170 * clamp((t - tS) / .4, 0, 1) : t >= tL + 1.5 ? Infinity : 170 + 2300 * EASE.inOut((t - tL) / 1.5));
-    const HOLD = 1.2, EASE_IN = STAR_INTRO - tL - HOLD, RATE = 1.5 * TAU / LOOP;
+    const FADE = 1.6, BN = 180, KD = -Math.log(.45), GR = 1.1;
+    const light = (t) => (t < tL ? 170 * clamp((t - tS) / .4, 0, 1) : t >= tL + LIT ? Infinity : 170 + 2300 * EASE.inOut((t - tL) / LIT));
+    const HOLD = .6, EASE_IN = STAR_INTRO - tL - HOLD, RATE = 1.5 * TAU / STAR_SPIN;
     const bv = [], bp = new Float32Array(BN * 3), br = rng(11);
     for (let i = 0; i < BN; i++) bv.push(new THREE.Vector3(br() - .5, br() - .4, br() - .5).normalize().multiplyScalar(1 + br() * 2.4));
     const bg = new THREE.BufferGeometry();
@@ -6906,19 +6902,21 @@
     burst.frustumCulled = false;
     s.add(burst);
 
+    const tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion(), tq3 = new THREE.Quaternion(), TY = new THREE.Vector3(0, 1, 0), TZ = new THREE.Vector3(0, 0, 1);
     function poseAll(t) {
-      const ph = (t - STAR_INTRO) / LOOP, lt = t < STAR_INTRO ? 0 : ((ph % 1) + 1) % 1 * LOOP;
-      const now = new Map(gs.map((g) => [g, pose(g, lt)]));
+      const th = turn(t);
+      const now = new Map(gs.map((g) => [g, pose(g, t, th)]));
       gs.forEach((g) => {
         const w = now.get(g), sx = 1 / Math.sqrt(w.sy), o = g.gf.g;
         let y = w.y;
         if (g.base && w.at === "home") { const b = now.get(g.base); y = b.y + (w.y - g.base.home.y) * b.sy; }
-        if (w.at === "away" && w.host) { const b = now.get(w.host); y = b.y + P.TOP * b.sy; }
         o.position.set(w.x, y, w.z);
-        o.rotation.y = w.ry;
+        if (w.rz) o.quaternion.copy(tq.setFromAxisAngle(TY, -th)).multiply(tq2.setFromAxisAngle(TZ, w.rz)).multiply(tq3.setFromAxisAngle(TY, w.ryW));
+        else o.rotation.set(0, w.ry, 0);
         o.scale.set(P.GS * sx, P.GS * w.sy, P.GS * sx);
-        g.gf.bowFlat(bowAt(g, lt));
+        g.gf.bowFlat(bowAt(g, t));
       });
+      sky(t, th);
 
       P.star.visible = t >= tS;
       const fall = EASE.out(clamp((t - tS) / dS, 0, 1)), after = t - tL - HOLD;
@@ -6944,7 +6942,7 @@
         bg.attributes.position.needsUpdate = true;
         bm.opacity = 1 - bt / FADE;
       }
-      P.pivot.rotation.y = TAU * ph;
+      P.pivot.rotation.y = th;
       const yaw = 0, pitch = PITCH;
       st.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       P.sun.position.set(3 * Math.cos(yaw) + 4 * Math.sin(yaw), P.starY + 4, 4 * Math.cos(yaw) - 3 * Math.sin(yaw));
@@ -6973,8 +6971,23 @@
       st.dir.set(0, Math.sin(PITCH), Math.cos(PITCH));
       let lo = .05, hi = 8;
       for (let i = 0; i < 32; i++) { const z = (lo + hi) / 2; if (fit(z, f) > 0) lo = z; else hi = z; }
-      fit(hi, f);
-      const v = { zoom: st.zoom, lift: st.lift, front: project(-.17, discR + .03) };
+      const sx = (x, y, z) => (1 + tip.set(x, y, z).project(st.camera).x) / 2;
+      const span = () => { st.pan = 0; placeCam(st); st.camera.updateMatrixWorld(); return sx(P.Rr, .55, 0) - sx(-P.Rr, .55, 0); };
+      let zoom = hi, zl = hi * .2, zh = hi;
+      for (let i = 0; i < 30; i++) { zoom = (zl + zh) / 2; fit(zoom, f); if (span() > .58) zl = zoom; else zh = zoom; }
+      for (let k = 0; k < 30; k++) {
+        fit(zoom, f);
+        let a = -1, b = 1;
+        for (let i = 0; i < 30; i++) {
+          st.pan = (a + b) / 2;
+          placeCam(st);
+          st.camera.updateMatrixWorld();
+          if (sx(-P.Rr, .55, 0) > .005) a = st.pan; else b = st.pan;
+        }
+        if (!tower || sx(tower.x1 + .22, 0, tower.z + .25) <= .985 || zoom >= hi) break;
+        zoom *= 1.03;
+      }
+      const v = { zoom: st.zoom, lift: st.lift, pan: st.pan, front: project(-.17, discR + .03) };
       views.set(key, v);
       return v;
     };
@@ -6995,6 +7008,7 @@
       poseAll(t);
       st.zoom = v.zoom;
       st.lift = v.lift;
+      st.pan = v.pan;
       placeCam(st);
       st.camera.updateMatrixWorld();
       const d = toCam.copy(st.camera.position).sub(P.star.position);
@@ -7017,10 +7031,8 @@
       tip.copy(P.star.position).project(st.camera);
       return { x: X + (1 + tip.x) / 2 * w, y: Y + (1 - tip.y) / 2 * h };
     }
-    const kinds = {};
-    acts.forEach((a) => { const k = a.kind === "trip" ? (a.over ? "frog" : a.host ? "stack" : a.under ? "off" : a.hops ? "hide" : "scoot") : a.kind; kinds[k] = (kinds[k] || 0) + 1; });
     const front = (aspect, f) => { st.camera.aspect = aspect; st.camera.updateProjectionMatrix(); return viewFor(aspect, f).front; };
-    return { paint, light, starAt, landAt: tL, front, streamAt: tL + 1.5, kinds, idle: gs.filter((g) => !mine.get(g).length).length };
+    return { paint, light, starAt, landAt: tL, front, streamAt: tL + LIT };
   }
 
   const CARD_TPLS = ["wrap", "pila", "tree", "jojo", "stamp"];
@@ -7458,10 +7470,10 @@
       return o;
     });
     function streams(x, t, from) {
-      const el = t - from, q = ((2 * (t - STAR_INTRO) / STAR_LOOP) % 1 + 1) % 1;
+      const el = t - from, q = ((2 * (t - STAR_INTRO) / STAR_SPIN) % 1 + 1) % 1;
       if (el <= 0) return;
       STREAMS.forEach((o) => {
-        const vx = 2 * o.w / STAR_LOOP, vy = 2 * o.h / STAR_LOOP, ox = -o.w * q, oy = o.h * q;
+        const vx = 2 * o.w / STAR_SPIN, vy = 2 * o.h / STAR_SPIN, ox = -o.w * q, oy = o.h * q;
         for (let i = 0; i <= Math.ceil(W / o.w); i++) for (let j = -1; j <= Math.ceil(H / o.h); j++) o.stars.forEach((p) => {
           const px = p.x + ox + i * o.w, py = p.y + oy + j * o.h, m = p.s * 1.3;
           if (px < -m || px > W + m || py < -m || py > H + m) return;
@@ -7474,7 +7486,7 @@
     }
     function storyLayers(k, T) {
       const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); return c; };
-      const sky = mk(W, H), text = mk(W, H);
+      const sky = mk(W, H), text = mk(W, H), mark = mk(W, H);
       let x = sky.getContext("2d");
       reset(x, k);
       const tone = STORY_SKIES[T.sky] || STORY_SKIES[0], g = x.createLinearGradient(0, 0, 0, H);
@@ -7490,8 +7502,10 @@
       x.font = F.d(f.s);
       drawLines(x, f.L, W / 2, top + (200 - blockH(f, .95)) / 2, f.s, .95, (l, X, Y) => inkText(x, l, X, Y, C.sun, Math.max(10, f.s * .13), Math.max(6, f.s * .08)));
       const ly = Math.min(1730, T.tree.front(W / H, FRAME) * H + 116);
-      x.save(); x.translate(W / 2 + 28, ly); x.scale(1.02, 1.02); drawSticker(x, T.markA, T.markB); x.restore();
-      return { sky, text, T };
+      x = mark.getContext("2d");
+      reset(x, k);
+      x.save(); x.translate(W - 250, ly); x.scale(1.02, 1.02); drawSticker(x, T.markA, T.markB); x.restore();
+      return { sky, text, mark, T };
     }
     function storyFrame(x, k, set, t) {
       x.setTransform(1, 0, 0, 1, 0, 0);
@@ -7500,13 +7514,15 @@
       streams(x, t, set.T.tree.streamAt);
       x.setTransform(1, 0, 0, 1, 0, 0);
       const tree = set.T.tree, lit = tree.light(t);
-      if (lit === Infinity) x.drawImage(set.text, 0, 0);
-      else if (t >= tree.landAt) {
+      const shown = (layer) => {
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        if (lit === Infinity) return x.drawImage(layer, 0, 0);
+        if (!(lit > 1)) return;
         const c = set.lit || (set.lit = document.createElement("canvas")), at = tree.starAt(t, W, H, FRAME);
-        c.width = set.text.width;
-        c.height = set.text.height;
+        c.width = layer.width;
+        c.height = layer.height;
         const lx = c.getContext("2d");
-        lx.drawImage(set.text, 0, 0);
+        lx.drawImage(layer, 0, 0);
         lx.globalCompositeOperation = "destination-in";
         lx.setTransform(k, 0, 0, k, 0, 0);
         const g = lx.createRadialGradient(at.x, at.y, lit * .5, at.x, at.y, lit);
@@ -7515,9 +7531,12 @@
         lx.fillStyle = g;
         lx.fillRect(0, 0, W, H);
         x.drawImage(c, 0, 0);
-      }
+      };
+      shown(set.text);
       x.setTransform(k, 0, 0, k, 0, 0);
       const at = set.T.tree.paint(x, 0, 0, W, H, t, FRAME, set.T.sky), r = set.T.tree.light(t);
+      shown(set.mark);
+      x.setTransform(k, 0, 0, k, 0, 0);
       if (r !== Infinity) {
         if (r > 1) {
           const g = x.createRadialGradient(at.x, at.y, r * .5, at.x, at.y, r);
@@ -7582,13 +7601,45 @@
     const key = w + "x" + h + "@" + fps;
     if (!h264s.has(key)) h264s.set(key, (async () => {
       if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return null;
-      for (const name of ["avc1.42E028", "avc1.42E032", "avc1.42E033"]) {
-        const cfg = { codec: name, width: w, height: h, bitrate: 8e6, framerate: fps, avc: { format: "avc" } };
+      for (const name of fps > 30 ? ["avc1.42E02A", "avc1.42E032", "avc1.42E033"] : ["avc1.42E028", "avc1.42E032", "avc1.42E033"]) {
+        const cfg = { codec: name, width: w, height: h, bitrate: fps > 30 ? 12e6 : 8e6, framerate: fps, avc: { format: "avc" } };
         try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
       }
       return null;
     })());
     return h264s.get(key);
+  }
+  function showWait(el, btn) {
+    renderWait(el);
+    btn.after(el);
+    el.classList.remove("hidden");
+  }
+  function renderWait(el) {
+    const s = t("cardWait"), sr = document.createElement("span");
+    sr.className = "sr";
+    sr.textContent = s.replace(/\*/g, "");
+    const line = (kind) => {
+      const wave = document.createElement("span");
+      wave.className = "ln ln-" + kind;
+      wave.setAttribute("aria-hidden", "true");
+      let n = 0, hi = false;
+      s.split(" ").forEach((w, i) => {
+        if (i) wave.append(" ");
+        const word = document.createElement("span");
+        word.className = "w";
+        Array.from(w).forEach((ch) => {
+          if (ch === "*") { hi = !hi; return; }
+          const c = document.createElement("span");
+          c.textContent = ch;
+          if (hi) c.className = "hi";
+          c.style.setProperty("--i", n++);
+          word.appendChild(c);
+        });
+        wave.appendChild(word);
+      });
+      return wave;
+    };
+    el.replaceChildren(sr, line("ink"), line("white"), line("fill"));
   }
   function progress(job, p) {
     job.p = p;
@@ -7906,6 +7957,7 @@
       cancelAnimationFrame(anim);
       anim = 0;
       $("cdShare").disabled = $("cdSave").disabled = true;
+      showWait($("cdWait"), btn);
       let made;
       if (pre) {
         pre.job.btn = btn;
@@ -7918,6 +7970,7 @@
       }, () => toast(t("cardRecFail"))).finally(() => {
         busy = false;
         $("cdShare").disabled = $("cdSave").disabled = false;
+        $("cdWait").classList.add("hidden");
         btn.textContent = t(btn.dataset.i18n);
         if (pick.animated && !anim) anim = requestAnimationFrame(spin);
         schedule();
@@ -7998,7 +8051,7 @@
     const scale = Math.min(.75, (window.devicePixelRatio || 1) * .5);
     cv.width = Math.round(kit.W * scale);
     cv.height = Math.round(kit.H * scale);
-    const vidType = recType(), N = Math.round((STAR_INTRO + STAR_LOOP) * kit.FPS);
+    const vidType = recType(), N = Math.round((STAR_INTRO + STAR_LOOP) * STAR_FPS);
     let tr = null, tree = null, fg = null, t0 = 0, ver = 0, vid = null, vidVer = -1, busy = false, codec = null, pre = null, preT = 0, sky = 0;
 
     function texts() {
@@ -8022,7 +8075,7 @@
       requestAnimationFrame(spin);
       if (busy || !fg || document.hidden) return;
       let at = (now - t0) / 1000;
-      if (at > STAR_INTRO + STAR_LOOP) at = STAR_INTRO + STAR_LOOP + (at - STAR_INTRO - STAR_LOOP) % STAR_LOOP;
+      at %= STAR_INTRO + STAR_LOOP;
       kit.storyFrame(cx, scale, fg, at);
     }
     function schedule() {
@@ -8043,16 +8096,16 @@
       c.height = kit.H;
       return { btn: btn || null, c, x: c.getContext("2d"), set: kit.storyLayers(1, texts()), n: N, p: 0, stop: false, name: t("storyFile") };
     }
-    const draw = (job) => (i) => kit.storyFrame(job.x, 1, job.set, i / kit.FPS);
+    const draw = (job) => (i) => kit.storyFrame(job.x, 1, job.set, i / STAR_FPS);
     function record(job, allowLive) {
-      if (!codec) return recordLive(job, vidType, kit.FPS, draw(job));
-      return encodeMp4(job, codec, kit.FPS, draw(job)).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : recordLive(job, vidType, kit.FPS, draw(job))));
+      if (!codec) return recordLive(job, vidType, STAR_FPS, draw(job));
+      return encodeMp4(job, codec, STAR_FPS, draw(job)).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : recordLive(job, vidType, STAR_FPS, draw(job))));
     }
     function pngFile() {
       const c = document.createElement("canvas");
       c.width = kit.W;
       c.height = kit.H;
-      kit.storyFrame(c.getContext("2d"), 1, kit.storyLayers(1, texts()), STAR_INTRO);
+      kit.storyFrame(c.getContext("2d"), 1, kit.storyLayers(1, texts()), STAR_INTRO + 1);
       const url = c.toDataURL("image/png"), bin = atob(url.slice(url.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new File([bytes], t("storyFile") + ".png", { type: "image/png" });
@@ -8062,6 +8115,7 @@
       const at = ver;
       busy = true;
       $("stShare").disabled = $("stSave").disabled = true;
+      showWait($("stWait"), btn);
       let made;
       if (pre) {
         pre.job.btn = btn;
@@ -8074,6 +8128,7 @@
       }, () => toast(t("cardRecFail"))).finally(() => {
         busy = false;
         $("stShare").disabled = $("stSave").disabled = false;
+        $("stWait").classList.add("hidden");
         btn.textContent = t(btn.dataset.i18n);
         schedule();
       });
@@ -8115,7 +8170,7 @@
       relabel();
       t0 = performance.now();
       requestAnimationFrame(spin);
-      h264(kit.W, kit.H, kit.FPS).then((cfg) => { codec = cfg; schedule(); });
+      h264(kit.W, kit.H, STAR_FPS).then((cfg) => { codec = cfg; schedule(); });
     }
     load();
   }
