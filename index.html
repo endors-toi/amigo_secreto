@@ -3761,6 +3761,25 @@
   }
 
   const KEEP = new WeakSet();
+  const LIVE = new Set(), LIVE_OF = new WeakMap();
+  function relive(e) {
+    const c = e.make();
+    c.addEventListener("contextrestored", () => { if (e.tex.image === c) relive(e); });
+    e.tex.image = c;
+    e.tex.needsUpdate = true;
+  }
+  function liveTex(make) {
+    const e = { make, tex: new THREE.CanvasTexture(document.createElement("canvas")) };
+    relive(e);
+    LIVE.add(e);
+    LIVE_OF.set(e.tex, e);
+    e.tex.addEventListener("dispose", () => LIVE.delete(e));
+    return e.tex;
+  }
+  function redrawTex(tex) {
+    const e = LIVE_OF.get(tex);
+    if (e) relive(e);
+  }
   let R = null, rc = null, cur = null, curEl = null, lastT = 0, clock = 0, ro = null, io = null, seen = true;
   function ptr(e) {
     const r = R.domElement.getBoundingClientRect();
@@ -3775,6 +3794,7 @@
     rc = new THREE.Raycaster();
     const c = R.domElement;
     c.className = "gl";
+    c.addEventListener("webglcontextrestored", () => LIVE.forEach(relive));
     c.addEventListener("pointerdown", (e) => {
       if (!cur) return;
       try { c.setPointerCapture(e.pointerId); } catch (_) {}
@@ -3861,14 +3881,16 @@
   let dotTex = null;
   function softDot() {
     if (dotTex) return dotTex;
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const x = c.getContext("2d");
-    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = g;
-    x.fillRect(0, 0, 64, 64);
-    dotTex = new THREE.CanvasTexture(c);
+    dotTex = liveTex(() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const x = c.getContext("2d");
+      const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 64, 64);
+      return c;
+    });
     KEEP.add(dotTex);
     return dotTex;
   }
@@ -3970,7 +3992,7 @@
   function toyMat(i) {
     return keep("toy" + i, () => {
       const c = TOY[i];
-      const tex = new THREE.CanvasTexture(paperCanvas(c.pattern, c.paper, c.ink, 256));
+      const tex = liveTex(() => paperCanvas(c.pattern, c.paper, c.ink, 256));
       const m = { paper: new THREE.MeshToonMaterial({ map: tex }), ribbon: new THREE.MeshToonMaterial({ color: c.ribbon }) };
       [tex, m.paper, m.ribbon].forEach((v) => KEEP.add(v));
       return m;
@@ -4048,11 +4070,11 @@
     return { g, o, lid, ly, bow, dress, bowOn };
   }
   function cardTex(name) {
-    const cv = document.createElement("canvas");
-    cv.width = 1024; cv.height = 640;
-    const x = cv.getContext("2d"), tex = new THREE.CanvasTexture(cv);
     const font = (px) => `800 ${px}px "Bricolage Grotesque", "Arial Black", sans-serif`;
     const draw = () => {
+      const cv = document.createElement("canvas");
+      cv.width = 1024; cv.height = 640;
+      const x = cv.getContext("2d");
       x.fillStyle = "#ffd23f"; x.fillRect(0, 0, 1024, 640);
       x.strokeStyle = "#141414"; x.lineWidth = 22; x.strokeRect(11, 11, 1002, 618);
       x.fillStyle = "#141414"; x.textAlign = "center";
@@ -4073,10 +4095,10 @@
       }
       x.font = font(px);
       lines.forEach((l, i) => x.fillText(l, 512, 410 + px * .32 + (i - (lines.length - 1) / 2) * px * .98));
-      tex.needsUpdate = true;
+      return cv;
     };
-    draw();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    const tex = liveTex(draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redrawTex(tex));
     tex.anisotropy = 4;
     return tex;
   }
@@ -4507,9 +4529,9 @@
   function paperMat(i, neg) {
     const k = giftKit(), key = i + (neg ? "n" : "");
     if (!k.paper[key]) {
-      const p = PAPERS[i] || PAPERS[0], S = p.pattern === "crest" ? 512 : 256, c = paperCanvas(p.pattern, p.paper, p.ink, S);
-      const tex = new THREE.CanvasTexture(neg ? negCanvas(c) : c);
-      if (p.pattern === "crest" && !logo()) logoWait.push(() => { const c2 = paperCanvas(p.pattern, p.paper, p.ink, S); tex.image = neg ? negCanvas(c2) : c2; tex.needsUpdate = true; });
+      const p = PAPERS[i] || PAPERS[0], S = p.pattern === "crest" ? 512 : 256;
+      const tex = liveTex(() => { const c = paperCanvas(p.pattern, p.paper, p.ink, S); return neg ? negCanvas(c) : c; });
+      if (p.pattern === "crest" && !logo()) logoWait.push(() => redrawTex(tex));
       tex.anisotropy = 4;
       k.paper[key] = new THREE.MeshToonMaterial({ map: tex });
       KEEP.add(tex);
@@ -4619,7 +4641,7 @@
     const torus = (r, tb) => new THREE.TorusGeometry(r, tb, 10, 28);
     const lathe = (pts, n) => new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), n || 18);
     const ext = (shape, d) => { const g = new THREE.ExtrudeGeometry(shape, { depth: d || .018, bevelEnabled: true, bevelThickness: .006, bevelSize: .005, bevelSegments: 2, curveSegments: 12 }); g.center(); return g; };
-    const tex = (draw, w, h) => { const c = document.createElement("canvas"); c.width = w || 128; c.height = h || 128; draw(c.getContext("2d"), c.width, c.height); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+    const tex = (draw, w, h) => { const t = liveTex(() => { const c = document.createElement("canvas"); c.width = w || 128; c.height = h || 128; draw(c.getContext("2d"), c.width, c.height); return c; }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
     const C = { tom: "#ff5a3c", sun: "#ffd23f", teal: "#00b2a9", grape: "#7b4bc4", pink: "#ff8fb1", leaf: "#2fbf71", blue: "#3d7bff", white: "#ffffff", cream: "#fff6cf", ink: "#2b2b2b", brown: "#8a5a3c", cookie: "#d9a066", red: "#ff3b4e", holly: "#1f9e55", orange: "#ff8a1f", ice: "#bfeaff" };
     const capG = cyl(.014, .022, 8), capM = mat(C.grape);
     const cap = (y) => ({ g: capG, m: capM, o: M([0, y, 0]) });
@@ -4663,7 +4685,7 @@
     const creeperPal = ["#5dbb4c", "#4aa63c", "#6fcf5c", "#3e8f33", "#58b347"];
     const creeperSide = pix(null, creeperPal, 11);
     const creeperFace = pix(["........", "........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X.."], creeperPal, 12);
-    const jokerTex = (() => {
+    const jokerLo = () => {
       const lo = document.createElement("canvas");
       lo.width = 32; lo.height = 44;
       const x = lo.getContext("2d"), r = rng(31);
@@ -4680,18 +4702,19 @@
       for (let t = .2; t <= .8; t += .03) { const [px, py] = at(t); dot(px - 1, py, 0, "#d9a92a"); }
       [[.3, 1], [.46, -1], [.62, 0], [.74, 1]].forEach(([t, o]) => { const [px, py] = at(t); dot(px + o, py, 0, "#8a5a2b"); });
       const [sx, sy] = at(0); dot(sx - 1, sy - 2, 1, "#5a4a2a");
-      return tex((h, w, H) => {
-        h.imageSmoothingEnabled = false;
-        h.fillStyle = "#fbfaf6"; h.fillRect(0, 0, w, H);
-        h.drawImage(lo, 8, 8, w - 16, H - 16);
-        h.strokeStyle = "#c9d3e0"; h.lineWidth = 4; h.strokeRect(9, 9, w - 18, H - 18);
-        h.fillStyle = "#3d4a5c"; h.font = "bold 15px monospace"; h.textAlign = "center"; h.textBaseline = "middle";
-        "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
-        h.save(); h.translate(w, H); h.rotate(Math.PI);
-        "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
-        h.restore();
-      }, 128, 176);
-    })();
+      return lo;
+    };
+    const jokerTex = tex((h, w, H) => {
+      h.imageSmoothingEnabled = false;
+      h.fillStyle = "#fbfaf6"; h.fillRect(0, 0, w, H);
+      h.drawImage(jokerLo(), 8, 8, w - 16, H - 16);
+      h.strokeStyle = "#c9d3e0"; h.lineWidth = 4; h.strokeRect(9, 9, w - 18, H - 18);
+      h.fillStyle = "#3d4a5c"; h.font = "bold 15px monospace"; h.textAlign = "center"; h.textBaseline = "middle";
+      "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
+      h.save(); h.translate(w, H); h.rotate(Math.PI);
+      "JOKER".split("").forEach((c, i) => h.fillText(c, 24, 30 + i * 16));
+      h.restore();
+    }, 128, 176);
     const cardBack = tex((x, w, h) => {
       x.fillStyle = "#d8322f"; x.fillRect(0, 0, w, h);
       x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20);
@@ -4838,13 +4861,15 @@
     const isaacRows = "18.12s|14.2s16p2s|14.2s16p2s|11.s24ps|11.s24ps|9.2s26p2s|9.2s26p2s|7.2s30p2s|7.34p|7.34p|5.2s34p2s|5.2s34p2s|5.38p|5.38p|4.s38ps|4.s2p2s7k2s12p2s7k2s2ps|4.s2p2s7k2s12p2s7k2s2ps|4.s2p2k3w6k12p2k4w5k2ps|4.s2p2k3w6k12p2k4w5k2ps|4.3s2k3w6k12p2k4w5k3s|4.3s2k3w6k12p2k4w5k3s|4.d2s11k3p6k3p11k2sd|5.2s11k2p8k2p11k2s|5.2s11k2p8k2p11k2s|5.2d2s7k2s2pk6wk2p2s7k2s2d|5.2d2s7k2s2pk6wk2p2s7k2s2d|7.2s5t2s4p8k4p2s5t2s|7.2s5t2s4p8k4p2s5t2s|7.2d5t20p5t2d|9.2u3t20p3t2u|9.2u3t20p3t2u|11.u2t2s16p2s2tu|11.u2t2s16p2s2tu|14.2u2s12p2s2u|14.2u2s12p2s2u|18.2d8s2d".split("|").map((r) => r.replace(/(\d*)(\D)/g, (_, n, c) => c.repeat(+n || 1)));
     const isaacPal = { p: "#73625f", s: "#69504d", d: "#5e3a39", w: "#8b8a88", t: "#4f6669", u: "#344d50", k: "#040303" };
     const isaacTex = (() => {
-      const c = document.createElement("canvas");
-      c.width = c.height = 48;
-      const x = c.getContext("2d");
-      x.fillStyle = isaacPal.p;
-      x.fillRect(0, 0, 48, 48);
-      isaacRows.forEach((r, j) => [...r].forEach((ch, i) => { if (isaacPal[ch]) { x.fillStyle = isaacPal[ch]; x.fillRect(i, j + 6, 1, 1); } }));
-      const t = new THREE.CanvasTexture(c);
+      const t = liveTex(() => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 48;
+        const x = c.getContext("2d");
+        x.fillStyle = isaacPal.p;
+        x.fillRect(0, 0, 48, 48);
+        isaacRows.forEach((r, j) => [...r].forEach((ch, i) => { if (isaacPal[ch]) { x.fillStyle = isaacPal[ch]; x.fillRect(i, j + 6, 1, 1); } }));
+        return c;
+      });
       t.magFilter = t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
       return t;
@@ -5045,11 +5070,33 @@
       const m = new THREE.Matrix4().makeTranslation(ct.x, ct.y, ct.z).multiply(new THREE.Matrix4().makeScale(...s)).multiply(new THREE.Matrix4().makeTranslation(-ct.x, -ct.y, -ct.z));
       return [pt.g, ol, o.clone().multiply(m)];
     };
+    const LOOSE = new Set(["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "drop", "isaac", "caco"]);
+    const SOFT = new Set(["gem", "pickle", "pinecone", "acorn", "mushroom"]);
+    const HANG = new Set(["bell", "icicle"]);
+    const UPRIGHT = new Set(["feather", "star", "triforce"]);
+    const FIGURE = new Set(["snowman", "gift", "creeper", "crew", "mitten", "stocking", "fir", "bird", "lazy", "candy"]);
+    const fitOf = (id, parts) => {
+      if (LOOSE.has(id)) return null;
+      const seen = new Set(), pts = [], v = new THREE.Vector3();
+      (id === "eye" ? tendrils : parts).forEach((pt) => {
+        const pa = pt.g.attributes.position, o = pt.o || new THREE.Matrix4();
+        for (let i = 0; i < pa.count; i++) {
+          v.fromBufferAttribute(pa, i).applyMatrix4(o);
+          const key = Math.round(v.x / .005) + "," + Math.round(v.y / .005) + "," + Math.round(v.z / .005);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          pts.push(v.x, v.y, v.z);
+        }
+      });
+      const soft = SOFT.has(id);
+      const loose = soft || id === "eye", up = UPRIGHT.has(id);
+      return { pts: new Float32Array(pts), sink: soft ? .03 : up ? 0 : .006, lean: loose || up || HANG.has(id) ? 0 : FIGURE.has(id) ? .4 : .85, twist: soft ? .7 : .2 };
+    };
     const out = Object.create(null);
     ORN_IDS.forEach((id) => {
       const parts = defs[id];
       const list = parts.map((pt) => [pt.g, pt.m, pt.o || new THREE.Matrix4()]).concat(parts.map(edgeOf).filter(Boolean));
-      out[id] = { id, n: 0, slots: [], defs: list, parts: [] };
+      out[id] = { id, n: 0, slots: [], defs: list, parts: [], fit: fitOf(id, parts), yaw: id === "eye" ? .65 : 0 };
     });
     return out;
   }
@@ -5152,17 +5199,56 @@
     const hintPts = new THREE.Points(hgeo, new THREE.PointsMaterial({ size: .05, map: softDot(), color: TS.halo, transparent: true, opacity: 0, depthWrite: false }));
     hintPts.visible = false;
     pivot.add(hintPts);
-    const M = new THREE.Matrix4(), Tm = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), SC = new THREE.Vector3();
-    const ryOf = (slot) => Math.atan2(slots[slot].x, slots[slot].z) + ((slot * .618) % 1 - .5) * .7;
+    const M = new THREE.Matrix4(), Tm = new THREE.Matrix4(), Q2 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), SC = new THREE.Vector3();
+    const X = new THREE.Vector3(1, 0, 0), PP = new THREE.Vector3(), PQ = new THREE.Quaternion(), fp = new THREE.Vector3();
+    const ryOf = (slot, k) => Math.atan2(slots[slot].x, slots[slot].z) + ((slot * .618) % 1 - .5) * (k && k.fit ? k.fit.twist : .7);
     const rotNum = (v) => (Number.isFinite(v) ? clamp(v, -7, 7) : 0);
     const wrapRot = (v) => Math.atan2(Math.sin(v), Math.cos(v));
-    const writeInst = (k, idx, pos, ry, sc, rot) => {
-      Q.setFromAxisAngle(Y, ry);
-      if (rot) Q.multiply(Q2.setFromAxisAngle(Z, rot));
+    const slopeAt = (y) => Math.max(0, (surfR(y - .02) - surfR(y + .02)) / .04);
+    const poseMemo = new Map();
+    const poseOf = (k, slot, rot) => {
+      const memo = poseMemo.get(slot);
+      if (memo && memo.k === k && memo.rot === rot) { PP.copy(memo.p); PQ.copy(memo.q); return; }
+      fitPose(k, slot, rot);
+      poseMemo.set(slot, { k, rot, p: PP.clone(), q: PQ.clone() });
+    };
+    const fitPose = (k, slot, rot) => {
+      const base = slots[slot], f = k.fit;
+      PQ.setFromAxisAngle(Y, ryOf(slot, k));
+      if (f && f.lean) PQ.multiply(Q2.setFromAxisAngle(X, -Math.min(.9, f.lean * Math.atan(slopeAt(base.y)))));
+      if (rot) PQ.multiply(Q2.setFromAxisAngle(Z, rot));
+      if (k.yaw) PQ.multiply(Q2.setFromAxisAngle(Y, k.yaw));
+      PP.copy(base);
+      if (!f) return;
+      const r0 = Math.hypot(base.x, base.z) || 1, nx = base.x / r0, nz = base.z / r0, P = f.pts;
+      let d = 0;
+      for (let it = 0; it < 5; it++) {
+        let worst = -Infinity;
+        for (let i = 0; i < P.length; i += 3) {
+          fp.set(P[i], P[i + 1], P[i + 2]).applyQuaternion(PQ);
+          const px = fp.x + base.x + nx * d, py = fp.y + base.y, pz = fp.z + base.z + nz * d, dep = surfR(py) - Math.hypot(px, pz);
+          if (dep > worst) worst = dep;
+        }
+        const step = worst - f.sink;
+        if (Math.abs(step) < .002) break;
+        d = clamp(d + step, -.03, .4);
+      }
+      PP.set(base.x + nx * d, base.y, base.z + nz * d);
+    };
+    const writeInst = (k, idx, slot, sc, rot, lift) => {
+      poseOf(k, slot, rot);
+      if (lift) PP.y += lift;
       SC.set(sc, sc, sc);
-      M.compose(pos, Q, SC);
+      M.compose(PP, PQ, SC);
       k.parts.forEach((pt) => { Tm.multiplyMatrices(M, pt.off); pt.mesh.setMatrixAt(idx, Tm); pt.mesh.instanceMatrix.needsUpdate = true; });
     };
+    const pivQ = new THREE.Quaternion();
+    const worldPose = (k, slot, rot, pos, q) => {
+      poseOf(k, slot, rot);
+      if (pos) pivot.localToWorld(pos.copy(PP));
+      if (q) q.copy(pivot.getWorldQuaternion(pivQ)).multiply(PQ);
+    };
+    const faceCam = (k, rot, q) => q.setFromAxisAngle(Y, cam.yaw).multiply(Q2.setFromAxisAngle(X, -cam.pitch)).multiply(Q2.setFromAxisAngle(Z, rot)).multiply(Q2.setFromAxisAngle(Y, k.yaw));
     const addDecor = (id, slot, delay, rot) => {
       const k = kinds[id];
       if (!k || slot < 0 || slot >= cap || taken[slot]) return false;
@@ -5177,14 +5263,11 @@
       taken[slot] = 1;
       hp[slot * 3 + 1] = -99;
       hgeo.attributes.position.needsUpdate = true;
-      const pos = slots[slot], ry = ryOf(slot);
-      if (delay == null) { writeInst(k, idx, pos, ry, 1, r); return true; }
-      writeInst(k, idx, pos, ry, .001, r);
-      const p2 = new THREE.Vector3();
+      if (delay == null) { writeInst(k, idx, slot, 1, r); return true; }
+      writeInst(k, idx, slot, .001, r);
       tween(.55, (e) => {
         if (kindOf[slot] !== id) return;
-        p2.set(pos.x, pos.y + (1 - Math.min(1, e)) * .2, pos.z);
-        writeInst(k, idxOf[slot], p2, ry, Math.max(.001, e), rotOf[slot]);
+        writeInst(k, idxOf[slot], slot, Math.max(.001, e), rotOf[slot], (1 - Math.min(1, e)) * .2);
       }, EASE.back, delay);
       return true;
     };
@@ -5193,14 +5276,14 @@
       if (id == null) { rotOf[slot] = rot; return; }
       const k = kinds[id], r0 = rotOf[slot] || 0, r1 = r0 + wrapRot(rot - r0);
       rotOf[slot] = rot;
-      if (REDUCED) { writeInst(k, idxOf[slot], slots[slot], ryOf(slot), 1, rot); return; }
-      tween(.45, (e) => { if (kindOf[slot] === id) writeInst(k, idxOf[slot], slots[slot], ryOf(slot), 1, r0 + (r1 - r0) * e); }, EASE.back);
+      if (REDUCED) { writeInst(k, idxOf[slot], slot, 1, rot); return; }
+      tween(.45, (e) => { if (kindOf[slot] === id) writeInst(k, idxOf[slot], slot, 1, r0 + (r1 - r0) * e); }, EASE.back);
     };
     const removeDecor = (slot) => {
       const id = kindOf[slot];
       if (id == null) return;
       const k = kinds[id], idx = idxOf[slot], last = k.n - 1;
-      if (idx !== last) { const ls = k.slots[last]; k.slots[idx] = ls; idxOf[ls] = idx; writeInst(k, idx, slots[ls], ryOf(ls), 1, rotOf[ls] || 0); }
+      if (idx !== last) { const ls = k.slots[last]; k.slots[idx] = ls; idxOf[ls] = idx; writeInst(k, idx, ls, 1, rotOf[ls] || 0); }
       k.slots.length = last;
       k.n = last;
       k.parts.forEach((pt) => { pt.mesh.count = k.n; pt.mesh.visible = k.n > 0; });
@@ -5426,7 +5509,8 @@
       camTo(HOME, 1.2);
     };
 
-    const ptrs = new Map(), held = { g: null, kind: null, from: -1, pid: null, slot: -1, state: null, goal: new THREE.Vector3(), overBox: false };
+    const ptrs = new Map(), held = { g: null, kind: null, from: -1, pid: null, slot: -1, state: null, goal: new THREE.Vector3(), q: new THREE.Quaternion(), overBox: false };
+    const aimQ = new THREE.Quaternion(), wobQ = new THREE.Quaternion();
     let mode = null, last = null, pinch = null, justDragged = false;
     const lp3 = new THREE.Vector3();
     const ray = (p) => { rc.setFromCamera({ x: p.nx, y: p.ny }, st.camera); return rc; };
@@ -5487,7 +5571,7 @@
         for (let i = 0; i < cap; i++) { if (blocked(i)) continue; const d = slots[i].distanceToSquared(lp3); if (d < bd) { bd = d; slot = i; } }
       }
       held.slot = slot;
-      if (slot >= 0) { held.overBox = false; pivot.localToWorld(held.goal.copy(slots[slot])); setState("over"); }
+      if (slot >= 0) { held.overBox = false; worldPose(kinds[held.kind], slot, held.rot, held.goal); setState("over"); }
       else { rc.ray.at(st.camera.position.distanceTo(st.target) * .8, held.goal); held.overBox = p.cx != null && cb.overBox(p.cx, p.cy); setState(held.overBox ? "box" : "free"); }
       carry();
     };
@@ -5498,6 +5582,9 @@
       held.rot = held.rot0 = rot || 0; held.turned = false; held.twist = null; held.p0 = p0 || null; held.t0 = performance.now(); held.travel = 0;
       held.goal.copy(world);
       held.goal.y += .3;
+      if (from >= 0) worldPose(kinds[kind], from, held.rot, null, held.q);
+      else faceCam(kinds[kind], held.rot, held.q);
+      held.g.quaternion.copy(held.q);
       s.add(held.g);
       hintPts.visible = true;
       mode = "drag";
@@ -5531,9 +5618,10 @@
         own.add(from);
         cb.dropped();
       } else if (from >= 0 && !held.overBox) {
-        const to = pivot.localToWorld(slots[from].clone()), p0 = g.position.clone();
+        const to = new THREE.Vector3(), q1 = new THREE.Quaternion(), p0 = g.position.clone(), q0 = g.quaternion.clone();
+        worldPose(kinds[k], from, rotOf[from] || 0, to, q1);
         taken[from] = 1;
-        tween(.3, (e) => { g.position.lerpVectors(p0, to, e); }, EASE.inOut).then(() => { s.remove(g); taken[from] = 0; if (kindOf[from] == null) addDecor(k, from); own.add(from); updateHalo(); cb.settled(); });
+        tween(.3, (e) => { g.position.lerpVectors(p0, to, e); g.quaternion.slerpQuaternions(q0, q1, e); }, EASE.inOut).then(() => { s.remove(g); taken[from] = 0; if (kindOf[from] == null) addDecor(k, from); own.add(from); updateHalo(); cb.settled(); });
         cb.hint("treeToBox");
         cb.dropped();
       } else {
@@ -5557,7 +5645,8 @@
       if (!cfg.readOnly && !wrapping && !editing && !panBtn && cb.canLift()) {
         const sl2 = pickOrn(p);
         if (sl2 >= 0 && own.has(sl2)) {
-          const k = kindOf[sl2], w = pivot.localToWorld(slots[sl2].clone());
+          const k = kindOf[sl2], w = new THREE.Vector3();
+          worldPose(kinds[k], sl2, rotOf[sl2] || 0, w);
           removeDecor(sl2);
           own.delete(sl2);
           updateHalo();
@@ -5684,7 +5773,7 @@
         const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: TS.halo, transparent: true, opacity: .55, depthWrite: false }));
         hs.scale.setScalar(.28);
         g.add(hs);
-        gh = { h, g, k: f.k, from: -1, s: -1, goal: new THREE.Vector3(), last: 0 };
+        gh = { h, g, k: f.k, from: -1, s: -1, goal: new THREE.Vector3(), q: null, last: 0 };
         ghosts.set(h, gh);
         s.add(g);
       }
@@ -5694,10 +5783,10 @@
       if (spotOk(f.from) && gh.from !== f.from) {
         if (gh.from >= 0) restoreSpot(gh.from);
         gh.from = f.from;
-        if (gh.g.position.lengthSq() === 0) gh.g.position.copy(slots[f.from]);
+        if (gh.g.position.lengthSq() === 0) { worldPose(kinds[gh.k], f.from, rotOf[f.from] || 0, gh.g.position, gh.q = new THREE.Quaternion()); gh.g.quaternion.copy(gh.q); }
         hideSpot(f.from);
       }
-      if (gh.s >= 0) gh.goal.copy(slots[gh.s]);
+      if (gh.s >= 0) worldPose(kinds[gh.k], gh.s, gh.a, gh.goal);
       else if (Array.isArray(f.p) && f.p.length === 3 && f.p.every((v) => Number.isFinite(v))) gh.goal.set(clamp(f.p[0], -8, 8), clamp(f.p[1], -2, 10), clamp(f.p[2], -8, 8));
       if (REDUCED || gh.g.position.lengthSq() === 0) gh.g.position.copy(gh.goal);
       reaim();
@@ -5761,15 +5850,26 @@
       st.fitH = cam.fitH;
       if (hintPts.visible) hintPts.material.opacity = .45 + .35 * Math.sin(tm * 4);
       haloPts.material.opacity = .35 + .3 * Math.sin(tm * 3);
-      if (held.g) { held.g.position.lerp(held.goal, 1 - Math.pow(.0005, dt)); held.g.rotation.z = held.rot + Math.sin(tm * 6) * .15; }
+      const ease = 1 - Math.pow(.0005, dt);
+      if (held.g) {
+        if (held.slot >= 0) worldPose(kinds[held.kind], held.slot, held.rot, held.goal, aimQ);
+        else faceCam(kinds[held.kind], held.rot, aimQ);
+        held.g.position.lerp(held.goal, ease);
+        held.q.slerp(aimQ, ease);
+        held.g.quaternion.copy(held.q).multiply(wobQ.setFromAxisAngle(Z, Math.sin(tm * 6) * .15));
+      }
       if (giftDrag && giftDrag.pos && mineG) { spot.set(giftDrag.pos.x, giftDrag.pos.y + .06, giftDrag.pos.z); mineG.g.position.lerp(spot, 1 - Math.pow(.0005, dt)); }
       if (giftDrag && mineG) mineG.g.rotation.y += (giftDrag.ry - mineG.g.rotation.y) * (1 - Math.pow(.0005, dt));
       const nowMs = performance.now();
       ghosts.forEach((gh) => {
         if (nowMs - gh.last > 30000) { dropGhost(gh, () => { if (gh.from >= 0) restoreSpot(gh.from); }); return; }
-        if (REDUCED) { gh.g.position.copy(gh.goal); return; }
-        gh.g.position.lerp(gh.goal, 1 - Math.pow(.0005, dt));
-        gh.g.rotation.z = (gh.a || 0) + Math.sin(tm * 6) * .15;
+        if (gh.s >= 0) worldPose(kinds[gh.k], gh.s, gh.a || 0, null, aimQ);
+        else faceCam(kinds[gh.k], gh.a || 0, aimQ);
+        if (!gh.q) gh.q = aimQ.clone();
+        if (REDUCED) { gh.g.position.copy(gh.goal); gh.g.quaternion.copy(aimQ); return; }
+        gh.g.position.lerp(gh.goal, ease);
+        gh.q.slerp(aimQ, ease);
+        gh.g.quaternion.copy(gh.q).multiply(wobQ.setFromAxisAngle(Z, Math.sin(tm * 6) * .15));
       });
       if (st.starred && star.visible) star.rotation.y += dt * .5;
       if (burst) {
@@ -6583,14 +6683,17 @@
       if (rugAt === i) return;
       rugAt = i;
       if (!rugTex.has(i)) {
-        const c = document.createElement("canvas"), S = 512, O = S / 2, base = STORY_RUGS[i];
-        c.width = c.height = S;
-        const x = c.getContext("2d");
-        x.fillStyle = base; x.fillRect(0, 0, S, S);
-        x.strokeStyle = "#" + shade(base, "#fff2d8", .22).getHexString();
-        x.lineWidth = S * .018; x.beginPath(); x.arc(O, O, O * .9, 0, 7); x.stroke();
-        x.lineWidth = S * .006; x.beginPath(); x.arc(O, O, O * .84, 0, 7); x.stroke();
-        const tex = new THREE.CanvasTexture(c);
+        const S = 512, O = S / 2, base = STORY_RUGS[i];
+        const tex = liveTex(() => {
+          const c = document.createElement("canvas");
+          c.width = c.height = S;
+          const x = c.getContext("2d");
+          x.fillStyle = base; x.fillRect(0, 0, S, S);
+          x.strokeStyle = "#" + shade(base, "#fff2d8", .22).getHexString();
+          x.lineWidth = S * .018; x.beginPath(); x.arc(O, O, O * .9, 0, 7); x.stroke();
+          x.lineWidth = S * .006; x.beginPath(); x.arc(O, O, O * .84, 0, 7); x.stroke();
+          return c;
+        });
         tex.anisotropy = 8;
         rugTex.set(i, tex);
       }
