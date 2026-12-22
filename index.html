@@ -417,6 +417,16 @@
     display: block; justify-self: end; max-width: 100%; max-height: 64vh; width: auto; height: auto;
     border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); background: #fff;
   }
+  #stCanvas {
+    display: block; margin: 6px auto 8px; max-width: 100%; max-height: 64vh; width: auto; height: auto; cursor: pointer;
+    border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); background: #1f3f9e;
+  }
+  .st-hint { text-align: center; margin: 0 0 16px; }
+  .st-skies { display: flex; justify-content: center; gap: 12px; margin: 10px 0 10px; }
+  .st-skies button {
+    width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+  }
+  .st-skies button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5.5px var(--ink); transform: translateY(-2px); }
   .cd-actions { display: grid; gap: 10px; margin-bottom: 18px; }
   .cd-actions .ghost { font-size: 16px; }
   .cd-maker .label { margin: 22px 0 10px; }
@@ -620,6 +630,7 @@
     box-shadow: 0 3px 0 var(--ink); padding: 11px 10px; font: 800 14px/1.2 var(--body); cursor: pointer;
   }
   #treeView .t-btn.ghost { background: #fff; }
+  #treeView a.t-btn { text-align: center; text-decoration: none; }
   #treeView .t-btn:disabled { opacity: .55; cursor: default; }
   #treeView .t-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #treeView .t-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
@@ -936,15 +947,17 @@
         <button type="button" class="cd-switch" id="cdAnim" role="switch" aria-checked="false" data-i18n-aria="cardAnimated"><i aria-hidden="true"></i></button>
       </div>
     </div>
-    <div class="cd-out hidden" id="cdOut">
-      <div class="card" role="dialog" aria-modal="true" aria-labelledby="cdOutTitle">
-        <h2 id="cdOutTitle" data-i18n="cardOutTitle"></h2>
-        <img id="cdOutImg" alt="">
-        <video id="cdOutVid" class="hidden" muted loop playsinline></video>
-        <button type="button" class="big hidden" id="cdOutShare" data-ico="share" data-i18n="cardSocials"></button>
-        <a class="big" id="cdOutSave" data-i18n="cardSave"></a>
-        <button type="button" class="big ghost" id="cdOutClose" data-i18n="cardClose"></button>
-      </div>
+  </section>
+
+  <section id="storyView" class="hidden">
+    <div class="orgtop"><a class="back" id="stBack" href="./" data-i18n-aria="storyBack">←</a><p class="kicker" id="stEvent"></p></div>
+    <h2 class="title sm" data-i18n="storyTitle"></h2>
+    <canvas id="stCanvas" width="540" height="960" role="img" data-i18n-aria="storyAlt"></canvas>
+    <div class="st-skies" id="stSkies" role="group" data-i18n-aria="storySky"></div>
+    <p class="hint st-hint" data-i18n="storyReplay"></p>
+    <div class="cd-actions">
+      <button type="button" class="big" id="stShare" data-ico="share" data-i18n="cardSocials"></button>
+      <button type="button" class="ghost" id="stSave" data-ico="download" data-i18n="cardDownload"></button>
     </div>
   </section>
 
@@ -991,6 +1004,7 @@
             </div>
           </div>
           <div class="t-gift" id="tGift"><span id="tGiftCount"></span><button type="button" class="t-mini hidden" id="treeBought" data-i18n="treeBought"></button><button type="button" class="t-mini hidden" id="treeEdit" data-i18n="treeEdit"></button></div>
+          <a class="t-btn hidden" id="treeStory" data-i18n="storyOpen"></a>
         </div>
         <div class="t-sheet hidden" id="tWrap">
           <p class="t-hint" id="tWrapHint" data-i18n="treeWrapHint"></p>
@@ -1022,6 +1036,16 @@
   </footer>
 </main>
 
+<div class="cd-out hidden" id="cdOut">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cdOutTitle">
+    <h2 id="cdOutTitle" data-i18n="cardOutTitle"></h2>
+    <img id="cdOutImg" alt="">
+    <video id="cdOutVid" class="hidden" muted loop playsinline></video>
+    <button type="button" class="big hidden" id="cdOutShare" data-ico="share" data-i18n="cardSocials"></button>
+    <a class="big" id="cdOutSave" data-i18n="cardSave"></a>
+    <button type="button" class="big ghost" id="cdOutClose" data-i18n="cardClose"></button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1281,6 +1305,14 @@
       cardSave: "Guardar imagen",
       cardClose: "Cerrar",
       cardFile: "amigo-secreto",
+      storyOpen: "Compartir nuestro árbol",
+      storyBack: "Volver al árbol",
+      storyTitle: "Comparte el árbol",
+      storyAlt: "Video de nuestro árbol con su estrella",
+      storyReplay: "Toca el video para verlo desde el principio",
+      storyHead: "¡Nuestro árbol tiene estrella!",
+      storySky: "Color del cielo",
+      storyFile: "arbol-amigo-secreto",
       treeOrgOpen: "Ver el árbol",
       treeBackMe: "← Mi página",
       treeBackOrg: "← Organizar",
@@ -1668,6 +1700,14 @@
       cardSave: "Save image",
       cardClose: "Close",
       cardFile: "secret-santa",
+      storyOpen: "Share our tree",
+      storyBack: "Back to the tree",
+      storyTitle: "Share the tree",
+      storyAlt: "Video of our tree with its star",
+      storyReplay: "Tap the video to watch it from the start",
+      storyHead: "Our tree got its star!",
+      storySky: "Sky color",
+      storyFile: "secret-santa-tree",
       treeOrgOpen: "See the tree",
       treeBackMe: "← My page",
       treeBackOrg: "← Organizer",
@@ -2662,7 +2702,7 @@
   const personalUrl = (k) => linkUrl("u", k);
 
   function showView(id) {
-    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView", "demoView", "cardView"]) $(v).classList.toggle("hidden", v !== id);
+    for (const v of ["homeView", "setupView", "resultsView", "statusView", "revealView", "joinView", "treeView", "demoView", "cardView", "storyView"]) $(v).classList.toggle("hidden", v !== id);
     document.body.classList.toggle("tree-on", id === "treeView");
     document.body.classList.toggle("home-on", id === "homeView");
     paintMarks();
@@ -4541,6 +4581,11 @@
         if (flat) tween(.2, step, EASE.out, .25);
         else tween(1, step, EASE.elastic, .3);
       },
+      bowFlat(f) {
+        flat = f > .5;
+        btok++;
+        bow.scale.set(1 + .3 * f, 1 - .94 * f, 1 + .3 * f);
+      },
       set(nw) {
         gift.w = nw.slice();
         const pm = paperMat(nw[0], nw[2]);
@@ -5315,7 +5360,7 @@
     };
     syncGifts(cfg.presents || [], cfg.mine, false);
 
-    st.thumbs = ornThumbs(kinds);
+    if (!cfg.still) st.thumbs = ornThumbs(kinds);
 
     let camBusy = 0, vel = 0, interacted = false;
     const camTo = (v, dur) => {
@@ -5734,6 +5779,7 @@
         burst.bm.opacity = Math.max(0, 1 - burst.t / 2.8);
       }
     };
+    st.parts = { star, starM, glow, sl, sun, pivot, starY, sSize, glowMax, Rr, GS, TOP, gifts: () => gifts };
     return st;
   }
 
@@ -5762,6 +5808,7 @@
     $("tBack").dataset.i18n = org ? "treeBackOrg" : "treeBackMe";
     $("tBack").textContent = t($("tBack").dataset.i18n);
     $("tBack").href = "#" + (org ? "o=" + o.adminKey : "u=" + o.personKey);
+    $("treeStory").href = "#" + (org ? "o=" + o.adminKey : "u=" + o.personKey) + "&v=star";
 
     function stop() { dead = true; rerender = () => {}; room.close(); }
     function gone() { stop(); showStatus("treeGoneTitle", "treeGoneHint", null, false); }
@@ -5872,6 +5919,7 @@
       $("tGiftCount").textContent = t(p.my_present ? "treeMineIn" : "treeMineMissing");
       $("treeBought").classList.toggle("hidden", org || !!p.my_present || wrapping);
       $("treeEdit").classList.toggle("hidden", org || !p.my_present || wrapping);
+      $("treeStory").classList.toggle("hidden", !starred || gl !== true || wrapping);
       const wk = wrapEdit ? ["treeRewrapHint", "treeRewrapOk"] : ["treeWrapHint", "treeWrapOk"];
       [$("tWrapHint"), $("wrapOk")].forEach((el, i) => { el.dataset.i18n = wk[i]; el.textContent = t(wk[i]); });
       $("tBox").classList.toggle("hidden", org || wrapping);
@@ -6496,6 +6544,382 @@
     return room;
   }
 
+  const STAR_INTRO = 4.4, STAR_LOOP = 24;
+  const STORY_RUGS = ["#5c1d2a", "#5e4415", "#6b2b1e", "#4b2a1d", "#1e3f2c"];
+  const STORY_SKIES = [["#162f7a", "#1f3f9e", "#3d7bff"], ["#24104a", "#4b2a8a", "#8a5cd6"], ["#06323a", "#0b5c63", "#13a39a"], ["#2d1650", "#a8366a", "#ff8a5c"], ["#4a0d12", "#9e1f22", "#ff5a3c"]];
+  function storyTree(tr) {
+    const presents = (Array.isArray(tr.presents) ? tr.presents : []).concat(Array.isArray(tr.my_present) ? [tr.my_present] : []);
+    const st = stageTree({ cap: tr.cap, people: tr.people, decor: Array.isArray(tr.decor) ? tr.decor : [], own: [], presents, mine: null, starred: true, readOnly: true, still: true }, {});
+    const P = st.parts, s = st.scene, TAU = Math.PI * 2, LOOP = STAR_LOOP;
+    s.traverse((o) => { if (o.material && o.material.isShadowMaterial) o.visible = false; });
+    const rnd = rng(7);
+    const gs = P.gifts().map((gf, i) => ({ gf, i, home: gf.to, base: null, top: null, ph: rnd() * TAU, hopAt: rnd() }));
+    const same = (a, b) => Math.abs(a.home.x - b.home.x) < 1e-4 && Math.abs(a.home.z - b.home.z) < 1e-4;
+    gs.forEach((a) => {
+      if (a.home.y < 1e-6) return;
+      const below = gs.filter((b) => b !== a && same(a, b) && b.home.y < a.home.y).sort((p, q) => q.home.y - p.home.y)[0];
+      if (below) { a.base = below; below.top = a; }
+    });
+    const rOf = (x, z) => Math.hypot(x, z);
+    const dist = (a, b) => rOf(a.home.x - b.home.x, a.home.z - b.home.z);
+    const outside = (g, m) => rOf(g.home.x, g.home.z) - m >= P.Rr;
+    const single = (g) => !g.base && !g.top;
+    const farR = Math.max(P.Rr + .2, ...gs.map((g) => rOf(g.home.x, g.home.z)));
+    let ring = null;
+    const runners = gs.filter((g) => single(g) && outside(g, .1));
+    if (runners.length >= 2) {
+      const lead = runners[Math.floor(rnd() * runners.length)];
+      const chaser = runners.filter((g) => g !== lead).sort((a, b) => dist(a, lead) - dist(b, lead))[0];
+      let R = null;
+      for (let r = P.Rr + .45; r <= farR + .45 && R === null; r += .05) if (gs.every((g) => Math.abs(rOf(g.home.x, g.home.z) - r) >= .4)) R = r;
+      ring = { R: R === null ? farR + .45 : R, lead, chaser, t0: .3 + rnd() * 1.2 };
+    }
+    const discR = Math.max(P.Rr + .6, ring ? ring.R + .4 : 0, ...gs.map((g) => rOf(g.home.x, g.home.z) + .42));
+    const shade = (hex, to, k) => new THREE.Color(hex).lerp(new THREE.Color(to), k);
+    const rugTex = new Map(), rugTop = new THREE.MeshToonMaterial(), rugRim = new THREE.MeshToonMaterial();
+    let rugAt = -1;
+    const rug = (i) => {
+      i = STORY_RUGS[i] ? i : 0;
+      if (rugAt === i) return;
+      rugAt = i;
+      if (!rugTex.has(i)) {
+        const c = document.createElement("canvas"), S = 512, O = S / 2, base = STORY_RUGS[i];
+        c.width = c.height = S;
+        const x = c.getContext("2d");
+        x.fillStyle = base; x.fillRect(0, 0, S, S);
+        x.strokeStyle = "#" + shade(base, "#fff2d8", .22).getHexString();
+        x.lineWidth = S * .018; x.beginPath(); x.arc(O, O, O * .9, 0, 7); x.stroke();
+        x.lineWidth = S * .006; x.beginPath(); x.arc(O, O, O * .84, 0, 7); x.stroke();
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        rugTex.set(i, tex);
+      }
+      rugTop.map = rugTex.get(i);
+      rugTop.needsUpdate = true;
+      rugRim.color = shade(STORY_RUGS[i], "#000000", .35);
+    };
+    rug(0);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(discR, discR, .14, 96), [rugRim, rugTop, rugRim]);
+    disc.position.y = -.07;
+    disc.receiveShadow = true;
+    edge(disc, .03);
+    P.pivot.add(disc);
+
+    const HOP = .75, SQ = .2, END = LOOP - .25, PITCH = .2, OUT = .6, LAP = 5.2;
+    const busy = new Map(gs.map((g) => [g, []])), uses = new Map(gs.map((g) => [g, 0])), spots = [], acts = [];
+    const free = (g, a, b) => busy.get(g).every(([x, y]) => b + .3 <= x || a - .3 >= y);
+    const claim = (g, a, b) => { busy.get(g).push([a, b]); uses.set(g, uses.get(g) + 1); };
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const runs = [];
+    const groundFree = (x, z, a, b, self) => gs.every((g) => g === self || g.base || rOf(g.home.x - x, g.home.z - z) >= .44)
+      && spots.every((p) => b <= p.a || a >= p.b || rOf(p.x - x, p.z - z) >= .44)
+      && runs.every((u) => b <= u.a || a >= u.b || Math.abs(rOf(x, z) - u.R) >= .4);
+    const spotOk = (x, z) => rOf(x, z) - .2 >= P.Rr && rOf(x, z) <= discR - .3;
+    const groundNear = (g, a, b) => {
+      const a0 = Math.atan2(g.home.x, g.home.z);
+      for (let i = 0; i < 12; i++) {
+        const ang = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5, x = g.home.x + Math.sin(ang) * .5, z = g.home.z + Math.cos(ang) * .5;
+        if (spotOk(x, z) && groundFree(x, z, a, b, g)) return { x, y: 0, z, ry: g.home.ry };
+      }
+      return null;
+    };
+    const tripWindow = (t, dwell, dur) => { const t2 = t + (dur || HOP) + dwell; return { t2, b: t2 + (dur || HOP) + SQ }; };
+    const make = {
+      off(g, t) {
+        if (!g.base || !outside(g, .1)) return null;
+        const { t2, b } = tripWindow(t, .9 + rnd() * .9);
+        if (b > END || !free(g.base, t, b)) return null;
+        const dest = groundNear(g, t, b);
+        return dest && { kind: "trip", g, a: t, b, t1: t, t2, dest, peak: .38, under: g.base, with: [g.base], spot: true };
+      },
+      stack(g, t) {
+        if (!single(g) || !outside(g, .1)) return null;
+        const { t2, b } = tripWindow(t, .9 + rnd() * .9);
+        if (b > END) return null;
+        const hs = gs.filter((h) => h !== g && single(h) && outside(h, .2) && free(h, t, b) && dist(g, h) < 1.5);
+        if (!hs.length) return null;
+        const h = hs[Math.floor(rnd() * hs.length)];
+        return { kind: "trip", g, a: t, b, t1: t, t2, dest: { x: h.home.x, y: P.TOP, z: h.home.z, ry: h.home.ry }, peak: .38, host: h, with: [h] };
+      },
+      frog(g, t) {
+        if (!single(g) || !outside(g, .1)) return null;
+        const { t2, b } = tripWindow(t, .6 + rnd() * .6);
+        if (b > END) return null;
+        for (const o of shuffle(gs.filter((o) => o !== g && single(o) && free(o, t, b) && dist(g, o) >= .3 && dist(g, o) <= 1.05))) {
+          const x = 2 * o.home.x - g.home.x, z = 2 * o.home.z - g.home.z;
+          if (spotOk(x, z) && groundFree(x, z, t, b, g)) return { kind: "trip", g, a: t, b, t1: t, t2, dest: { x, y: 0, z, ry: g.home.ry }, peak: .62, over: o, with: [o], spot: true };
+        }
+        return null;
+      },
+      twirl(g, t) {
+        if (g.top) return null;
+        const b = t + 1.1;
+        return b <= END && { kind: "twirl", g, a: t, b, peak: outside(g, .1) ? .34 : .12, dir: rnd() < .5 ? -1 : 1, with: [] };
+      },
+      scoot(g, t) {
+        if (!single(g) || !outside(g, .1)) return null;
+        const { t2, b } = tripWindow(t, .5 + rnd() * .6);
+        if (b > END) return null;
+        const dest = groundNear(g, t, b);
+        return dest && { kind: "trip", g, a: t, b, t1: t, t2, dest, peak: .3, with: [], spot: true };
+      },
+      hide(g, t) {
+        if (!single(g) || !outside(g, .1)) return null;
+        const r = rOf(g.home.x, g.home.z), dur = .5 + (r - P.Rr * .55) * .35, { t2, b } = tripWindow(t, 1.2 + rnd() * 1.1, dur);
+        if (b > END) return null;
+        const ang = Math.atan2(g.home.x, g.home.z);
+        for (let i = 0; i < 7; i++) {
+          const a2 = ang + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .35, rh = Math.max(P.Rr * .14 + .32, P.Rr * .55), x = Math.sin(a2) * rh, z = Math.cos(a2) * rh;
+          if (groundFree(x, z, t, b, g)) return { kind: "trip", g, a: t, b, t1: t, t2, dur, hops: Math.max(2, Math.round((r - rh) / .35)), dest: { x, y: 0, z, ry: g.home.ry + (rnd() - .5) * .8 }, peak: .1, with: [], spot: true };
+        }
+        return null;
+      }
+    };
+    if (ring) [[ring.lead, ring.t0], [ring.chaser, ring.t0 + .45]].forEach(([g, t]) => {
+      const b = t + OUT + LAP + OUT + SQ, a0 = Math.atan2(g.home.x, g.home.z);
+      const act = { kind: "run", g, a: t, b, a0, R: ring.R, with: [] };
+      acts.push(act);
+      claim(g, t, b);
+      runs.push({ R: ring.R, a: t, b });
+    });
+    for (let t = .25; t < END - 1; t += .45) {
+      const key = new Map(gs.map((g) => [g, rnd()]));
+      const pool = gs.filter((g) => free(g, t, t + 1)).sort((a, b) => uses.get(a) - uses.get(b) || key.get(a) - key.get(b));
+      let made = 0;
+      for (const g of pool) {
+        if (made >= Math.max(1, Math.round(gs.length / 6))) break;
+        if (!free(g, t, t + 1)) continue;
+        const games = g.base ? ["off"] : shuffle(["hide", "frog", "stack", "hide"]);
+        for (const k of games.concat(shuffle(["scoot", "twirl"]))) {
+          const act = make[k](g, t);
+          if (!act) continue;
+          acts.push(act);
+          claim(g, act.a, act.b);
+          act.with.forEach((o) => claim(o, act.a, act.b));
+          if (act.spot) spots.push({ x: act.dest.x, z: act.dest.z, a: act.a, b: act.b });
+          made++;
+          break;
+        }
+      }
+    }
+    const mine = new Map(gs.map((g) => [g, []]));
+    acts.forEach((act) => [act.g].concat(act.with).forEach((g) => mine.get(g).push(act)));
+    const bowEv = new Map(gs.map((g) => [g, []])), lands = new Map(gs.map((g) => [g, []]));
+    acts.forEach((act) => {
+      if (act.kind === "trip") {
+        lands.get(act.g).push(act.t1 + (act.dur || HOP), act.t2 + (act.dur || HOP));
+        if (act.host) bowEv.get(act.host).push({ t: act.t1 + HOP, cov: true }, { t: act.t2, cov: false });
+        if (act.under) bowEv.get(act.under).push({ t: act.t1, cov: false }, { t: act.t2 + HOP, cov: true });
+      } else if (act.kind === "twirl") lands.get(act.g).push(act.a + .8);
+      else lands.get(act.g).push(act.b - SQ);
+    });
+    bowEv.forEach((ev) => ev.sort((a, b) => a.t - b.t));
+    const bowAt = (g, lt) => {
+      const ev = bowEv.get(g);
+      let f = g.top ? 1 : 0;
+      if (ev.length) {
+        let last = null;
+        ev.forEach((e) => { if (e.t <= lt) last = e; });
+        const e = last || ev[ev.length - 1], u = lt - (last ? e.t : e.t - LOOP);
+        f = e.cov ? EASE.out(Math.min(1, u / .18)) : 1 - EASE.elastic(Math.min(1, u));
+      }
+      if (f < .5) lands.get(g).forEach((L) => { const u = ((lt - L) % LOOP + LOOP) % LOOP; if (u < .8) f += .3 * (1 - EASE.elastic(u / .8)); });
+      return f;
+    };
+
+    const smooth = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
+    const gap = (g, lt) => {
+      let d = Infinity;
+      busy.get(g).forEach(([a, b]) => { d = Math.min(d, lt < a ? Math.min(a - lt, lt + LOOP - b) : lt > b ? Math.min(lt - b, a + LOOP - lt) : 0); });
+      return d;
+    };
+    const arcPose = (a, b, e, peak, n) => ({
+      x: a.x + (b.x - a.x) * e, z: a.z + (b.z - a.z) * e,
+      y: a.y + (b.y - a.y) * e + Math.abs(Math.sin(Math.PI * e * (n || 1))) * (peak + Math.abs(b.y - a.y) * .4),
+      ry: a.ry + (b.ry - a.ry) * e, sy: 1 + .1 * Math.abs(Math.sin(Math.PI * e * (n || 1))), at: "air"
+    });
+    const flex = (g) => !g.top;
+    function pose(g, lt) {
+      const h = g.home, p = { x: h.x, y: h.y, z: h.z, ry: h.ry, sy: 1, at: "home" };
+      const act = mine.get(g).find((a) => lt >= a.a && lt <= a.b);
+      if (!act) {
+        const w = smooth(gap(g, lt) / .35);
+        p.ry += w * .1 * Math.sin(TAU * 2 * lt / LOOP + g.ph);
+        if (flex(g)) {
+          const u = ((lt / 4 + g.hopAt) % 1) * 4;
+          if (u < .4) p.y += w * .07 * Math.sin(Math.PI * u / .4);
+          else if (u < .6) p.sy -= w * .1 * Math.sin(Math.PI * (u - .4) / .2);
+        }
+        return p;
+      }
+      const env = smooth(Math.min(lt - act.a, act.b - lt) / .3);
+      if (act.kind === "twirl") {
+        const u = lt - act.a;
+        if (u < .8) { const e = u / .8; p.y += Math.sin(Math.PI * e) * act.peak; p.ry += act.dir * TAU * EASE.inOut(e); p.sy = 1 + .1 * Math.sin(Math.PI * e); }
+        else if (u < 1) p.sy = 1 - .16 * Math.sin(Math.PI * (u - .8) / .2);
+        return p;
+      }
+      if (act.kind === "run") {
+        const u = lt - act.a, a0 = act.a0, on = { x: Math.sin(a0) * act.R, y: 0, z: Math.cos(a0) * act.R, ry: h.ry };
+        if (u < OUT) return arcPose(h, on, u / OUT, .3);
+        if (u < OUT + LAP) {
+          const q = ((u - OUT) / LAP + smooth((u - OUT) / LAP)) / 2, n = Math.round(act.R * TAU / .45), b = Math.abs(Math.sin(Math.PI * n * q)), ang = a0 + TAU * q;
+          return { x: Math.sin(ang) * act.R, y: .14 * b, z: Math.cos(ang) * act.R, ry: h.ry + TAU * q, sy: 1 + .06 * b, at: "air" };
+        }
+        if (u < OUT + LAP + OUT) return arcPose(Object.assign({}, on, { ry: h.ry + TAU }), Object.assign({}, h, { ry: h.ry + TAU }), (u - OUT - LAP) / OUT, .3);
+        const v = u - OUT - LAP - OUT;
+        p.sy = v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1;
+        return p;
+      }
+      if (act.kind === "trip" && act.g === g) {
+        const u1 = lt - act.t1, u2 = lt - act.t2, d = act.dest, D = act.dur || HOP;
+        if (u1 < D) return arcPose(h, d, u1 / D, act.peak, act.hops);
+        if (u2 < 0) {
+          const v = u1 - D;
+          return { x: d.x, y: d.y, z: d.z, ry: d.ry + .15 * Math.sin(TAU * 1.2 * v) * smooth(v / .3), sy: v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1, at: "away", host: act.host };
+        }
+        if (u2 < D) return arcPose(d, h, u2 / D, act.peak, act.hops);
+        const v = u2 - D;
+        p.sy = v < SQ ? 1 - .16 * Math.sin(Math.PI * v / SQ) : 1;
+        return p;
+      }
+      if (act.kind === "trip") {
+        p.ry += env * .08 * Math.sin(TAU * 1.1 * lt + g.ph);
+        if (act.over === g) [act.t1, act.t2].forEach((t0) => { const e = (lt - t0) / HOP; if (e > .25 && e < .75) p.sy -= .22 * Math.sin(Math.PI * (e - .25) / .5); });
+        return p;
+      }
+      return p;
+    }
+
+    const tS = .5, dS = 1.9, tL = tS + dS, FADE = 1.6, BN = 180, KD = -Math.log(.45), GR = 1.1;
+    const light = (t) => (t < tL ? 170 * clamp((t - tS) / .4, 0, 1) : t >= tL + 1.5 ? Infinity : 170 + 2300 * EASE.inOut((t - tL) / 1.5));
+    const HOLD = 1.2, EASE_IN = STAR_INTRO - tL - HOLD, RATE = 1.5 * TAU / LOOP;
+    const bv = [], bp = new Float32Array(BN * 3), br = rng(11);
+    for (let i = 0; i < BN; i++) bv.push(new THREE.Vector3(br() - .5, br() - .4, br() - .5).normalize().multiplyScalar(1 + br() * 2.4));
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute("position", new THREE.BufferAttribute(bp, 3));
+    const bm = new THREE.PointsMaterial({ size: .07, map: softDot(), color: TS.star.color, transparent: true, opacity: 1, depthWrite: false });
+    const burst = new THREE.Points(bg, bm);
+    burst.frustumCulled = false;
+    s.add(burst);
+
+    function poseAll(t) {
+      const ph = (t - STAR_INTRO) / LOOP, lt = t < STAR_INTRO ? 0 : ((ph % 1) + 1) % 1 * LOOP;
+      const now = new Map(gs.map((g) => [g, pose(g, lt)]));
+      gs.forEach((g) => {
+        const w = now.get(g), sx = 1 / Math.sqrt(w.sy), o = g.gf.g;
+        let y = w.y;
+        if (g.base && w.at === "home") { const b = now.get(g.base); y = b.y + (w.y - g.base.home.y) * b.sy; }
+        if (w.at === "away" && w.host) { const b = now.get(w.host); y = b.y + P.TOP * b.sy; }
+        o.position.set(w.x, y, w.z);
+        o.rotation.y = w.ry;
+        o.scale.set(P.GS * sx, P.GS * w.sy, P.GS * sx);
+        g.gf.bowFlat(bowAt(g, lt));
+      });
+
+      P.star.visible = t >= tS;
+      const fall = EASE.out(clamp((t - tS) / dS, 0, 1)), after = t - tL - HOLD;
+      P.star.position.y = P.starY + 2.8 * (1 - fall);
+      P.star.userData.spin = t < tL ? -(1 - fall) * 9 : after <= 0 ? 0 : RATE * (after < EASE_IN ? after * after / (2 * EASE_IN) : after - EASE_IN / 2);
+      P.star.userData.face = t < tL ? smooth((t - tL + .5) / .5) : 1 - smooth(after / EASE_IN);
+      P.glow.position.y = P.sl.position.y = P.star.position.y;
+      const ge = EASE.out(clamp((t - tL) / 1.4, 0, 1)), pk = (1 - ge) * Math.min(1, ge * 4);
+      P.starM.emissiveIntensity = t < tL ? .9 : .6 + .3 * (1 - ge);
+      P.glow.material.opacity = t < tS ? 0 : P.glowMax * (t < tL ? .8 : 1);
+      P.glow.scale.setScalar(P.sSize * (t < tL ? 5 : 7 + 16 * pk));
+      P.sl.intensity = t < tS ? 0 : t < tL ? 1 : 1.2 + 3 * pk;
+      const bt = t - tL;
+      burst.visible = bt >= 0 && bt < FADE;
+      if (burst.visible) {
+        const ek = Math.exp(-KD * bt), w = (1 - ek) / KD, gk = GR / KD;
+        for (let i = 0; i < BN; i++) {
+          const v = bv[i];
+          bp[i * 3] = v.x * w;
+          bp[i * 3 + 1] = P.starY + (v.y + gk) * w - gk * bt;
+          bp[i * 3 + 2] = v.z * w;
+        }
+        bg.attributes.position.needsUpdate = true;
+        bm.opacity = 1 - bt / FADE;
+      }
+      P.pivot.rotation.y = TAU * ph;
+      const yaw = 0, pitch = PITCH;
+      st.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      P.sun.position.set(3 * Math.cos(yaw) + 4 * Math.sin(yaw), P.starY + 4, 4 * Math.cos(yaw) - 3 * Math.sin(yaw));
+    }
+
+    const topY = P.starY + P.sSize;
+    st.target.set(0, topY * .5, 0);
+    st.fitW = 2 * P.Rr;
+    st.fitH = topY;
+    const views = new Map(), tip = new THREE.Vector3(), toCam = new THREE.Vector3();
+    const project = (y, z) => { st.camera.updateMatrixWorld(); return (1 - tip.set(0, y, z).project(st.camera).y) / 2; };
+    const fit = (zoom, f) => {
+      st.zoom = zoom;
+      let lo = -4, hi = 4;
+      for (let i = 0; i < 36; i++) {
+        st.lift = (lo + hi) / 2;
+        placeCam(st);
+        if (project(P.starY, 0) > f.star) lo = st.lift; else hi = st.lift;
+      }
+      placeCam(st);
+      return Math.max(project(0, 0) - f.base, project(-.17, discR + .03) - f.front);
+    };
+    const viewFor = (aspect, f) => {
+      const key = aspect.toFixed(4) + "/" + f.star + "/" + f.base + "/" + f.front;
+      if (views.has(key)) return views.get(key);
+      st.dir.set(0, Math.sin(PITCH), Math.cos(PITCH));
+      let lo = .05, hi = 8;
+      for (let i = 0; i < 32; i++) { const z = (lo + hi) / 2; if (fit(z, f) > 0) lo = z; else hi = z; }
+      fit(hi, f);
+      const v = { zoom: st.zoom, lift: st.lift, front: project(-.17, discR + .03) };
+      views.set(key, v);
+      return v;
+    };
+    const R2 = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    R2.setPixelRatio(1);
+    R2.shadowMap.enabled = true;
+    R2.shadowMap.type = THREE.PCFSoftShadowMap;
+    R2.setClearColor(0x000000, 0);
+    let cw = 0, ch = 0;
+    let aimed = "";
+    function aim(t, aspect, f) {
+      const key = t + "/" + aspect.toFixed(5);
+      if (key === aimed) return;
+      aimed = key;
+      st.camera.aspect = aspect;
+      st.camera.updateProjectionMatrix();
+      const v = viewFor(aspect, f);
+      poseAll(t);
+      st.zoom = v.zoom;
+      st.lift = v.lift;
+      placeCam(st);
+      st.camera.updateMatrixWorld();
+      const d = toCam.copy(st.camera.position).sub(P.star.position);
+      P.star.rotation.set(-Math.atan2(d.y, Math.hypot(d.x, d.z)) * P.star.userData.face, Math.atan2(d.x, d.z) + P.star.userData.spin, 0, "YXZ");
+    }
+    function starAt(t, w, h, f) {
+      aim(t, w / h, f);
+      tip.copy(P.star.position).project(st.camera);
+      return { x: (1 + tip.x) / 2 * w, y: (1 - tip.y) / 2 * h };
+    }
+    function paint(x, X, Y, w, h, t, f, sky) {
+      rug(sky);
+      const m = x.getTransform(), k = Math.hypot(m.a, m.b);
+      const pw = Math.max(16, Math.round(w * k)), ph = Math.max(16, Math.round(h * k));
+      if (pw > cw || ph > ch) { cw = Math.max(cw, pw); ch = Math.max(ch, ph); R2.setSize(cw, ch, false); }
+      aim(t, pw / ph, f);
+      R2.setViewport(0, ch - ph, pw, ph);
+      R2.render(s, st.camera);
+      x.drawImage(R2.domElement, 0, 0, pw, ph, X, Y, w, h);
+      tip.copy(P.star.position).project(st.camera);
+      return { x: X + (1 + tip.x) / 2 * w, y: Y + (1 - tip.y) / 2 * h };
+    }
+    const kinds = {};
+    acts.forEach((a) => { const k = a.kind === "trip" ? (a.over ? "frog" : a.host ? "stack" : a.under ? "off" : a.hops ? "hide" : "scoot") : a.kind; kinds[k] = (kinds[k] || 0) + 1; });
+    const front = (aspect, f) => { st.camera.aspect = aspect; st.camera.updateProjectionMatrix(); return viewFor(aspect, f).front; };
+    return { paint, light, starAt, landAt: tL, front, streamAt: tL + 1.5, kinds, idle: gs.filter((g) => !mine.get(g).length).length };
+  }
+
   const CARD_TPLS = ["wrap", "pila", "tree", "jojo", "stamp"];
   const CARD_PAPERS = PAPER_ORDER;
   const CARD_PAPER0 = 26;
@@ -6924,7 +7348,85 @@
       FRONT[id](x, T, paper);
       x.restore();
     }
-    return { W, H, LOOP, FPS, render, layers, layer, frame, thumb };
+    const FRAME = { star: .35, base: .75, front: .86 };
+    const STREAMS = [{ w: 1200, h: 400, n: 16, lo: 4, hi: 9, seed: 5 }, { w: 1500, h: 500, n: 9, lo: 9, hi: 17, seed: 9 }].map((o) => {
+      const r = rng(o.seed);
+      o.stars = Array.from({ length: o.n }, () => ({ x: r() * o.w, y: r() * o.h, s: o.lo + r() * (o.hi - o.lo), kind: Math.floor(r() * 3) }));
+      return o;
+    });
+    function streams(x, t, from) {
+      const el = t - from, q = ((2 * (t - STAR_INTRO) / STAR_LOOP) % 1 + 1) % 1;
+      if (el <= 0) return;
+      STREAMS.forEach((o) => {
+        const vx = 2 * o.w / STAR_LOOP, vy = 2 * o.h / STAR_LOOP, ox = -o.w * q, oy = o.h * q;
+        for (let i = 0; i <= Math.ceil(W / o.w); i++) for (let j = -1; j <= Math.ceil(H / o.h); j++) o.stars.forEach((p) => {
+          const px = p.x + ox + i * o.w, py = p.y + oy + j * o.h, m = p.s * 1.3;
+          if (px < -m || px > W + m || py < -m || py > H + m) return;
+          if (px + vx * el - m < W && py - vy * el + m > 0) return;
+          if (p.kind === 0) star(x, px, py, p.s, C.sun, 0);
+          else if (p.kind === 1) { x.fillStyle = C.cream; spark(x, px, py, p.s * 1.2); }
+          else { x.fillStyle = "rgba(255,246,207,.85)"; x.beginPath(); x.arc(px, py, p.s * .32, 0, 7); x.fill(); }
+        });
+      });
+    }
+    function storyLayers(k, T) {
+      const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); return c; };
+      const sky = mk(W, H), text = mk(W, H);
+      let x = sky.getContext("2d");
+      reset(x, k);
+      const tone = STORY_SKIES[T.sky] || STORY_SKIES[0], g = x.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, tone[0]); g.addColorStop(.55, tone[1]); g.addColorStop(1, tone[2]);
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      dots(x, W, H, "rgba(255,246,207,.2)", 54, 3.4);
+      x = text.getContext("2d");
+      reset(x, k);
+      if (T.banner) banner(x, T.banner, W / 2, 300);
+      const top = T.banner ? 362 : 296;
+      x.textAlign = "center";
+      const f = fit(x, T.head, F.d, 920, 200, 2, 104, 52, .95);
+      x.font = F.d(f.s);
+      drawLines(x, f.L, W / 2, top + (200 - blockH(f, .95)) / 2, f.s, .95, (l, X, Y) => inkText(x, l, X, Y, C.sun, Math.max(10, f.s * .13), Math.max(6, f.s * .08)));
+      const ly = Math.min(1730, T.tree.front(W / H, FRAME) * H + 116);
+      x.save(); x.translate(W / 2 + 28, ly); x.scale(1.02, 1.02); drawSticker(x, T.markA, T.markB); x.restore();
+      return { sky, text, T };
+    }
+    function storyFrame(x, k, set, t) {
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(set.sky, 0, 0);
+      x.setTransform(k, 0, 0, k, 0, 0);
+      streams(x, t, set.T.tree.streamAt);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      const tree = set.T.tree, lit = tree.light(t);
+      if (lit === Infinity) x.drawImage(set.text, 0, 0);
+      else if (t >= tree.landAt) {
+        const c = set.lit || (set.lit = document.createElement("canvas")), at = tree.starAt(t, W, H, FRAME);
+        c.width = set.text.width;
+        c.height = set.text.height;
+        const lx = c.getContext("2d");
+        lx.drawImage(set.text, 0, 0);
+        lx.globalCompositeOperation = "destination-in";
+        lx.setTransform(k, 0, 0, k, 0, 0);
+        const g = lx.createRadialGradient(at.x, at.y, lit * .5, at.x, at.y, lit);
+        g.addColorStop(0, "#000");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        lx.fillStyle = g;
+        lx.fillRect(0, 0, W, H);
+        x.drawImage(c, 0, 0);
+      }
+      x.setTransform(k, 0, 0, k, 0, 0);
+      const at = set.T.tree.paint(x, 0, 0, W, H, t, FRAME, set.T.sky), r = set.T.tree.light(t);
+      if (r !== Infinity) {
+        if (r > 1) {
+          const g = x.createRadialGradient(at.x, at.y, r * .5, at.x, at.y, r);
+          g.addColorStop(0, "rgba(4,6,22,0)");
+          g.addColorStop(1, "rgba(4,6,22,.72)");
+          x.fillStyle = g;
+        } else x.fillStyle = "rgba(4,6,22,.72)";
+        x.fillRect(0, 0, W, H);
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    return { W, H, LOOP, FPS, render, layers, layer, frame, thumb, storyLayers, storyFrame };
   }
 
   function mp4File(samples, avcc, w, h, fps) {
@@ -6967,10 +7469,161 @@
     return [ftyp, mdat, ...samples.map((s) => s.data), moov];
   }
 
+  function recType() {
+    if (typeof MediaRecorder !== "function" || !HTMLCanvasElement.prototype.captureStream) return "";
+    const types = ["video/mp4;codecs=avc1.42E028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    return types.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
+  }
+  const h264s = new Map();
+  function h264(w, h, fps) {
+    const key = w + "x" + h + "@" + fps;
+    if (!h264s.has(key)) h264s.set(key, (async () => {
+      if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return null;
+      for (const name of ["avc1.42E028", "avc1.42E032", "avc1.42E033"]) {
+        const cfg = { codec: name, width: w, height: h, bitrate: 8e6, framerate: fps, avc: { format: "avc" } };
+        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+      }
+      return null;
+    })());
+    return h264s.get(key);
+  }
+  function progress(job, p) {
+    job.p = p;
+    if (job.btn) job.btn.textContent = t("cardRecording", p);
+  }
+  async function encodeMp4(job, codec, fps, draw) {
+    const { c, n } = job;
+    const step = 1e6 / fps, samples = [];
+    let avcc = null, failure = null;
+    const enc = new VideoEncoder({
+      output: (chunk, meta) => {
+        const desc = meta && meta.decoderConfig && meta.decoderConfig.description;
+        if (desc && !avcc) avcc = desc instanceof ArrayBuffer ? new Uint8Array(desc.slice(0)) : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
+        const data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        samples.push({ data, key: chunk.type === "key" });
+      },
+      error: (e) => { failure = e || new Error("encode"); }
+    });
+    try {
+      enc.configure(codec);
+      for (let i = 0; i < n; i++) {
+        if (failure) throw failure;
+        if (job.stop) throw new Error("stop");
+        draw(i);
+        const f = new VideoFrame(c, { timestamp: Math.round(i * step), duration: Math.round(step) });
+        enc.encode(f, { keyFrame: i % (fps * 2) === 0 });
+        f.close();
+        progress(job, Math.round(i / n * 100));
+        while (enc.encodeQueueSize > 2 && !failure) await new Promise((r) => setTimeout(r, 4));
+        if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
+      }
+      await enc.flush();
+    } finally {
+      if (enc.state !== "closed") enc.close();
+    }
+    if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
+    return new File(mp4File(samples, avcc, c.width, c.height, fps), job.name + ".mp4", { type: "video/mp4" });
+  }
+  function recordLive(job, mime, fps, draw) {
+    const { c, n } = job;
+    return new Promise((res, rej) => {
+      draw(0);
+      const stream = c.captureStream(fps), chunks = [];
+      let rec, failed = false, start = 0, last = -1;
+      try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6 }); }
+      catch (e) { stream.getTracks().forEach((tr) => tr.stop()); return rej(e); }
+      const type = (rec.mimeType || mime).split(";")[0];
+      const hide = () => { if (document.hidden && rec.state !== "inactive") { failed = true; rec.stop(); } };
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onerror = () => { failed = true; };
+      rec.onstop = () => {
+        document.removeEventListener("visibilitychange", hide);
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (failed || !chunks.length) return rej(new Error("record"));
+        res(new File(chunks, job.name + (type === "video/mp4" ? ".mp4" : ".webm"), { type }));
+      };
+      document.addEventListener("visibilitychange", hide);
+      rec.start();
+      function tick(now) {
+        if (rec.state === "inactive") return;
+        if (!start) start = now;
+        const i = Math.floor((now - start) * fps / 1000);
+        if (i >= n) { rec.stop(); return; }
+        if (i !== last) {
+          last = i;
+          draw(i);
+          progress(job, Math.round(i / n * 100));
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  function canShare(file) {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; }
+  }
+  function deliver(file, btn) {
+    if (canShare(file)) {
+      navigator.share({ files: [file] }).catch((e) => { if (!e || e.name !== "AbortError") showOut(file, btn); });
+      return;
+    }
+    showOut(file, btn);
+  }
+  function saveFile(file) {
+    const url = URL.createObjectURL(file), a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  let outUrl = null, outFile = null, outOpener = null, outWired = false;
+  function showOut(file, btn) {
+    const moving = file.type.startsWith("video/"), img = $("cdOutImg"), v = $("cdOutVid");
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(file);
+    outFile = file;
+    img.classList.toggle("hidden", moving);
+    v.classList.toggle("hidden", !moving);
+    if (moving) {
+      img.removeAttribute("src");
+      v.muted = true;
+      v.src = outUrl;
+      v.play().catch(() => {});
+    } else {
+      v.removeAttribute("src");
+      img.src = outUrl;
+      img.alt = t("cardAlt");
+    }
+    $("cdOutTitle").textContent = t(moving ? "cardOutTitleVid" : "cardOutTitle");
+    $("cdOutSave").textContent = t(moving ? "cardSaveVid" : "cardSave");
+    $("cdOutShare").classList.toggle("hidden", !canShare(file));
+    $("cdOutSave").href = outUrl;
+    $("cdOutSave").download = file.name;
+    outOpener = btn;
+    $("cdOut").classList.remove("hidden");
+    $("cdOutClose").focus();
+  }
+  function closeOut() {
+    $("cdOutVid").pause();
+    $("cdOut").classList.add("hidden");
+    if (outOpener) outOpener.focus();
+  }
+  function wireOut() {
+    if (outWired) return;
+    outWired = true;
+    $("cdOutShare").addEventListener("click", () => { if (outFile) navigator.share({ files: [outFile] }).catch(() => {}); });
+    $("cdOutClose").addEventListener("click", closeOut);
+    $("cdOut").addEventListener("click", (e) => { if (e.target === $("cdOut")) closeOut(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cdOut").classList.contains("hidden")) closeOut(); });
+  }
+
   function showCard(key) {
     $("footerOwn").classList.remove("hidden");
     $("cdBack").href = "#u=" + key;
-    let me = null, raf = 0, anim = 0, thumbT = 0, opener = null, outUrl = null, outFile = null;
+    let me = null, raf = 0, anim = 0, thumbT = 0;
     let ver = 0, vid = null, vidVer = -1, busy = false;
     const pick = { tpl: "wrap", head: 0, anon: false, group: true, animated: false, paper: CARD_PAPER0, chosen: false };
     const thumbs = {};
@@ -6980,23 +7633,15 @@
     cv.width = Math.round(kit.W * scale);
     cv.height = Math.round(kit.H * scale);
     const fg = kit.layers(cv.width, cv.height);
-    const vidType = (() => {
-      if (typeof MediaRecorder !== "function" || !HTMLCanvasElement.prototype.captureStream) return "";
-      const types = ["video/mp4;codecs=avc1.42E028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-      return types.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
-    })();
+    const vidType = recType();
     let codec = null, pre = null, preT = 0;
     $("cdAnimRow").classList.toggle("hidden", !vidType);
-    (async () => {
-      if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return;
-      for (const name of ["avc1.42E028", "avc1.42E032", "avc1.42E033"]) {
-        const cfg = { codec: name, width: kit.W, height: kit.H, bitrate: 8e6, framerate: kit.FPS, avc: { format: "avc" } };
-        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { codec = cfg; break; } } catch (e) {}
-      }
-      if (!codec) return;
+    h264(kit.W, kit.H, kit.FPS).then((cfg) => {
+      if (!cfg) return;
+      codec = cfg;
       $("cdAnimRow").classList.remove("hidden");
       schedule();
-    })();
+    });
 
     const headCount = () => (me && me.drawn ? 4 : 3);
     const tplName = (id) => t("cardTpl" + id.charAt(0).toUpperCase() + id.slice(1));
@@ -7142,84 +7787,14 @@
       c.width = kit.W;
       c.height = kit.H;
       kit.layer(top, 1, texts(), pick);
-      return { btn: btn || null, c, x: c.getContext("2d"), top, paper: pick.paper, n: Math.round(kit.LOOP * kit.FPS / 1000), p: 0, stop: false };
+      return { btn: btn || null, c, x: c.getContext("2d"), top, paper: pick.paper, n: Math.round(kit.LOOP * kit.FPS / 1000), p: 0, stop: false, name: t("cardFile") };
     }
-    function progress(job, p) {
-      job.p = p;
-      if (job.btn) job.btn.textContent = t("cardRecording", p);
-    }
+    const draw = (job) => (i) => kit.frame(job.x, 1, job.paper, job.top, i / job.n);
+    const encode = (job) => encodeMp4(job, codec, kit.FPS, draw(job));
+    const live = (job) => recordLive(job, vidType, kit.FPS, draw(job));
     function record(job, allowLive) {
       if (!codec) return live(job);
       return encode(job).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : live(job)));
-    }
-    async function encode(job) {
-      const { c, x, top, paper, n } = job;
-      const step = 1e6 / kit.FPS, samples = [];
-      let avcc = null, failure = null;
-      const enc = new VideoEncoder({
-        output: (chunk, meta) => {
-          const desc = meta && meta.decoderConfig && meta.decoderConfig.description;
-          if (desc && !avcc) avcc = desc instanceof ArrayBuffer ? new Uint8Array(desc.slice(0)) : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
-          const data = new Uint8Array(chunk.byteLength);
-          chunk.copyTo(data);
-          samples.push({ data, key: chunk.type === "key" });
-        },
-        error: (e) => { failure = e || new Error("encode"); }
-      });
-      try {
-        enc.configure(codec);
-        for (let i = 0; i < n; i++) {
-          if (failure) throw failure;
-          if (job.stop) throw new Error("stop");
-          kit.frame(x, 1, paper, top, i / n);
-          const f = new VideoFrame(c, { timestamp: Math.round(i * step), duration: Math.round(step) });
-          enc.encode(f, { keyFrame: i % (kit.FPS * 2) === 0 });
-          f.close();
-          progress(job, Math.round(i / n * 100));
-          while (enc.encodeQueueSize > 2 && !failure) await new Promise((r) => setTimeout(r, 4));
-          if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
-        }
-        await enc.flush();
-      } finally {
-        if (enc.state !== "closed") enc.close();
-      }
-      if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
-      return new File(mp4File(samples, avcc, kit.W, kit.H, kit.FPS), t("cardFile") + ".mp4", { type: "video/mp4" });
-    }
-    function live(job) {
-      const { c, x, top, paper, n } = job;
-      return new Promise((res, rej) => {
-        kit.frame(x, 1, paper, top, 0);
-        const stream = c.captureStream(kit.FPS), chunks = [];
-        let rec, failed = false, start = 0, last = -1;
-        try { rec = new MediaRecorder(stream, { mimeType: vidType, videoBitsPerSecond: 8e6 }); }
-        catch (e) { stream.getTracks().forEach((tr) => tr.stop()); return rej(e); }
-        const type = (rec.mimeType || vidType).split(";")[0];
-        const hide = () => { if (document.hidden && rec.state !== "inactive") { failed = true; rec.stop(); } };
-        rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-        rec.onerror = () => { failed = true; };
-        rec.onstop = () => {
-          document.removeEventListener("visibilitychange", hide);
-          stream.getTracks().forEach((tr) => tr.stop());
-          if (failed || !chunks.length) return rej(new Error("record"));
-          res(new File(chunks, t("cardFile") + (type === "video/mp4" ? ".mp4" : ".webm"), { type }));
-        };
-        document.addEventListener("visibilitychange", hide);
-        rec.start();
-        function tick(now) {
-          if (rec.state === "inactive") return;
-          if (!start) start = now;
-          const i = Math.floor((now - start) * kit.FPS / 1000);
-          if (i >= n) { rec.stop(); return; }
-          if (i !== last) {
-            last = i;
-            kit.frame(x, 1, paper, top, i / n);
-            progress(job, Math.round(i / n * 100));
-          }
-          requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-      });
     }
     function video(btn, then) {
       if (vid && vidVer === ver) return then(vid, btn);
@@ -7236,7 +7811,7 @@
       } else made = record(makeJob(btn), true);
       made.then((file) => {
         if (at === ver) { vid = file; vidVer = at; }
-        fallback(file, btn);
+        showOut(file, btn);
       }, () => toast(t("cardRecFail"))).finally(() => {
         busy = false;
         $("cdShare").disabled = $("cdSave").disabled = false;
@@ -7245,16 +7820,6 @@
         schedule();
       });
     }
-    function canShare(file) {
-      try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; }
-    }
-    function deliver(file, btn) {
-      if (canShare(file)) {
-        navigator.share({ files: [file] }).catch((e) => { if (!e || e.name !== "AbortError") fallback(file, btn); });
-        return;
-      }
-      fallback(file, btn);
-    }
     function share(btn) {
       if (!me || busy) return;
       if (pick.animated) return video(btn, deliver);
@@ -7262,48 +7827,8 @@
     }
     function download(btn) {
       if (!me || busy) return;
-      if (pick.animated) return video(btn, save);
-      save(pngFile());
-    }
-    function save(file) {
-      const url = URL.createObjectURL(file), a = document.createElement("a");
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-    function fallback(file, btn) {
-      const moving = file.type.startsWith("video/"), img = $("cdOutImg"), v = $("cdOutVid");
-      if (outUrl) URL.revokeObjectURL(outUrl);
-      outUrl = URL.createObjectURL(file);
-      outFile = file;
-      img.classList.toggle("hidden", moving);
-      v.classList.toggle("hidden", !moving);
-      if (moving) {
-        img.removeAttribute("src");
-        v.muted = true;
-        v.src = outUrl;
-        v.play().catch(() => {});
-      } else {
-        v.removeAttribute("src");
-        img.src = outUrl;
-        img.alt = t("cardAlt");
-      }
-      $("cdOutTitle").textContent = t(moving ? "cardOutTitleVid" : "cardOutTitle");
-      $("cdOutSave").textContent = t(moving ? "cardSaveVid" : "cardSave");
-      $("cdOutShare").classList.toggle("hidden", !canShare(file));
-      $("cdOutSave").href = outUrl;
-      $("cdOutSave").download = file.name;
-      opener = btn;
-      $("cdOut").classList.remove("hidden");
-      $("cdOutClose").focus();
-    }
-    function closeOut() {
-      $("cdOutVid").pause();
-      $("cdOut").classList.add("hidden");
-      if (opener) opener.focus();
+      if (pick.animated) return video(btn, saveFile);
+      saveFile(pngFile());
     }
 
     $("cdGroup").addEventListener("click", () => {
@@ -7318,10 +7843,7 @@
     });
     $("cdShare").addEventListener("click", () => share($("cdShare")));
     $("cdSave").addEventListener("click", () => download($("cdSave")));
-    $("cdOutShare").addEventListener("click", () => { if (outFile) navigator.share({ files: [outFile] }).catch(() => {}); });
-    $("cdOutClose").addEventListener("click", closeOut);
-    $("cdOut").addEventListener("click", (e) => { if (e.target === $("cdOut")) closeOut(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cdOut").classList.contains("hidden")) closeOut(); });
+    wireOut();
     $("cdPapers").addEventListener("scroll", arrows, { passive: true });
     $("cdPapPrev").addEventListener("click", () => $("cdPapers").scrollBy({ top: -220, behavior: REDUCED ? "auto" : "smooth" }));
     $("cdPapNext").addEventListener("click", () => $("cdPapers").scrollBy({ top: 220, behavior: REDUCED ? "auto" : "smooth" }));
@@ -7363,6 +7885,138 @@
     load();
   }
 
+
+  function showStory(o) {
+    const org = !!o.adminKey, home = "#" + (org ? "o=" + o.adminKey : "u=" + o.personKey);
+    $("footerOwn").classList.toggle("hidden", org);
+    $("stBack").href = home + "&v=tree";
+    const kit = cardKit(() => relabel());
+    const cv = $("stCanvas"), cx = cv.getContext("2d");
+    const scale = Math.min(.75, (window.devicePixelRatio || 1) * .5);
+    cv.width = Math.round(kit.W * scale);
+    cv.height = Math.round(kit.H * scale);
+    const vidType = recType(), N = Math.round((STAR_INTRO + STAR_LOOP) * kit.FPS);
+    let tr = null, tree = null, fg = null, t0 = 0, ver = 0, vid = null, vidVer = -1, busy = false, codec = null, pre = null, preT = 0, sky = 0;
+
+    function texts() {
+      return {
+        banner: typeof tr.name === "string" ? tr.name.trim() : "",
+        head: t("storyHead"), sky,
+        markA: t("markA"), markB: t("markB"), tree
+      };
+    }
+    function relabel() {
+      if (!tree) return;
+      document.title = t("storyTitle");
+      $("stEvent").textContent = tr.name || t("partOfGeneric");
+      $("stSkies").querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-label", `${t("storySky")} ${n + 1}`));
+      fg = kit.storyLayers(scale, texts());
+      ver++;
+      if (pre && !pre.job.btn) { pre.job.stop = true; pre = null; }
+      schedule();
+    }
+    function spin(now) {
+      requestAnimationFrame(spin);
+      if (busy || !fg || document.hidden) return;
+      let at = (now - t0) / 1000;
+      if (at > STAR_INTRO + STAR_LOOP) at = STAR_INTRO + STAR_LOOP + (at - STAR_INTRO - STAR_LOOP) % STAR_LOOP;
+      kit.storyFrame(cx, scale, fg, at);
+    }
+    function schedule() {
+      clearTimeout(preT);
+      preT = codec ? setTimeout(prepare, 1000) : 0;
+    }
+    function prepare() {
+      preT = 0;
+      if (!tree || !codec || busy || pre || (vid && vidVer === ver)) return;
+      const at = ver, entry = { job: makeJob() };
+      entry.promise = record(entry.job, false).then((file) => { if (at === ver) { vid = file; vidVer = at; } return file; });
+      entry.promise.catch(() => {}).finally(() => { if (pre === entry) pre = null; });
+      pre = entry;
+    }
+    function makeJob(btn) {
+      const c = document.createElement("canvas");
+      c.width = kit.W;
+      c.height = kit.H;
+      return { btn: btn || null, c, x: c.getContext("2d"), set: kit.storyLayers(1, texts()), n: N, p: 0, stop: false, name: t("storyFile") };
+    }
+    const draw = (job) => (i) => kit.storyFrame(job.x, 1, job.set, i / kit.FPS);
+    function record(job, allowLive) {
+      if (!codec) return recordLive(job, vidType, kit.FPS, draw(job));
+      return encodeMp4(job, codec, kit.FPS, draw(job)).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : recordLive(job, vidType, kit.FPS, draw(job))));
+    }
+    function pngFile() {
+      const c = document.createElement("canvas");
+      c.width = kit.W;
+      c.height = kit.H;
+      kit.storyFrame(c.getContext("2d"), 1, kit.storyLayers(1, texts()), STAR_INTRO);
+      const url = c.toDataURL("image/png"), bin = atob(url.slice(url.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new File([bytes], t("storyFile") + ".png", { type: "image/png" });
+    }
+    function video(btn, then) {
+      if (vid && vidVer === ver) return then(vid, btn);
+      const at = ver;
+      busy = true;
+      $("stShare").disabled = $("stSave").disabled = true;
+      let made;
+      if (pre) {
+        pre.job.btn = btn;
+        progress(pre.job, pre.job.p);
+        made = pre.promise.catch(() => record(makeJob(btn), true));
+      } else made = record(makeJob(btn), true);
+      made.then((file) => {
+        if (at === ver) { vid = file; vidVer = at; }
+        showOut(file, btn);
+      }, () => toast(t("cardRecFail"))).finally(() => {
+        busy = false;
+        $("stShare").disabled = $("stSave").disabled = false;
+        btn.textContent = t(btn.dataset.i18n);
+        schedule();
+      });
+    }
+    const moving = () => !!(codec || vidType);
+    $("stShare").addEventListener("click", () => { if (!tree || busy) return; if (moving()) video($("stShare"), deliver); else deliver(pngFile(), $("stShare")); });
+    $("stSave").addEventListener("click", () => { if (!tree || busy) return; if (moving()) video($("stSave"), saveFile); else saveFile(pngFile()); });
+    cv.addEventListener("click", () => { t0 = performance.now(); });
+    STORY_SKIES.forEach((tone, n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.style.background = `linear-gradient(${tone[0]}, ${tone[1]} 55%, ${tone[2]})`;
+      b.setAttribute("aria-pressed", String(n === sky));
+      b.addEventListener("click", () => {
+        if (sky === n) return;
+        sky = n;
+        $("stSkies").querySelectorAll("button").forEach((o, i) => o.setAttribute("aria-pressed", String(i === n)));
+        relabel();
+      });
+      $("stSkies").appendChild(b);
+    });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", relabel);
+
+    async function load() {
+      showStatus("loading", "loadingHint", null, false);
+      let r;
+      try { r = await api(org ? "get_game_tree" : "get_tree", org ? { admin_key: o.adminKey, tz: browserTz() } : { person_key: o.personKey, tz: browserTz() }); }
+      catch (e) { return showStatus("offlineTitle", "offlineHint", load, false); }
+      if (!r || r.error === "not_found") return org ? showStatus("notFoundOrgTitle", "notFoundOrgHint", null, true) : showStatus("notFoundMeTitle", "notFoundMeHint", null, false);
+      if (r.error || !r.starred) return location.replace(home + "&v=tree");
+      try { await loadThree(); tree = storyTree(r); }
+      catch (e) { return location.replace(home + "&v=tree"); }
+      tr = r;
+      lang = pickLang(r.lang);
+      applyStatic();
+      showView("storyView");
+      wireOut();
+      rerender = relabel;
+      relabel();
+      t0 = performance.now();
+      requestAnimationFrame(spin);
+      h264(kit.W, kit.H, kit.FPS).then((cfg) => { codec = cfg; schedule(); });
+    }
+    load();
+  }
+
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", paintMarks);
   const hash = new URLSearchParams(location.hash.slice(1));
   lang = pickLang(null);
@@ -7371,6 +8025,8 @@
   else if (hash.get("v") === "tree" && hash.has("u")) showTree({ personKey: hash.get("u") });
   else if (hash.get("v") === "tree" && hash.has("o")) showTree({ adminKey: hash.get("o") });
   else if (hash.get("v") === "card" && hash.has("u")) showCard(hash.get("u"));
+  else if (hash.get("v") === "star" && hash.has("u")) showStory({ personKey: hash.get("u") });
+  else if (hash.get("v") === "star" && hash.has("o")) showStory({ adminKey: hash.get("o") });
   else if (hash.has("u")) showPersonal(hash.get("u"));
   else if (hash.has("j")) showJoin(hash.get("j"));
   else if (hash.has("o")) showOrganizer(hash.get("o"), { edit: hash.get("v") === "edit" });
