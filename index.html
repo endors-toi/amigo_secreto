@@ -6875,7 +6875,7 @@
     return room;
   }
 
-  const STAR_INTRO = 3, STAR_LOOP = 17, STAR_SPIN = 24, STAR_FPS = 60;
+  const STAR_INTRO = 3, STAR_LOOP = 22, STAR_SPIN = 24, STAR_FPS = 60, STAR_CRASH = 20;
   const STORY_RUGS = ["#5c1d2a", "#5e4415", "#6b2b1e", "#4b2a1d", "#1e3f2c"];
   const STORY_SKIES = [["#162f7a", "#1f3f9e", "#3d7bff"], ["#24104a", "#4b2a8a", "#8a5cd6"], ["#06323a", "#0b5c63", "#13a39a"], ["#2d1650", "#a8366a", "#ff8a5c"], ["#4a0d12", "#9e1f22", "#ff5a3c"]];
   function storyTree(tr) {
@@ -6930,6 +6930,7 @@
         return { x: Math.sin(ang) * rr, z: Math.cos(ang) * rr, y: lerp(g.hw.y, 0, e) + 4 * peak * e * (1 - e), ry: lerp(g.ry0, g.ryW + turns * TAU, e), sy: e < 1 ? 1 + .04 * Math.sin(Math.PI * e) : squash(t - end) };
       };
     };
+    const squash = (v) => (v >= 0 && v < SQ ? 1 - .08 * Math.sin(Math.PI * v / SQ) : 1);
     let sky = () => {}, tower = null;
     const plan = () => {
       const n = gs.length, flier = gs[Math.floor(rnd() * n)], floor = gs.filter((g) => g !== flier);
@@ -6978,10 +6979,11 @@
       builders.forEach((g) => {
         const on = builders.filter((o) => o.spot.L === g.spot.L + 1 && Math.abs(o.spot.x - g.spot.x) < .3).map((o) => o.a + .75);
         if (apex.L === g.spot.L + 1 && Math.abs(apex.x - g.spot.x) < .3) on.push(TOUCH);
-        if (on.length) g.covers.push([Math.min(...on), Infinity]);
+        if (on.length) g.covers.push([Math.min(...on), 0]);
       });
       fans.sort((p, r) => p.slot.x - r.slot.x).forEach((g, i) => {
         const s = chosen[i], land = { x: s.x, z: s.z }, c = crowd[i];
+        g.seat = c;
         const fly = toss(g, land, 1.15 + rnd() * .25, 1 + rnd() * .5 + g.hw.y, (rnd() < .5 ? -1 : 1) * (1 + Math.floor(rnd() * 2)));
         const go = built + .2 + i * Math.min(.12, 1.2 / fans.length), len = Math.hypot(c.x - s.x, c.z - s.z), dur = Math.max(.6, len / 1.1), hops = Math.max(1, Math.round(len / .45));
         g.lands.push(go + dur);
@@ -7046,6 +7048,83 @@
         dome.scale.set(1 + k * .5, .55 * (1 - .8 * k), 1 + k * .5);
         cm.opacity = lm.opacity = 1 - k;
       };
+
+      const HH = P.TOP / 2, FALL = 7.5, REB = .34, mid = { x: Tx, z: Tz };
+      const roll = (c, d, a, ry, sy) => ({ x: c.x - HH * d.x * Math.sin(a), y: c.y + HH * (1 - Math.cos(a)), z: c.z - HH * d.z * Math.sin(a), ry, rz: a, ax: d.ax, sy });
+      const heading = (p, q) => {
+        const l = Math.hypot(q.x - p.x, q.z - p.z), x = l > .01 ? (q.x - p.x) / l : 1, z = l > .01 ? (q.z - p.z) / l : 0;
+        return { x, z, ax: new THREE.Vector3(z, 0, -x) };
+      };
+      const thrown = (g, at, p, to, up, a0, d, twist) => {
+        const dur = (up + Math.sqrt(up * up + 2 * FALL * p.y)) / FALL, end = at + dur;
+        const pa = Math.atan2(p.x, p.z), da = wang(Math.atan2(to.x, to.z) - pa), pr = Math.hypot(p.x, p.z), tr2 = Math.hypot(to.x, to.z);
+        g.lands.push(end, end + REB);
+        g.fell = end;
+        g.rest = end + REB + SQ;
+        g.reach = Math.max(g.reach, tr2);
+        return (t) => {
+          const u = Math.max(0, t - at), e = Math.min(1, u / dur), w = clamp((t - end) / REB, 0, 1), k = .92 * (1 - Math.pow(1 - e, 1.4)) + .08 * w;
+          const a = pa + da * k, R = lerp(pr, tr2, k), y = e < 1 ? Math.max(0, p.y + up * u - FALL * u * u / 2) : .13 * Math.sin(Math.PI * w);
+          return roll({ x: Math.sin(a) * R, y, z: Math.cos(a) * R }, d, e < 1 ? lerp(a0, TAU, e) : 0, p.ry + twist * e, squash(t - end) * squash(t - end - REB));
+        };
+      };
+      flier.spot = apex;
+      const front = fans.filter((g) => g.seat.x > tower.x0 - .1 && g.seat.x < tower.x1), rocket = (front.length ? front : fans).slice().sort((p, r) => r.seat.z - p.seat.z)[0];
+      const stack = rocket ? builders.concat(flier) : builders;
+      if (rocket) {
+        const was = rocket.move, p = was(STAR_CRASH), GO = STAR_CRASH + .4, FLY = .4, HIT = GO + FLY, d = heading(p, mid), hit = { x: Tx, y: (b - 1) * P.TOP / 2, z: Tz, ry: p.ry };
+        const after = thrown(rocket, HIT, hit, mid, 3.2, 1.3, d, 0);
+        stack.forEach((g) => { g.hit = HIT + .05 * Math.hypot(g.spot.x - Tx, g.spot.y - hit.y); });
+        rocket.move = (t) => {
+          if (t < STAR_CRASH) return was(t);
+          if (t < GO) return { x: p.x, y: 0, z: p.z, ry: p.ry, sy: 1 - .28 * ease((t - STAR_CRASH) / .3) };
+          if (t >= HIT) return after(t);
+          const e = (t - GO) / FLY;
+          return roll({ x: lerp(p.x, hit.x, e), y: lerp(0, hit.y, e) + 4 * .45 * e * (1 - e), z: lerp(p.z, hit.z, e) }, d, 1.3 * e, p.ry, lerp(.72, 1.12, Math.min(1, e * 4)) - .12 * e);
+        };
+      } else {
+        const was = flier.move, p = was(STAR_CRASH), GO = STAR_CRASH + .25, RISE = .55, HANG = .1, DIVE = .22, TOP = apex.y + 1.25, FROM = GO + RISE + HANG, END = FROM + DIVE;
+        const d = { x: 1, z: 0, ax: new THREE.Vector3(0, 0, -1) };
+        stack.forEach((g) => { g.hit = FROM + DIVE * Math.sqrt(Math.max(0, 1 - (g.spot.y + P.TOP) / TOP)); });
+        flier.lands.push(END);
+        flier.fell = END;
+        flier.rest = END + .3;
+        flier.move = (t) => {
+          if (t < STAR_CRASH) return was(t);
+          if (t < GO) return { x: p.x, y: p.y, z: p.z, ry: p.ry, sy: 1 - .22 * ease((t - STAR_CRASH) / .22) };
+          if (t < FROM) {
+            const e = clamp((t - GO) / RISE, 0, 1);
+            return roll({ x: lerp(p.x, Tx, e), y: lerp(p.y, TOP, 1 - (1 - e) * (1 - e)), z: Tz }, d, TAU * ease((t - GO) / (RISE + HANG)), p.ry, lerp(.78, 1, Math.min(1, e * 5)));
+          }
+          const e = (t - FROM) / DIVE, v = (t - END) / .3;
+          if (e < 1) return { x: Tx, y: TOP * (1 - e * e), z: Tz, ry: p.ry, sy: 1 + .18 * e };
+          return { x: Tx, y: 0, z: Tz, ry: p.ry, sy: v < 1 ? 1 - .32 * Math.sin(Math.PI * Math.pow(v, .6)) : 1 };
+        };
+      }
+      const LIM = Math.max(P.Rr + .2, ...slots.map((o) => o.R), ...gs.map((g) => g.reach)), taken = fans.filter((g) => g !== rocket).map((g) => g.seat).concat(mid), free = [];
+      for (let x = -P.Rr - .6; x < tower.x1 + .05; x += .1) for (let z = -1; z < P.Rr + 3; z += .1) if (Math.hypot(x, z) > P.Rr + .3 && (z > .2 || x > P.Rr + .1) && x < tower.x1 - .25 * Math.max(0, z - Tz) && (z < Tz + .75 || x < Tx - .35)) free.push({ x, z });
+      stack.slice().sort((p, r) => p.spot.y - r.spot.y || p.spot.x - r.spot.x).forEach((g, i) => {
+        const was = g.move, p = was(g.hit), wx = Tx + (g.spot.x - Tx) * 1.8 + (rnd() - .5) * .5, wz = Tz + (i % 3 ? 1 : -1) * (.6 + rnd() * .7);
+        const cost = (o) => Math.hypot(o.x - wx, o.z - wz) + 3 * Math.max(0, Math.hypot(o.x, o.z) - LIM);
+        let to = null, best = Infinity;
+        free.forEach((o) => { const c = cost(o); if (c < best && taken.every((q2) => Math.hypot(q2.x - o.x, q2.z - o.z) >= .52)) { best = c; to = o; } });
+        if (!to) to = { x: g.slot.x, z: g.slot.z };
+        taken.push(to);
+        const fall = thrown(g, g.hit, p, to, 2.7 - g.spot.L * .25 + rnd() * .7, 0, heading(p, to), (rnd() - .5) * .8);
+        g.covers.forEach((c) => { c[1] = g.hit; });
+        g.move = (t) => (t < g.hit ? was(t) : fall(t));
+      });
+      const PARTY = Math.min(...(stack.length ? stack : [flier]).map((g) => g.fell));
+      gs.forEach((g) => {
+        const was = g.move, from = Math.max(PARTY, g.rest || 0) + rnd() * .25, air = .38 + rnd() * .14, every = air + .1, high = 1.1 * air * air;
+        for (let t = from + air; t < STAR_INTRO + STAR_LOOP; t += every) g.lands.push(t);
+        g.move = (t) => {
+          const p = was(t);
+          if (t < from) return p;
+          const u = (t - from) % every, e = u / air, hop = e < 1 ? 4 * e * (1 - e) : 0;
+          return Object.assign(p, { y: p.y + high * hop, sy: p.sy * (e < 1 ? 1 + .05 * hop : 1 - .12 * Math.sin(Math.PI * (u - air) / (every - air))) });
+        };
+      });
     };
     plan();
 
@@ -7084,7 +7163,6 @@
     P.pivot.add(disc);
 
     const smooth = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
-    const squash = (v) => (v >= 0 && v < SQ ? 1 - .08 * Math.sin(Math.PI * v / SQ) : 1);
     const bowAt = (g, t) => {
       let f = g.top ? 1 - smooth((t - g.top.t0) / .5) : 0;
       g.covers.forEach(([on, off]) => { f = Math.max(f, smooth((t - on) / .15) * (1 - smooth((t - off) / .25))); });
@@ -7093,13 +7171,13 @@
     };
     function worldPose(g, t) {
       const p = g.move(t);
-      return { phi: Math.atan2(p.x, p.z), R: Math.hypot(p.x, p.z), y: p.y, ry: p.ry, rz: p.rz || 0, sy: p.sy };
+      return { phi: Math.atan2(p.x, p.z), R: Math.hypot(p.x, p.z), y: p.y, ry: p.ry, rz: p.rz || 0, ax: p.ax, sy: p.sy };
     }
     function pose(g, t, th) {
       const h = g.home;
       if (t < g.t0) return { x: h.x, y: h.y, z: h.z, ry: h.ry, sy: 1, at: "home" };
       const w = worldPose(g, t), a = w.phi - th;
-      return { x: Math.sin(a) * w.R, y: w.y, z: Math.cos(a) * w.R, ry: w.ry - th, rz: w.rz, ryW: w.ry, sy: w.sy, at: "air" };
+      return { x: Math.sin(a) * w.R, y: w.y, z: Math.cos(a) * w.R, ry: w.ry - th, rz: w.rz, ax: w.ax, ryW: w.ry, sy: w.sy, at: "air" };
     }
 
     const FADE = 1.6, BN = 180, KD = -Math.log(.45), GR = 1.1;
@@ -7123,7 +7201,7 @@
         let y = w.y;
         if (g.base && w.at === "home") { const b = now.get(g.base); y = b.y + (w.y - g.base.home.y) * b.sy; }
         o.position.set(w.x, y, w.z);
-        if (w.rz) o.quaternion.copy(tq.setFromAxisAngle(TY, -th)).multiply(tq2.setFromAxisAngle(TZ, w.rz)).multiply(tq3.setFromAxisAngle(TY, w.ryW));
+        if (w.rz) o.quaternion.copy(tq.setFromAxisAngle(TY, -th)).multiply(tq2.setFromAxisAngle(w.ax || TZ, w.rz)).multiply(tq3.setFromAxisAngle(TY, w.ryW));
         else o.rotation.set(0, w.ry, 0);
         o.scale.set(P.GS * sx, P.GS * w.sy, P.GS * sx);
         g.gf.bowFlat(bowAt(g, t));
