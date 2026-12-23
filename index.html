@@ -426,6 +426,7 @@
   .st-skies button {
     width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
   }
+  .st-skies button:disabled { opacity: .4; cursor: default; }
   .st-skies button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5.5px var(--ink); transform: translateY(-2px); }
   .cd-actions { display: grid; gap: 10px; margin-bottom: 18px; }
   .cd-actions .ghost { font-size: 16px; }
@@ -6110,7 +6111,7 @@
         burst.bm.opacity = Math.max(0, 1 - burst.t / 2.8);
       }
     };
-    st.parts = { star, starM, glow, sl, sun, dim: dimWhites, pivot, starY, sSize, glowMax, Rr, GS, TOP, gifts: () => gifts };
+    st.parts = { star, starM, glow, sl, sun, dim: dimWhites, pivot, starY, sSize, glowMax, Rr, GS, TOP, surfR, gifts: () => gifts };
     return st;
   }
 
@@ -6875,7 +6876,7 @@
     return room;
   }
 
-  const STAR_INTRO = 3, STAR_LOOP = 22, STAR_SPIN = 24, STAR_FPS = 60, STAR_CRASH = 20;
+  const STAR_INTRO = 3, STAR_LOOP = 22, STAR_SPIN = 24, STAR_FPS = 60, STAR_CRASH = 5;
   const STORY_RUGS = ["#5c1d2a", "#5e4415", "#6b2b1e", "#4b2a1d", "#1e3f2c"];
   const STORY_SKIES = [["#162f7a", "#1f3f9e", "#3d7bff"], ["#24104a", "#4b2a8a", "#8a5cd6"], ["#06323a", "#0b5c63", "#13a39a"], ["#2d1650", "#a8366a", "#ff8a5c"], ["#4a0d12", "#9e1f22", "#ff5a3c"]];
   function storyTree(tr) {
@@ -7049,7 +7050,7 @@
         cm.opacity = lm.opacity = 1 - k;
       };
 
-      const HH = P.TOP / 2, FALL = 7.5, REB = .34, mid = { x: Tx, z: Tz };
+      const CRASH = TOUCH + STAR_CRASH, HH = P.TOP / 2, FALL = 7.5, REB = .34, mid = { x: Tx, z: Tz };
       const roll = (c, d, a, ry, sy) => ({ x: c.x - HH * d.x * Math.sin(a), y: c.y + HH * (1 - Math.cos(a)), z: c.z - HH * d.z * Math.sin(a), ry, rz: a, ax: d.ax, sy });
       const heading = (p, q) => {
         const l = Math.hypot(q.x - p.x, q.z - p.z), x = l > .01 ? (q.x - p.x) / l : 1, z = l > .01 ? (q.z - p.z) / l : 0;
@@ -7059,7 +7060,6 @@
         const dur = (up + Math.sqrt(up * up + 2 * FALL * p.y)) / FALL, end = at + dur;
         const pa = Math.atan2(p.x, p.z), da = wang(Math.atan2(to.x, to.z) - pa), pr = Math.hypot(p.x, p.z), tr2 = Math.hypot(to.x, to.z);
         g.lands.push(end, end + REB);
-        g.fell = end;
         g.rest = end + REB + SQ;
         g.reach = Math.max(g.reach, tr2);
         return (t) => {
@@ -7072,26 +7072,26 @@
       const front = fans.filter((g) => g.seat.x > tower.x0 - .1 && g.seat.x < tower.x1), rocket = (front.length ? front : fans).slice().sort((p, r) => r.seat.z - p.seat.z)[0];
       const stack = rocket ? builders.concat(flier) : builders;
       if (rocket) {
-        const was = rocket.move, p = was(STAR_CRASH), GO = STAR_CRASH + .4, FLY = .4, HIT = GO + FLY, d = heading(p, mid), hit = { x: Tx, y: (b - 1) * P.TOP / 2, z: Tz, ry: p.ry };
+        const was = rocket.move, p = was(CRASH), GO = CRASH + .4, FLY = .4, HIT = GO + FLY, d = heading(p, mid), hit = { x: Tx, y: (b - 1) * P.TOP / 2, z: Tz, ry: p.ry };
         const after = thrown(rocket, HIT, hit, mid, 3.2, 1.3, d, 0);
         stack.forEach((g) => { g.hit = HIT + .05 * Math.hypot(g.spot.x - Tx, g.spot.y - hit.y); });
         rocket.move = (t) => {
-          if (t < STAR_CRASH) return was(t);
-          if (t < GO) return { x: p.x, y: 0, z: p.z, ry: p.ry, sy: 1 - .28 * ease((t - STAR_CRASH) / .3) };
+          if (t < CRASH) return was(t);
+          if (t < GO) return { x: p.x, y: 0, z: p.z, ry: p.ry, sy: 1 - .28 * ease((t - CRASH) / .3) };
           if (t >= HIT) return after(t);
           const e = (t - GO) / FLY;
           return roll({ x: lerp(p.x, hit.x, e), y: lerp(0, hit.y, e) + 4 * .45 * e * (1 - e), z: lerp(p.z, hit.z, e) }, d, 1.3 * e, p.ry, lerp(.72, 1.12, Math.min(1, e * 4)) - .12 * e);
         };
       } else {
-        const was = flier.move, p = was(STAR_CRASH), GO = STAR_CRASH + .25, RISE = .55, HANG = .1, DIVE = .22, TOP = apex.y + 1.25, FROM = GO + RISE + HANG, END = FROM + DIVE;
+        const was = flier.move, p = was(CRASH), GO = CRASH + .25, RISE = .55, HANG = .1, DIVE = .22, TOP = apex.y + 1.25, FROM = GO + RISE + HANG, END = FROM + DIVE;
         const d = { x: 1, z: 0, ax: new THREE.Vector3(0, 0, -1) };
         stack.forEach((g) => { g.hit = FROM + DIVE * Math.sqrt(Math.max(0, 1 - (g.spot.y + P.TOP) / TOP)); });
         flier.lands.push(END);
         flier.fell = END;
         flier.rest = END + .3;
         flier.move = (t) => {
-          if (t < STAR_CRASH) return was(t);
-          if (t < GO) return { x: p.x, y: p.y, z: p.z, ry: p.ry, sy: 1 - .22 * ease((t - STAR_CRASH) / .22) };
+          if (t < CRASH) return was(t);
+          if (t < GO) return { x: p.x, y: p.y, z: p.z, ry: p.ry, sy: 1 - .22 * ease((t - CRASH) / .22) };
           if (t < FROM) {
             const e = clamp((t - GO) / RISE, 0, 1);
             return roll({ x: lerp(p.x, Tx, e), y: lerp(p.y, TOP, 1 - (1 - e) * (1 - e)), z: Tz }, d, TAU * ease((t - GO) / (RISE + HANG)), p.ry, lerp(.78, 1, Math.min(1, e * 5)));
@@ -7114,7 +7114,7 @@
         g.covers.forEach((c) => { c[1] = g.hit; });
         g.move = (t) => (t < g.hit ? was(t) : fall(t));
       });
-      const PARTY = Math.min(...(stack.length ? stack : [flier]).map((g) => g.fell));
+      const PARTY = 1 + (stack.length ? Math.min(...stack.map((g) => g.hit)) : flier.fell);
       gs.forEach((g) => {
         const was = g.move, from = Math.max(PARTY, g.rest || 0) + rnd() * .25, air = .38 + rnd() * .14, every = air + .1, high = 1.1 * air * air;
         for (let t = from + air; t < STAR_INTRO + STAR_LOOP; t += every) g.lands.push(t);
@@ -7125,6 +7125,61 @@
           return Object.assign(p, { y: p.y + high * hop, sy: p.sy * (e < 1 ? 1 + .05 * hop : 1 - .12 * Math.sin(Math.PI * (u - air) / (every - air))) });
         };
       });
+
+      const OVER = STAR_INTRO + STAR_LOOP, LEAP = OVER - 1.1, JUMP = .42;
+      gs.forEach((g) => { g.floor = g.move; g.seat = g.floor(OVER); g.next = PARTY + 2.5 + rnd() * .5; g.on = g.load = g.last = null; g.busy = 0; g.legs = []; });
+      const rim = gs.filter((g) => g.seat.x < tower.x1 + .1 && g.seat.z < Tz + .6 && g.seat.z > -.7), diver = rim.sort((p, r) => r.seat.x - p.seat.x)[0] || rocket || flier;
+      const clear = (p, q) => Math.hypot((p.x + q.x) / 2, (p.z + q.z) / 2) > P.Rr + .15;
+      const jumpers = gs.filter((g) => g !== diver);
+      while (jumpers.length) {
+        const g = jumpers.reduce((p, r) => (r.next < p.next ? r : p)), t = g.next;
+        if (t >= OVER) break;
+        if (g.load) { g.next = t + .04 + rnd() * .08; continue; }
+        const here = (g.on || g).seat, far = (o) => Math.hypot(o.seat.x - here.x, o.seat.z - here.z);
+        const open = g.on && rnd() < .35 ? [] : gs.filter((o) => o !== g && o !== g.on && !o.on && !o.load && o.busy <= t && far(o) < 1.9 && clear(o.seat, here) && (o !== diver || t + JUMP + .3 < LEAP)).sort((p, r) => (p === g.last) - (r === g.last) || far(p) - far(r));
+        const to = open[Math.floor(rnd() * Math.min(3, open.filter((o) => far(o) < 1).length || 1))] || null;
+        if (!to && !g.on) { g.next = t + .08; continue; }
+        if (g.on) { g.on.covers[g.on.covers.length - 1][1] = t; g.on.load = null; g.on.busy = t + .1; }
+        g.legs.push({ t, from: g.on, to, prev: g.busy });
+        g.lands.push(t + JUMP);
+        if (to) { to.load = g; to.covers.push([t + JUMP, Infinity]); }
+        if (to) g.last = to;
+        g.on = to;
+        g.busy = t + JUMP;
+        g.next = t + JUMP + (to ? .05 + rnd() * .05 : .04 + rnd() * .22);
+      }
+      jumpers.forEach((g) => {
+        const spotAt = (o, t) => {
+          const own = g.floor(t);
+          if (!o) return own;
+          const q = o.floor(t);
+          return { x: q.x, z: q.z, y: q.y + P.TOP * q.sy, ry: own.ry, sy: 1 };
+        };
+        g.move = (t) => {
+          let leg = null;
+          for (const l of g.legs) if (l.t <= t) leg = l;
+          if (!leg) return g.floor(t);
+          const p = spotAt(leg.to, t), e = (t - leg.t) / JUMP;
+          if (e < 1) { const q = arc(spotAt(leg.from, t), p, e, .5); if (leg.from) q.sy *= squash(t - leg.prev); return q; }
+          p.sy *= squash(t - leg.t - JUMP);
+          return p;
+        };
+      });
+
+      const p0 = diver.seat, RD = Math.hypot(p0.x, p0.z), inward = heading(p0, { x: 0, z: 0 }), GO2 = LEAP + .35, YT = P.starY * .74, ARCH = P.starY * .47;
+      const skin = (y) => { let m = 0; for (let v = -.2; v <= .2; v += .05) m = Math.max(m, P.surfR(y + v)); return m; };
+      const stop = skin(YT + HH) + .3, high = (e) => YT * e + 4 * ARCH * e * (1 - e);
+      let bend = 1;
+      const radius = (e) => lerp(RD, stop, Math.pow(e, bend));
+      const grazes = () => { for (let e = 0; e < 1; e += .04) if (radius(e) < skin(high(e) + HH) + .27) return true; return false; };
+      while (bend < 6 && grazes()) bend += .25;
+      diver.move = (t) => {
+        const p = diver.floor(t);
+        if (t < LEAP) return p;
+        if (t < GO2) { const k = ease((t - LEAP) / .2); return { x: p.x, z: p.z, y: p.y * (1 - k), ry: p.ry, sy: lerp(p.sy, .7, k) }; }
+        const e = Math.min(1, (t - GO2) / (OVER - GO2)), R = radius(e) / RD;
+        return roll({ x: p0.x * R, y: high(e), z: p0.z * R }, inward, (TAU + .8) * e, p.ry, lerp(.7, 1.15, Math.min(1, e * 5)));
+      };
     };
     plan();
 
@@ -7842,7 +7897,7 @@
     return { W, H, LOOP, FPS, render, layers, layer, frame, thumb, storyLayers, storyFrame };
   }
 
-  function mp4File(samples, avcc, w, h, fps) {
+  function mp4File(samples, avcc, w, h, fps, frames) {
     const u32 = (n) => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
     const u16 = (n) => [n >> 8 & 255, n & 255];
     const str = (s) => Array.from(s, (ch) => ch.charCodeAt(0));
@@ -7860,14 +7915,18 @@
       return all;
     }
     const box = (type, ...parts) => { const body = bytes(parts); return bytes([u32(body.length + 8), str(type), body]); };
-    const scale = fps * 1000, n = samples.length, ms = Math.round(n * 1000 / fps);
+    const scale = fps * 1000, n = samples.length, ms = Math.round(frames * 1000 / fps), runs = [];
+    samples.forEach((s, i) => {
+      const d = (i + 1 < n ? samples[i + 1].at : frames) - (i ? s.at : 0), last = runs[runs.length - 1];
+      if (last && last[1] === d) last[0]++; else runs.push([1, d]);
+    });
     const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32);
     const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
     const mdat = bytes([u32(samples.reduce((s, a) => s + a.data.length, 8)), str("mdat")]);
     const keys = samples.map((s, i) => (s.key ? i + 1 : 0)).filter(Boolean);
     const stbl = box("stbl",
       box("stsd", u32(0), u32(1), box("avc1", zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xffff), box("avcC", avcc))),
-      box("stts", u32(0), u32(1), u32(n), u32(1000)),
+      box("stts", u32(0), u32(runs.length), runs.map(([c, d]) => [u32(c), u32(d * 1000)])),
       box("stss", u32(0), u32(keys.length), keys.map(u32)),
       box("stsc", u32(0), u32(1), u32(1), u32(n), u32(1)),
       box("stsz", u32(0), u32(0), u32(n), samples.map((s) => u32(s.data.length))),
@@ -7875,7 +7934,7 @@
     const trak = box("trak",
       box("tkhd", u32(3), u32(0), u32(0), u32(1), u32(0), u32(ms), zeros(8), u16(0), u16(0), u16(0), u16(0), matrix, u32(w * 65536), u32(h * 65536)),
       box("mdia",
-        box("mdhd", u32(0), u32(0), u32(0), u32(scale), u32(n * 1000), u16(0x55c4), u16(0)),
+        box("mdhd", u32(0), u32(0), u32(0), u32(scale), u32(frames * 1000), u16(0x55c4), u16(0)),
         box("hdlr", u32(0), u32(0), str("vide"), zeros(12), str("VideoHandler"), [0]),
         box("minf", box("vmhd", u32(1), zeros(8)), box("dinf", box("dref", u32(0), u32(1), box("url ", u32(1)))), stbl)));
     const moov = box("moov", box("mvhd", u32(0), u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)), trak);
@@ -7946,7 +8005,7 @@
         if (desc && !avcc) avcc = desc instanceof ArrayBuffer ? new Uint8Array(desc.slice(0)) : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
         const data = new Uint8Array(chunk.byteLength);
         chunk.copyTo(data);
-        samples.push({ data, key: chunk.type === "key" });
+        samples.push({ data, key: chunk.type === "key", at: Math.round(chunk.timestamp / step) });
       },
       error: (e) => { failure = e || new Error("encode"); }
     });
@@ -7963,12 +8022,13 @@
         while (enc.encodeQueueSize > 2 && !failure) await new Promise((r) => setTimeout(r, 4));
         if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
       }
-      await enc.flush();
+      try { await enc.flush(); } catch (e) { failure = failure || e; }
     } finally {
       if (enc.state !== "closed") enc.close();
     }
-    if (failure || !avcc || samples.length !== n || !samples[0].key) throw failure || new Error("encode");
-    return new File(mp4File(samples, avcc, c.width, c.height, fps), job.name + ".mp4", { type: "video/mp4" });
+    const whole = avcc && samples.length >= n * .9 && samples[0].key && samples[samples.length - 1].at >= n - 3 && samples.every((s, i) => !i || s.at > samples[i - 1].at);
+    if (!whole) throw failure || new Error("encode");
+    return new File(mp4File(samples, avcc, c.width, c.height, fps, n), job.name + ".mp4", { type: "video/mp4" });
   }
   function recordLive(job, mime, fps, draw) {
     const { c, n } = job;
@@ -8343,7 +8403,7 @@
     cv.width = Math.round(kit.W * scale);
     cv.height = Math.round(kit.H * scale);
     const vidType = recType(), N = Math.round((STAR_INTRO + STAR_LOOP) * STAR_FPS);
-    let tr = null, tree = null, fg = null, t0 = 0, ver = 0, vid = null, vidVer = -1, busy = false, codec = null, pre = null, preT = 0, sky = 0;
+    let tr = null, tree = null, fg = null, t0 = 0, ver = "", ready = Promise.resolve(), busy = false, codec = null, pre = null, preT = 0, sky = 0;
 
     function texts() {
       return {
@@ -8352,14 +8412,21 @@
         markA: t("markA"), markB: t("markB"), tree
       };
     }
+    const done = new Map(), faces = ['800 40px "Bricolage Grotesque"', "800 40px Nunito"];
+    const look = () => JSON.stringify([sky, lang, document.fonts ? [document.fonts.size > 0].concat(faces.map((f) => document.fonts.check(f))) : 0]);
+    function lock(on) {
+      busy = on;
+      $("stShare").disabled = $("stSave").disabled = on;
+      $("stSkies").querySelectorAll("button").forEach((b) => { b.disabled = on; });
+    }
     function relabel() {
       if (!tree) return;
       document.title = t("storyTitle");
       $("stEvent").textContent = tr.name || t("partOfGeneric");
       $("stSkies").querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-label", `${t("storySky")} ${n + 1}`));
       fg = kit.storyLayers(scale, texts());
-      ver++;
-      if (pre && !pre.job.btn) { pre.job.stop = true; pre = null; }
+      ver = look();
+      if (pre && !pre.job.btn && pre.job.look !== ver) { pre.job.stop = true; pre = null; }
       schedule();
     }
     function spin(now) {
@@ -8375,9 +8442,9 @@
     }
     function prepare() {
       preT = 0;
-      if (!tree || !codec || busy || pre || (vid && vidVer === ver)) return;
-      const at = ver, entry = { job: makeJob() };
-      entry.promise = record(entry.job, false).then((file) => { if (at === ver) { vid = file; vidVer = at; } return file; });
+      if (!tree || !codec || busy || pre || done.has(ver)) return;
+      const entry = { job: makeJob() };
+      entry.promise = make(entry.job, false);
       entry.promise.catch(() => {}).finally(() => { if (pre === entry) pre = null; });
       pre = entry;
     }
@@ -8385,11 +8452,14 @@
       const c = document.createElement("canvas");
       c.width = kit.W;
       c.height = kit.H;
-      return { btn: btn || null, c, x: c.getContext("2d"), set: kit.storyLayers(1, texts()), n: N, p: 0, stop: false, name: t("storyFile") };
+      return { btn: btn || null, c, x: c.getContext("2d"), set: kit.storyLayers(1, texts()), n: N, p: 0, stop: false, name: t("storyFile"), look: look() };
+    }
+    function make(job, allowLive) {
+      return record(job, allowLive).then((file) => { done.set(job.look, file); return file; });
     }
     const draw = (job) => (i) => kit.storyFrame(job.x, 1, job.set, i / STAR_FPS);
     function record(job, allowLive) {
-      if (!codec) return recordLive(job, vidType, STAR_FPS, draw(job));
+      if (!codec) return ready.then(() => (codec ? record(job, allowLive) : recordLive(job, vidType, STAR_FPS, draw(job))));
       return encodeMp4(job, codec, STAR_FPS, draw(job)).catch((e) => (job.stop || !allowLive || !vidType ? Promise.reject(e) : recordLive(job, vidType, STAR_FPS, draw(job))));
     }
     function pngFile() {
@@ -8402,23 +8472,19 @@
       return new File([bytes], t("storyFile") + ".png", { type: "image/png" });
     }
     function video(btn, then) {
-      if (vid && vidVer === ver) return then(vid, btn);
-      const at = ver;
-      busy = true;
-      $("stShare").disabled = $("stSave").disabled = true;
+      if (done.has(ver)) return then(done.get(ver), btn);
+      lock(true);
       showWait($("stWait"), btn);
       let made;
       if (pre) {
         pre.job.btn = btn;
         progress(pre.job, pre.job.p);
-        made = pre.promise.catch(() => record(makeJob(btn), true));
-      } else made = record(makeJob(btn), true);
+        made = pre.promise.catch(() => make(makeJob(btn), true));
+      } else made = make(makeJob(btn), true);
       made.then((file) => {
-        if (at === ver) { vid = file; vidVer = at; }
         showOut(file, btn);
       }, () => toast(t("cardRecFail"))).finally(() => {
-        busy = false;
-        $("stShare").disabled = $("stSave").disabled = false;
+        lock(false);
         $("stWait").classList.add("hidden");
         btn.textContent = t(btn.dataset.i18n);
         schedule();
@@ -8461,7 +8527,7 @@
       relabel();
       t0 = performance.now();
       requestAnimationFrame(spin);
-      h264(kit.W, kit.H, STAR_FPS).then((cfg) => { codec = cfg; schedule(); });
+      ready = h264(kit.W, kit.H, STAR_FPS).then((cfg) => { codec = cfg; schedule(); });
     }
     load();
   }
