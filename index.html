@@ -1412,6 +1412,7 @@
       ornCaco: "Cacodemonio",
       ornJoker: "Comodín",
       ornCreeper: "Creeper",
+      ornEnder: "Enderman",
       ornHelmet: "Casco de guerrero",
       ornFungus: "Hongos brillantes",
       ornEye: "Ojo con venas",
@@ -1420,6 +1421,11 @@
       ornBadge: "Insignia de cumbre",
       ornFeather: "Pluma",
       ornLazy: "Flojito",
+      ornVoxel: "Forma",
+      ornMedkit: "Cápsula de vida",
+      ornKnight: "Yelmo de caballero",
+      ornVase: "Jarrón",
+      ornMask: "Máscara cornuda",
       paper0: "Rayas",
       paper1: "Lunares",
       paper2: "Estrellas",
@@ -1808,6 +1814,7 @@
       ornCaco: "Cacodemon",
       ornJoker: "Joker",
       ornCreeper: "Creeper",
+      ornEnder: "Enderman",
       ornHelmet: "Warrior's helmet",
       ornFungus: "Glowing mushrooms",
       ornEye: "Bloodshot eye",
@@ -1816,6 +1823,11 @@
       ornBadge: "Summit badge",
       ornFeather: "Feather",
       ornLazy: "Lazy guy",
+      ornVoxel: "Forma",
+      ornMedkit: "Health pack",
+      ornKnight: "Knight's helm",
+      ornVase: "Vase",
+      ornMask: "Horned mask",
       paper0: "Stripes",
       paper1: "Polka dots",
       paper2: "Stars",
@@ -3290,7 +3302,7 @@
     load();
   }
 
-  const ORN_IDS = ["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "star", "bell", "cane", "flake", "heart", "gift", "candy", "lollipop", "gem", "drop", "icicle", "snowman", "ginger", "cookie", "donut", "stocking", "mitten", "bow", "holly", "pinecone", "acorn", "mushroom", "moon", "pickle", "fir", "bird", "crew", "triforce", "mallow", "caco", "joker", "creeper", "helmet", "fungus", "eye", "chip", "isaac", "badge", "feather", "lazy"];
+  const ORN_IDS = ["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "star", "bell", "cane", "flake", "heart", "gift", "candy", "lollipop", "gem", "drop", "icicle", "snowman", "ginger", "cookie", "donut", "stocking", "mitten", "bow", "holly", "pinecone", "acorn", "mushroom", "moon", "pickle", "fir", "bird", "crew", "triforce", "mallow", "caco", "joker", "creeper", "ender", "helmet", "fungus", "eye", "chip", "isaac", "badge", "feather", "lazy", "voxel", "medkit", "knight", "vase", "mask"];
   const ornKey = (id) => "orn" + id[0].toUpperCase() + id.slice(1);
   const PAPERS = [
     { pattern: "stripes", paper: "#00b2a9", ink: "#ffffff" },
@@ -3360,7 +3372,7 @@
     halo: "#ffffff",
     tree: ["#2fbf71", "#27a862", "#2fbf71", "#35cc7a", "#27a862"],
     trunk: "#8a5a3c",
-    star: { color: "#ffd23f", emissive: "#ffb000" }
+    star: { color: "#ffd23f", emissive: "#ffb000", light: .45, flare: 1.8, dim: .3 }
   };
   const ZMIN = .22, ZMAX = 1.8;
   const REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -4643,7 +4655,7 @@
   function ornamentKinds() {
     const toon = (c, o) => {
       o = o || {};
-      const p = { color: o.map ? "#ffffff" : c };
+      const p = { color: o.map && !o.tint ? "#ffffff" : c };
       if (o.map) p.map = o.map;
       if (o.emissive) { p.emissive = o.emissive; p.emissiveIntensity = o.ei || 1; }
       return new THREE.MeshToonMaterial(p);
@@ -4689,13 +4701,17 @@
     const coneG = lathe([[.0001, -.062], [.02, -.056], [.032, -.042], [.024, -.036], [.041, -.022], [.032, -.013], [.045, .003], [.035, .011], [.043, .027], [.031, .035], [.032, .048], [.0001, .056]], 10);
     const dropG = lathe([[.0001, -.072], [.016, -.058], [.034, -.034], [.044, -.008], [.04, .018], [.026, .04], [.01, .056], [.0001, .062]]);
     const tiny = (c, p, r) => ({ g: sphere(r || .005, 8, 6), m: mat(c), o: M(p), ol: false });
+    const squig = (p, len, rot, amp) => {
+      const cv = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const t = i / 12; return V((t - .5) * len, Math.sin(t * Math.PI * 3) * amp, 0); }));
+      return { g: new THREE.TubeGeometry(cv, 36, .0021, 6, false), m: mat(C.white), o: M(p, 1, [0, 0, rot]), ol: false };
+    };
     const bowLoop = (s) => ({ g: torus(.028, .011), m: mat(C.red), o: M([s * .03, .006, 0], [1.3, .8, .6], [0, 0, s * .45]), ol: torus(.028, .017) });
     const capOnDots = [[0, 1, 0], [.75, .55, .35], [-.75, .55, .35], [0, .5, .9], [.5, .5, -.75], [-.55, .5, -.65], [.35, .25, .9], [-.35, .25, .9]].map(([a, b, c]) => { const l = Math.hypot(a, b, c); return [a / l * .05, .018 + b / l * .031, c / l * .05]; });
     const sprinkles = [C.sun, C.teal, C.white, C.grape, C.sun, C.teal].map((c, i) => { const a = i * Math.PI / 3 + .3; return { g: new THREE.BoxGeometry(.013, .004, .004), m: mat(c), o: M([Math.cos(a) * .035, Math.sin(a) * .035, .0185], 1, [0, 0, a * 2.3]), ol: false }; });
-    const pix = (rows, pal, seed) => {
+    const pix = (rows, pal, seed, ink) => {
       const t = tex((x, w) => {
         const r = rng(seed), s = w / 8;
-        for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = rows && rows[j][i] === "X" ? "#151515" : pal[Math.floor(r() * pal.length)]; x.fillRect(i * s, j * s, s, s); }
+        for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const c = rows ? rows[j][i] : "."; x.fillStyle = c !== "." ? (ink && ink[c]) || "#151515" : pal[Math.floor(r() * pal.length)]; x.fillRect(i * s, j * s, s, s); }
       }, 64, 64);
       t.magFilter = t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
@@ -4704,6 +4720,9 @@
     const creeperPal = ["#5dbb4c", "#4aa63c", "#6fcf5c", "#3e8f33", "#58b347"];
     const creeperSide = pix(null, creeperPal, 11);
     const creeperFace = pix(["........", "........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X.."], creeperPal, 12);
+    const enderPal = ["#0c0c0c", "#0c0c0c", "#141414", "#1c1c1c", "#2e2e2e", "#3a3a3a"];
+    const enderSide = pix(null, enderPal, 21);
+    const enderFace = pix(["........", "........", "........", "........", "LML..LML", "........", "........", "........"], enderPal, 22, { L: "#e79bf7", M: "#cc2cf2" });
     const jokerLo = () => {
       const lo = document.createElement("canvas");
       lo.width = 32; lo.height = 44;
@@ -4916,6 +4935,175 @@
       ...limb([[.034, .017, .005], [.004, .023, .007], [-.03, .02, .007]], .0085),
       ...limb([[.034, -.01, -.002], [.064, -.017, 0], [.082, -.007, -.002], [.085, .006, -.006]], .0085)
     ];
+    const forma = (() => {
+      const S = .062, KR = .19 * S, KN = .11 * S, KC = .18 * S, SAG = .0032, fz = .017;
+      const gold = mat("#e3a922");
+      const jig = (e) => {
+        const h = S / 2 + e, corners = [[-h, -h], [h, -h], [h, h], [-h, h]], kind = [-1, 1, -1, 1], sh = new THREE.Shape();
+        let first = true;
+        const put = (x, y) => { if (first) { sh.moveTo(x, y); first = false; } else sh.lineTo(x, y); };
+        corners.forEach((p0, k) => {
+          const p1 = corners[(k + 1) % 4], dx = (p1[0] - p0[0]) / (2 * h), dy = (p1[1] - p0[1]) / (2 * h), sg = kind[k];
+          const gap = sg < 0 ? .003 : 0, ee = sg < 0 ? e * .4 : e, r = KR + gap + sg * ee, cc = KC - sg * e;
+          let nw = Math.min(KN + gap + sg * ee, r - .0005), yi = cc - Math.sqrt(r * r - nw * nw);
+          if (yi < 0) { nw = Math.sqrt(r * r - cc * cc); yi = 0; }
+          const at = (x, y) => put(p0[0] + dx * x + dy * sg * y, p0[1] + dy * x - dx * sg * y);
+          const aL = Math.atan2(yi - cc, -nw), aR = Math.atan2(yi - cc, nw) - 2 * Math.PI;
+          const side = (a, b, last) => { for (let i = 0; i <= (last ? 12 : 11); i++) { const u = i / 12; at(a + (b - a) * u, SAG * Math.sin(Math.PI * u)); } };
+          if (sg < 0) side(0, h - nw, true); else { at(0, 0); at(h - nw, 0); }
+          for (let i = 0; i <= 24; i++) { const t = aL + (aR - aL) * i / 24; at(h + r * Math.cos(t), cc + r * Math.sin(t)); }
+          if (sg < 0) side(h + nw, 2 * h, false); else at(h + nw, 0);
+        });
+        sh.closePath();
+        return sh;
+      };
+      const slab = (sh, d) => { const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: .005, bevelSize: .0025, bevelSegments: 2 }); g.center(); return g; };
+      const parts = [{ g: slab(jig(0), .024), m: gold, ol: slab(jig(.006), .036) }];
+      const silver = mat("#d3d9e0"), dark = mat("#1a2a30"), glow = mat("#3ff4e6", { emissive: "#1fd8d0", ei: .75 });
+      const kx = S / 2 + KC, by = S / 2 - KC, br = KR + .003, face = [Math.PI / 2, 0, 0];
+      const ringG = new THREE.TorusGeometry(.0085, .0016, 6, 24), wellG = cyl(.0072, .002, 20), coreG = cyl(.005, .002, 18), rimG = new THREE.TorusGeometry(KR + .0029, .0017, 6, 30);
+      const slotG = new THREE.BoxGeometry(2 * kx - .019, .0054, .002), lineG = new THREE.BoxGeometry(2 * kx - .021, .0026, .002), boltG = sphere(.0026, 10, 8);
+      const arc = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const t = -Math.PI + .35 + (Math.PI - .7) * i / 12; return V(br * Math.cos(t), br * Math.sin(t), 0); }));
+      const arcG = new THREE.TubeGeometry(arc, 28, .0014, 6, false);
+      [-1, 1].forEach((sx) => parts.push({ g: rimG, m: glow, o: M([sx * kx, 0, 0]), ol: false }));
+      [-1, 1].forEach((f) => {
+        const z = f * fz;
+        [-1, 1].forEach((sx) => parts.push(
+          { g: ringG, m: silver, o: M([sx * kx, 0, z + f * .0003]), ol: false },
+          { g: wellG, m: dark, o: M([sx * kx, 0, z + f * .0006], 1, face), ol: false },
+          { g: coreG, m: glow, o: M([sx * kx, 0, z + f * .0013], 1, face), ol: false }
+        ));
+        parts.push({ g: slotG, m: dark, o: M([0, 0, z + f * .0006]), ol: false }, { g: lineG, m: glow, o: M([0, 0, z + f * .0011]), ol: false });
+        [-1, 1].forEach((sy) => parts.push({ g: arcG, m: silver, o: M([0, sy * by, z + f * .0004], [1, sy, 1]), ol: false }));
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => parts.push({ g: boltG, m: silver, o: M([sx * .0235, sy * .0235, z]), ol: false }));
+      });
+      return parts;
+    })();
+    const worn = tex((x, w, h) => {
+      const rnd = rng(7);
+      x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) {
+        x.fillStyle = rnd() < .7 ? "rgba(150,158,170,.14)" : "rgba(255,255,255,.5)";
+        x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 10, 1);
+      }
+      for (let i = 0; i < 40; i++) {
+        x.fillStyle = "rgba(120,112,104," + (.05 + rnd() * .1) + ")";
+        x.beginPath(); x.arc(rnd() * w, rnd() * h, .6 + rnd() * 2.2, 0, Math.PI * 2); x.fill();
+      }
+    }, 64, 64);
+    const steel = (c) => mat(c, { map: worn, tint: true });
+    const facet = (g) => { const n = g.toNonIndexed(); n.computeVertexNormals(); return n; };
+    const oct = (rt, rb, h) => facet(new THREE.CylinderGeometry(rt, rb, h, 8));
+    const podBand = oct(.031, .031, .008), podDome = [oct(.026, .031, .008), oct(.031, .026, .008)], podTop = [oct(.015, .026, .005), oct(.026, .015, .005)];
+    const podClaw = new THREE.BoxGeometry(.021, .016, .011), podClawOl = new THREE.BoxGeometry(.0245, .0195, .0135), podCollar = cyl(.0228, .003, 24);
+    const podSteel = [steel("#b8bfc8"), steel("#dfe3e8"), steel("#eef0f3"), steel("#d6dbe1")];
+    const podButton = cyl(.0055, .0016, 14), podRing = new THREE.TorusGeometry(.0055, .0012, 6, 18), podFace = mat("#eef0f2"), podRim = mat("#4a4e57");
+    const podCap = (s) => {
+      const t = s > 0 ? 0 : 1, rot = [0, Math.PI / 8, 0];
+      return [
+        { g: podBand, m: podSteel[0], o: M([0, s * .038, 0], 1, rot) },
+        { g: podDome[t], m: podSteel[1], o: M([0, s * .046, 0], 1, rot) },
+        { g: podTop[t], m: podSteel[2], o: M([0, s * .0525, 0], 1, rot) },
+        { g: podCollar, m: mat("#1c2f3a"), o: M([0, s * .0325, 0]), ol: false }
+      ].concat([0, 1, 2, 3].flatMap((i) => {
+        const a = Math.PI / 4 + i * Math.PI / 2, ra = (r) => [Math.sin(a) * r, s * .026, Math.cos(a) * r];
+        return [
+          { g: podClaw, m: podSteel[3], o: M(ra(.025), 1, [0, a, 0]), ol: podClawOl },
+          { g: podButton, m: podFace, o: M(ra(.0307), 1, [Math.PI / 2, a, 0, "YXZ"]), ol: false },
+          { g: podRing, m: podRim, o: M(ra(.0309), 1, [0, a, 0]), ol: false }
+        ];
+      }));
+    };
+    const shell = (r, h, a0, da) => new THREE.CylinderGeometry(r, r, h, 24, 1, true, a0, da);
+    const knightO = Array.from({ length: 11 }, (_, i) => [i * 10, 14 * ((i * 10 - 50) / 50) ** 2]).concat([[100, 122], [50, 158], [0, 122]]);
+    const knightTex = tex((x, w, h) => {
+      x.scale(w / 100, h / 160);
+      const red = x.createLinearGradient(0, 0, 100, 0);
+      red.addColorStop(0, "#9a1616"); red.addColorStop(.55, "#e62a2a"); red.addColorStop(1, "#ad1a1a");
+      x.fillStyle = red; x.fillRect(0, 0, 100, 160);
+      pathOf(x, knightO); x.clip();
+      const wh = x.createLinearGradient(30, 0, 70, 0);
+      wh.addColorStop(0, "#f6f7fa"); wh.addColorStop(.5, "#d3d9e2"); wh.addColorStop(1, "#f6f7fa");
+      pathOf(x, [[30, 12], [50, 28], [70, 12], [70, 100], [112, 100], [112, 128], [70, 128], [70, 170], [30, 170], [30, 128], [-12, 128], [-12, 100], [30, 100]]);
+      x.fillStyle = wh; x.fill();
+      x.lineWidth = 2.4; x.lineJoin = "round"; x.strokeStyle = "#151515"; x.stroke();
+      [-1, 1].forEach((s) => {
+        x.beginPath(); x.ellipse(50 + s * 50, 114, 10, 12, 0, 0, Math.PI * 2); x.fillStyle = "#b81c1c"; x.fill(); x.stroke();
+        x.beginPath(); x.moveTo(50 + s * 8, 113); x.lineTo(50 + s * 31, 104); x.quadraticCurveTo(50 + s * 34, 123, 50 + s * 19, 122); x.quadraticCurveTo(50 + s * 9, 121, 50 + s * 8, 113); x.closePath();
+        x.fillStyle = "#151515"; x.fill();
+      });
+      x.beginPath(); x.moveTo(50, 101); x.lineTo(50, 113); x.lineWidth = 1.2; x.stroke();
+    }, 200, 320);
+    knightTex.wrapS = knightTex.wrapT = THREE.ClampToEdgeWrapping;
+    knightTex.repeat.set(1 / 100, 1 / 160);
+    knightTex.offset.set(.5, .5);
+    const knightShape = new THREE.Shape(knightO.map(([a, b]) => new THREE.Vector2(a - 50, 80 - b)));
+    const knightG = new THREE.ExtrudeGeometry(knightShape, { depth: 44, bevelEnabled: true, bevelThickness: 7, bevelSize: 4, bevelSegments: 3 });
+    knightG.translate(0, 0, -22);
+    knightG.scale(.00062, .00062, .00062);
+    const knightFace = new THREE.ShapeGeometry(knightShape);
+    knightFace.scale(.00062, .00062, 1);
+    knightFace.translate(0, 0, 29 * .00062 + .0004);
+    const gingerO = crLoop([[0, 75], [16, 72], [27, 62], [30, 48], [27, 36], [21, 28], [23, 23], [31, 23], [40, 30], [50, 37], [58, 38], [63, 31], [60, 22], [50, 15], [34, 6], [32, -8], [34, -24], [37, -40], [38, -56], [34, -67], [25, -72], [14, -70], [10, -60], [9, -46], [4, -39], [-4, -39], [-9, -46], [-10, -60], [-14, -70], [-25, -72], [-34, -67], [-38, -56], [-37, -40], [-34, -24], [-32, -8], [-34, 8], [-51, 32], [-58, 47], [-56, 56], [-47, 58], [-40, 51], [-34, 39], [-28, 29], [-23, 26], [-21, 29], [-27, 37], [-30, 48], [-27, 62], [-16, 72]], 6);
+    const gingerS = new THREE.Shape(gingerO.map(([a, b]) => new THREE.Vector2(a * .001, b * .001)));
+    const gingerG = new THREE.ExtrudeGeometry(gingerS, { depth: .01, bevelEnabled: true, bevelThickness: .005, bevelSize: .004, bevelSegments: 3 });
+    const gingerOl = new THREE.ExtrudeGeometry(gingerS, { depth: .01, bevelEnabled: true, bevelThickness: .005, bevelSize: .0085, bevelSegments: 3 });
+    gingerG.translate(0, 0, -.005);
+    gingerOl.translate(0, 0, -.005);
+    const urnY0 = -.038, urnY1 = .0588, urnV = (y) => (y - urnY0) / (urnY1 - urnY0);
+    const urnG = lathe([[.0001, -.038], [.0175, -.038], [.019, -.03], [.0212, -.02], [.0237, -.01], [.0262, 0], [.0286, .01], [.0303, .018], [.031, .024], [.0303, .029], [.0282, .034], [.0252, .038], [.0215, .041], [.0192, .043], [.019, .045], [.0235, .045], [.025, .0465], [.025, .0505], [.023, .0515], [.021, .0515], [.0215, .053], [.0215, .057], [.0195, .0585], [.0001, .0588]], 32);
+    {
+      const p = urnG.attributes.position, uv = urnG.attributes.uv;
+      for (let n = 0; n < p.count; n++) uv.setY(n, urnV(p.getY(n)));
+    }
+    const urnTex = tex((x, w, h) => {
+      const yv = (y) => (1 - urnV(y)) * h, ease = (a, b, t) => a + (b - a) * (1 - Math.cos(t * Math.PI)) / 2;
+      const silver = "#e8b9ae", top = yv(.026), bot = yv(-.028), N = 6, cw = w / N;
+      x.fillStyle = "#159aad"; x.fillRect(0, 0, w, h);
+      x.fillStyle = "#a6dde2"; x.fillRect(0, top, w, bot - top);
+      const keys = [[-.08, .64], [.02, .5], [.08, .12], [.18, .3], [.28, .12], [.52, .46], [.74, .1], [.84, .5], [.93, .16], [1.08, .62]];
+      const f = (t) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [t0, a] = keys[i], [t1, b] = keys[i + 1]; return ease(a, b, Math.min(1, Math.max(0, (t - t0) / (t1 - t0)))); };
+      x.save(); x.beginPath(); x.rect(0, top, w, bot - top); x.clip();
+      x.lineCap = x.lineJoin = "round";
+      [[silver, 8], ["#0a7a8c", 4.5]].forEach(([c, lw]) => {
+        x.strokeStyle = c; x.lineWidth = lw;
+        for (let i = -1; i <= N; i++) [-1, 1].forEach((s) => {
+          x.beginPath();
+          for (let k = 0; k <= 80; k++) { const t = -.05 + k * 1.1 / 80, px = (i + .5 + s * f(t)) * cw, py = top + t * (bot - top); k ? x.lineTo(px, py) : x.moveTo(px, py); }
+          x.stroke();
+        });
+      });
+      x.restore();
+      x.fillStyle = silver;
+      [[.026, 2], [-.028, 2], [-.032, 3], [-.0345, 3], [.035, 2], [.047, 2], [.0502, 2], [.0538, 2], [.0565, 2]].forEach(([y, t]) => x.fillRect(0, yv(y) - t / 2, w, t));
+      const r = rng(23);
+      x.strokeStyle = silver; x.lineWidth = 1; x.globalAlpha = .6;
+      for (let i = 0; i < 260; i++) { const px = r() * w, py = r() * h, l = 3 + r() * 9, a = (r() - .5) * 1.4; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+      x.globalAlpha = 1;
+    }, 512, 256);
+    const urnStand = [{ g: cyl(.017, .004, 24), m: mat("#3a3a40"), o: M([0, -.04, 0]) }].concat([0, 1, 2, 3].flatMap((i) => {
+      const a = Math.PI / 4 + i * Math.PI / 2, at = (rr, y) => V(Math.sin(a) * rr, y, Math.cos(a) * rr);
+      const curve = new THREE.CatmullRomCurve3([at(.013, -.041), at(.022, -.046), at(.018, -.054), at(.019, -.061), at(.025, -.064)]);
+      return [
+        { g: new THREE.TubeGeometry(curve, 16, .0034, 8, false), m: mat("#3a3a40"), ol: new THREE.TubeGeometry(curve, 16, .0064, 8, false) },
+        { g: sphere(.0042, 10, 8), m: mat("#3a3a40"), o: M(at(.026, -.0645).toArray(), [1, .6, 1]) }
+      ];
+    }));
+    const maskHorns = [-1, 1].flatMap((s) => {
+      const horn = new THREE.CatmullRomCurve3([V(s * .024, .012, -.002), V(s * .042, .02, -.003), V(s * .054, .036, -.003), V(s * .053, .053, -.002), V(s * .042, .065, 0)]);
+      const spur = new THREE.CatmullRomCurve3([V(s * .052, .044, -.002), V(s * .046, .049, -.001), V(s * .039, .051, 0)]);
+      return [
+        { g: taper(horn, .0095, .003), m: mat("#ece8df"), ol: taper(horn, .0125, .006) },
+        { g: sphere(.003, 8, 6), m: mat("#ece8df"), o: M(horn.getPointAt(1).toArray()), ol: sphere(.006, 8, 6) },
+        { g: taper(spur, .0036, .0012), m: mat("#ece8df"), ol: taper(spur, .0066, .0042) },
+        { g: sphere(.0012, 6, 4), m: mat("#ece8df"), o: M(spur.getPointAt(1).toArray()), ol: sphere(.0042, 8, 6) }
+      ];
+    });
+    const maskEyes = [-1, 1].map((s) => {
+      const d = V(s * .44, -.32, 0); d.z = Math.sqrt(1 - d.x * d.x - d.y * d.y);
+      const p = V(d.x * .036, -.008 + d.y * .036 * .94, d.z * .036 * .88).addScaledVector(d, -.0018);
+      return { g: sphere(.0138, 20, 14), m: mat("#141414"), o: M(p.toArray(), [1, 1.08, .3], [Math.asin(-d.y / Math.cos(Math.asin(d.x))), Math.asin(d.x), s * -.14]), ol: false };
+    });
     const defs = {
       red: bauble(C.tom),
       gold: bauble(C.sun),
@@ -4962,14 +5150,16 @@
         tiny(C.ink, [0, -.012, .035], .0045), tiny(C.ink, [0, -.028, .036], .0045)
       ],
       ginger: [
-        { g: sphere(.024), m: mat(C.cookie), o: M([0, .045, 0], [1, 1, .45]) },
-        { g: sphere(.03), m: mat(C.cookie), o: M([0, -.002, 0], [1, 1.25, .45]) },
-        { g: sphere(.015), m: mat(C.cookie), o: M([-.034, .012, 0], [2.1, 1, .45], [0, 0, -.35]) },
-        { g: sphere(.015), m: mat(C.cookie), o: M([.034, .012, 0], [2.1, 1, .45], [0, 0, .35]) },
-        { g: sphere(.015), m: mat(C.cookie), o: M([-.018, -.045, 0], [1, 2.1, .45], [0, 0, -.3]) },
-        { g: sphere(.015), m: mat(C.cookie), o: M([.018, -.045, 0], [1, 2.1, .45], [0, 0, .3]) },
-        tiny(C.white, [-.008, .05, .011], .004), tiny(C.white, [.008, .05, .011], .004),
-        tiny(C.tom, [0, .01, .0135], .005), tiny(C.teal, [0, -.008, .0135], .005)
+        { g: gingerG, m: mat(C.cookie), ol: gingerOl },
+        tiny(C.white, [-.009, .055, .0105], .0042), tiny(C.white, [.009, .055, .0105], .0042),
+        { g: new THREE.TorusGeometry(.0095, .0022, 6, 16, Math.PI), m: mat(C.white), o: M([0, .046, .0102], 1, [0, 0, Math.PI]), ol: false },
+        { g: sphere(.0068, 12, 8), m: mat(C.tom), o: M([0, .01, .0105], [1, 1, .5]), ol: false },
+        { g: sphere(.0068, 12, 8), m: mat(C.leaf), o: M([0, -.008, .0105], [1, 1, .5]), ol: false },
+        squig([0, -.027, .0102], .05, 0, .0026),
+        squig([.051, .027, .0102], .016, .4 + Math.PI / 2, .002),
+        squig([-.045, .045, .0102], .016, .69, .002),
+        squig([-.023, -.058, .0102], .022, 0, .002),
+        squig([.023, -.058, .0102], .022, 0, .002)
       ],
       cookie: [
         { g: cyl(.052, .016, 24), m: mat(C.cookie), o: M(0, 1, [Math.PI / 2, 0, 0]) },
@@ -5058,6 +5248,10 @@
         { g: new THREE.BoxGeometry(.075, .075, .075), m: mat(C.white, { map: creeperSide }) },
         { g: new THREE.PlaneGeometry(.075, .075), m: mat(C.white, { map: creeperFace }), o: M([0, 0, .0378]), ol: false }
       ],
+      ender: [
+        { g: new THREE.BoxGeometry(.075, .075, .075), m: mat(C.white, { map: enderSide }) },
+        { g: new THREE.PlaneGeometry(.075, .075), m: mat(C.white, { map: enderFace }), o: M([0, 0, .0378]), ol: false }
+      ],
       helmet,
       fungus,
       eye: [
@@ -5075,7 +5269,22 @@
       isaac,
       badge: [{ g: peakG, m: mat("#bf8e3f"), ol: peakOl }, { g: peakFace, m: mat(C.white, { map: badgeTex }), ol: false }],
       feather,
-      lazy
+      lazy,
+      voxel: forma,
+      medkit: [
+        { g: cyl(.022, .068, 24), m: mat("#3fe6ff", { emissive: "#22c8e8", ei: .55 }) },
+        { g: shell(.0224, .044, -1.08, .2), m: mat("#e8fdff", { emissive: "#bff6ff", ei: .6 }), ol: false },
+        { g: shell(.0226, .009, -.66, 1.32), m: mat("#e8323a"), ol: false },
+        { g: shell(.0226, .03, -.2, .4), m: mat("#e8323a"), ol: false }
+      ].concat(podCap(1), podCap(-1)),
+      knight: [
+        { g: knightG, m: mat("#c42020") },
+        { g: knightFace, m: mat(C.white, { map: knightTex }), ol: false }
+      ],
+      vase: [{ g: urnG, m: mat(C.white, { map: urnTex }) }].concat(urnStand),
+      mask: [
+        { g: sphere(.036, 26, 18), m: mat("#f4f1ea"), o: M([0, -.008, 0], [1, .94, .88]) }
+      ].concat(maskEyes, maskHorns)
     };
     const ol = new THREE.MeshBasicMaterial({ color: "#141414", side: THREE.BackSide }), box = new THREE.Box3(), sz = new THREE.Vector3(), ct = new THREE.Vector3();
     const edgeOf = (pt) => {
@@ -5092,8 +5301,8 @@
     const LOOSE = new Set(["red", "gold", "blue", "green", "pink", "purple", "stripe", "dots", "light", "drop", "isaac", "caco"]);
     const SOFT = new Set(["gem", "pickle", "pinecone", "acorn", "mushroom"]);
     const HANG = new Set(["bell", "icicle"]);
-    const UPRIGHT = new Set(["feather", "star", "triforce"]);
-    const FIGURE = new Set(["snowman", "gift", "creeper", "crew", "mitten", "stocking", "fir", "bird", "lazy", "candy"]);
+    const UPRIGHT = new Set(["feather", "star", "triforce", "creeper", "ender", "fungus", "voxel"]);
+    const FIGURE = new Set(["snowman", "gift", "crew", "mitten", "stocking", "fir", "bird", "lazy", "candy", "medkit", "knight", "vase", "mask"]);
     const fitOf = (id, parts) => {
       if (LOOSE.has(id)) return null;
       const seen = new Set(), pts = [], v = new THREE.Vector3();
@@ -5160,6 +5369,9 @@
     };
     const s = st.scene;
     const sun = toyLights(s, Math.max(3, Hf + 1), Hf + 4);
+    const whites = s.children.filter((o) => o.isLight).map((o) => [o, o.intensity]);
+    const dimWhites = (e) => whites.forEach(([o, i]) => { o.intensity = i * (1 - TS.star.dim * e); });
+    if (cfg.starred) dimWhites(1);
     const pivot = new THREE.Group();
     s.add(pivot);
 
@@ -5345,7 +5557,7 @@
     glow.scale.setScalar(sSize * 7);
     glow.position.copy(star.position);
     s.add(glow);
-    const sl = new THREE.PointLight(TS.star.color, cfg.starred ? 1.2 : 0, H * 2.5, 1.5);
+    const sl = new THREE.PointLight(TS.star.color, cfg.starred ? TS.star.light : 0, H * 2.5, 1.5);
     sl.position.copy(star.position);
     s.add(sl);
 
@@ -5842,7 +6054,7 @@
       star.visible = true;
       star.position.y = starY + 2.8;
       tween(2.4, (e) => { star.position.y = starY + 2.8 * (1 - e); star.rotation.y = (1 - e) * 9; }, EASE.out, .8).then(() => {
-        tween(1.4, (e) => { const pk = (1 - e) * Math.min(1, e * 4); starM.emissiveIntensity = e * .6; glow.material.opacity = glowMax * Math.min(1, e * 3); glow.scale.setScalar(sSize * (7 + 16 * pk)); sl.intensity = 1.2 + 3 * pk; }, EASE.out);
+        tween(1.4, (e) => { const pk = (1 - e) * Math.min(1, e * 4); starM.emissiveIntensity = e * .6; glow.material.opacity = glowMax * Math.min(1, e * 3); glow.scale.setScalar(sSize * (7 + 16 * pk)); sl.intensity = TS.star.light + TS.star.flare * pk; dimWhites(e); }, EASE.out);
         const bn = 180, bp = new Float32Array(bn * 3), bv = [];
         for (let i = 0; i < bn; i++) { bp[i * 3 + 1] = starY; bv.push(new THREE.Vector3(Math.random() - .5, Math.random() - .4, Math.random() - .5).normalize().multiplyScalar(1 + Math.random() * 2.4)); }
         const bg = new THREE.BufferGeometry();
@@ -5898,7 +6110,7 @@
         burst.bm.opacity = Math.max(0, 1 - burst.t / 2.8);
       }
     };
-    st.parts = { star, starM, glow, sl, sun, pivot, starY, sSize, glowMax, Rr, GS, TOP, gifts: () => gifts };
+    st.parts = { star, starM, glow, sl, sun, dim: dimWhites, pivot, starY, sSize, glowMax, Rr, GS, TOP, gifts: () => gifts };
     return st;
   }
 
@@ -6928,7 +7140,8 @@
       P.starM.emissiveIntensity = t < tL ? .9 : .6 + .3 * (1 - ge);
       P.glow.material.opacity = t < tS ? 0 : P.glowMax * (t < tL ? .8 : 1);
       P.glow.scale.setScalar(P.sSize * (t < tL ? 5 : 7 + 16 * pk));
-      P.sl.intensity = t < tS ? 0 : t < tL ? 1 : 1.2 + 3 * pk;
+      P.sl.intensity = t < tS ? 0 : t < tL ? TS.star.light * .8 : TS.star.light + TS.star.flare * pk;
+      P.dim(t < tL ? 0 : ge);
       const bt = t - tL;
       burst.visible = bt >= 0 && bt < FADE;
       if (burst.visible) {
